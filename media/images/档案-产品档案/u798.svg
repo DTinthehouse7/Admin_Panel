@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="27px" height="69px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient cx="11.927453769559854" cy="36.8989425618839" r="96.0512030367711" gradientTransform="matrix(1 -2.3810835871074638E-15 1.5420868589257601E-15 0.647640791476407 -5.608339304782707E-14 13.001682196462959 )" gradientUnits="userSpaceOnUse" id="RadialGradient86">
+      <stop id="Stop87" stop-color="#ffffff" offset="0" />
+      <stop id="Stop88" stop-color="#ffffff" stop-opacity="0" offset="1" />
+    </radialGradient>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+    <mask fill="white" id="Clip89">
+      <path d="M 0 64  L 0 5  C 0 2.1999999999999997  2.1999999999999993 0  5 0  L 22 0  C 24.8 0  27 2.1999999999999997  27 5  L 27 64  C 27 66.8  24.8 69  22 69  L 5 69  C 2.1999999999999993 69  0 66.8  0 64  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g>
+    <path d="M 0 64  L 0 5  C 0 2.1999999999999997  2.1999999999999993 0  5 0  L 22 0  C 24.8 0  27 2.1999999999999997  27 5  L 27 64  C 27 66.8  24.8 69  22 69  L 5 69  C 2.1999999999999993 69  0 66.8  0 64  Z " fill-rule="nonzero" fill="url(#RadialGradient86)" stroke="none" class="fill" />
+    <path d="M 0 64  L 0 5  C 0 2.1999999999999997  2.1999999999999993 0  5 0  L 22 0  C 24.8 0  27 2.1999999999999997  27 5  L 27 64  C 27 66.8  24.8 69  22 69  L 5 69  C 2.1999999999999993 69  0 66.8  0 64  Z " stroke-width="2" stroke-dasharray="0" stroke="rgba(121, 121, 121, 1)" fill="none" class="stroke" mask="url(#Clip89)" />
+  </g>
+</svg>

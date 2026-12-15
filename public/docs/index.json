@@ -1,0 +1,15 @@
+{
+  "modules": [
+    {
+      "id": "workshop-schedule",
+      "title": "新车间排产",
+      "file": "content/workshop-schedule.html",
+      "defaultSlug": "workshop-schedule-list",
+      "pages": [
+        { "slug": "workshop-schedule-list", "title": "车间排产列表" },
+        { "slug": "workshop-schedule-new", "title": "新增车间排产" },
+        { "slug": "workshop-schedule-add", "title": "添加排产" }
+      ]
+    }
+  ]
+}

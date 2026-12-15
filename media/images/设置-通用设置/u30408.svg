@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="17px" height="17px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+  </defs>
+  <g transform="matrix(1 0 0 1 -102 -81.5 )">
+    <path d="M 8.5 0  C 13.26 0  17 3.7399999999999993  17 8.5  C 17 13.26  13.26 17  8.5 17  C 3.7399999999999993 17  0 13.26  0 8.5  C 0 3.7399999999999993  3.7399999999999993 0  8.5 0  Z " fill-rule="nonzero" fill="rgba(255, 255, 255, 1)" stroke="none" transform="matrix(1 0 0 1 102 81.5 )" class="fill" />
+    <path d="M 8.5 0.5  C 12.98 0.5  16.5 4.02  16.5 8.5  C 16.5 12.98  12.98 16.5  8.5 16.5  C 4.02 16.5  0.5 12.98  0.5 8.5  C 0.5 4.02  4.02 0.5  8.5 0.5  Z " stroke-width="1" stroke-dasharray="0" stroke="rgba(121, 121, 121, 1)" fill="none" transform="matrix(1 0 0 1 102 81.5 )" class="stroke" stroke-dashoffset="0.5" />
+    <path d="M 8.5 12.75  C 6.119999999999999 12.75  4.25 10.88  4.25 8.5  C 4.25 6.119999999999999  6.119999999999999 4.25  8.5 4.25  C 10.88 4.25  12.75 6.119999999999999  12.75 8.5  C 12.75 10.88  10.88 12.75  8.5 12.75  " fill-rule="nonzero" fill="rgba(121, 121, 121, 1)" stroke="none" transform="matrix(1 0 0 1 102 81.5 )" class="stroke btn_check" />
+  </g>
+</svg>

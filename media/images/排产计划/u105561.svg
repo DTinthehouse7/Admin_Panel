@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="33px" height="112px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="16.499999999999996" y1="0" x2="16.499999999999996" y2="112" id="LinearGradient459">
+      <stop id="Stop460" stop-color="#067ddd" offset="0" />
+      <stop id="Stop461" stop-color="#067ddd" offset="0.01" />
+      <stop id="Stop462" stop-color="#3b2adf" offset="1" />
+    </linearGradient>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+    <mask fill="white" id="Clip463">
+      <path d="M 0 112  L 0 0  L 33 0  L 33 112  L 0 112  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(1 0 0 1 -460 -145 )">
+    <path d="M 0 112  L 0 0  L 33 0  L 33 112  L 0 112  Z " fill-rule="nonzero" fill="url(#LinearGradient459)" stroke="none" transform="matrix(1 0 0 1 460 145 )" class="fill" />
+    <path d="M 0 112  L 0 0  L 33 0  L 33 112  L 0 112  Z " stroke-width="0" stroke-dasharray="0" stroke="rgba(121, 121, 121, 1)" fill="none" transform="matrix(1 0 0 1 460 145 )" class="stroke" mask="url(#Clip463)" />
+  </g>
+</svg>

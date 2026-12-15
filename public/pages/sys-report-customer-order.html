@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客户订单</title>
+<link rel="stylesheet" href="sys-ui.css">
+<link rel="stylesheet" href="proto-ui.css">
+<link rel="stylesheet" href="report-customer-order.css">
+</head>
+<body class="pc-body">
+<div class="pc-page rc-page">
+  <section class="rc-filter">
+    <div class="rc-grid" id="rcFilters">
+      <label class="rc-f"><span>统计维度</span>
+        <select id="fDim"><option>按订单</option></select>
+      </label>
+      <label class="rc-f"><span>交期状态</span>
+        <select id="fDueStatus"><option>全部</option><option>已逾期</option><option>未逾期</option></select>
+      </label>
+      <label class="rc-f"><span>公司名称</span>
+        <select id="fCompany"><option>请选择</option><option>安盛华集团</option></select>
+      </label>
+      <div class="rc-f"><span>发单日期</span>
+        <span class="rc-dates">
+          <span class="rc-date"><input type="text" id="fSendStart" value="2026-12-01"><span class="cal">▣</span></span>
+          <span>--</span>
+          <span class="rc-date"><input type="text" id="fSendEnd" value="2026-12-14"><span class="cal">▣</span></span>
+        </span>
+      </div>
+      <div class="rc-actions">
+        <button type="button" class="btn primary" id="btnSearch">⌕ 搜索</button>
+        <button type="button" class="btn" id="btnExport">⇩ 导出</button>
+        <button type="button" class="btn" id="btnPrint">▤ 打印</button>
+        <button type="button" class="btn" id="btnReset">重置</button>
+      </div>
+
+      <label class="rc-f"><span>交货状态</span>
+        <select id="fDeliveryStatus"><option>全部</option><option>未完成</option><option>已完成</option></select>
+      </label>
+      <label class="rc-f"><span>产品规格</span><input type="text" id="fSpec" placeholder="输入产品规格"></label>
+      <label class="rc-f"><span>产品编码</span><input type="text" id="fCode" placeholder="输入产品编码"></label>
+      <div class="rc-f"><span>交货日期</span>
+        <span class="rc-dates">
+          <span class="rc-date"><input type="text" id="fDeliverStart" value="2026-12-01"><span class="cal">▣</span></span>
+          <span>--</span>
+          <span class="rc-date"><input type="text" id="fDeliverEnd" value="2026-12-14"><span class="cal">▣</span></span>
+        </span>
+      </div>
+
+      <label class="rc-f"><span>产品名称</span><input type="text" id="fName" placeholder="输入产品名称"></label>
+      <label class="rc-f"><span>订单号</span><input type="text" id="fOrder" placeholder="输入订单号"></label>
+      <label class="rc-f"><span>产品分类</span>
+        <select id="fCategory"><option>全部</option><option>硬金类</option><option>素金类</option></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="rc-report">
+    <h1 class="rc-title" id="rcTitle">客户订单(按订单)</h1>
+    <div class="rc-table-wrap">
+      <table class="rc-table" id="rcTable">
+        <colgroup>
+          <col style="width:92px"><col style="width:180px"><col style="width:132px"><col style="width:100px">
+          <col style="width:86px"><col style="width:120px"><col style="width:104px"><col style="width:84px">
+          <col style="width:212px"><col style="width:82px"><col style="width:180px"><col style="width:160px">
+          <col style="width:102px"><col style="width:102px"><col style="width:104px">
+          <col style="width:76px">
+          <col style="width:88px"><col style="width:92px"><col style="width:88px"><col style="width:92px">
+          <col style="width:88px"><col style="width:92px"><col style="width:88px"><col style="width:92px">
+          <col style="width:88px"><col style="width:92px"><col style="width:88px"><col style="width:92px">
+          <col style="width:88px"><col style="width:92px"><col style="width:88px"><col style="width:92px">
+          <col style="width:88px"><col style="width:92px"><col style="width:88px"><col style="width:92px">
+          <col style="width:112px"><col style="width:240px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th rowspan="2">公司名称</th><th rowspan="2">加工商名称</th><th rowspan="2">系统单号</th>
+            <th rowspan="2">客户单号</th><th rowspan="2">完成状态</th><th rowspan="2">产品分类</th>
+            <th rowspan="2">客户产品编码</th><th rowspan="2">产品编码</th><th rowspan="2">产品名称</th>
+            <th rowspan="2">产品图片</th><th rowspan="2">规格信息</th><th rowspan="2">货品字印</th>
+            <th rowspan="2">发单日期</th><th rowspan="2">预计交期</th><th rowspan="2">截止交货天数</th>
+            <th rowspan="2">逾期状态</th>
+            <th colspan="2">总未交量</th><th colspan="2">未交量</th><th colspan="2">订单量</th>
+            <th colspan="2">取消量</th><th colspan="2">已交量</th><th colspan="2">退货量</th>
+            <th colspan="2">退货不补量</th><th colspan="2">退货需补量</th><th colspan="2">退货未交量</th>
+            <th colspan="2">退货已交量</th>
+            <th rowspan="2">处理类型</th><th rowspan="2">处理内容</th>
+          </tr>
+          <tr>
+            <th>数量(件)</th><th>重量(克)</th><th>数量(件)</th><th>重量(克)</th>
+            <th>数量(件)</th><th>重量(克)</th><th>数量(件)</th><th>重量(克)</th>
+            <th>数量(件)</th><th>重量(克)</th><th>数量(件)</th><th>重量(克)</th>
+            <th>数量(件)</th><th>重量(克)</th><th>数量(件)</th><th>重量(克)</th>
+            <th>数量(件)</th><th>重量(克)</th><th>数量(件)</th><th>重量(克)</th>
+          </tr>
+        </thead>
+        <tbody id="rcBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="rc-mask" id="rcImgMask">
+  <div class="rc-dlg" role="dialog" aria-modal="true" aria-labelledby="rcImgTitle">
+    <div class="rc-dlg-head"><span id="rcImgTitle">产品图片</span><button type="button" data-rc-close aria-label="关闭">×</button></div>
+    <div class="rc-dlg-body">
+      <div class="rc-img-box" id="rcImgBox">暂无产品图片</div>
+      <div class="rc-img-name" id="rcImgName"></div>
+    </div>
+    <div class="rc-dlg-foot"><button type="button" class="btn" data-rc-close>关闭</button></div>
+  </div>
+</div>
+
+<script src="store.js?v=20261214-cust2"></script>
+<script src="proto-ui.js"></script>
+<script>
+(function () {
+  "use strict";
+  var COMPANY = "安盛华集团";
+  var CONTRACTOR = "深圳市安盛华首饰制造有限公司";
+  var MIXED = "深圳市安盛华首饰制造有限公司、深圳市安盛珠宝首饰有限公司";
+  var MARK_GOLD = "CTF 足金";
+  var MARK_GOLD_AU = "CTF 足金 999, Au990";
+  var MARK_AU990 = "CTF足金999,Au990";
+  var MARK_999 = "足金999";
+
+  function row(sysNo, custNo, cls, custCode, code, name, img, spec, mark, send, due, days, contractor, num) {
+    num = num || {};
+    return {
+      company: COMPANY, contractor: contractor || CONTRACTOR, sysNo: sysNo, custNo: custNo,
+      status: "未完成", cls: cls, custCode: custCode, code: code, name: name, img: !!img,
+      spec: spec, mark: mark, send: send, due: due, days: days,
+      overdue: num.overdue || "逾期",
+      ordered: num.ordered || [0, 0],
+      delivered: num.delivered || [0, 0]
+    };
+  }
+
+  var ROWS = [
+    row("170022A0526120011", "170022A", "硬金类/喷砂/手串", "", "170022", "光沙电铸硬金葫芦转运珠", true, "无", MARK_GOLD, "2026-12-07", "2026-12-07", -7, null, { overdue: "严重逾期", ordered: [100, 73.0], delivered: [56, 40.88] }),
+    row("120072A0526120012", "120072A", "素金类/耳钉", "", "120072", "CNC车花蜡模方形耳饰", true, "无", MARK_GOLD_AU, "2026-12-08", "2026-12-08", -6, null, { overdue: "严重逾期", ordered: [100, 270.0] }),
+    row("120069D0526120013", "120069D", "素金类/耳钉", "", "120069", "CNC车花蜡模星星耳饰", true, "长度:7.8毫米 * 高度:3毫米", MARK_GOLD_AU, "2026-12-09", "2026-12-09", -5, null, { ordered: [100, 245.0] }),
+    row("130143S0526120014", "130143S", "素金类/戒指", "", "130143", "CNC车花炫彩碎钻金窗口女戒", true, "圈口:9#", MARK_GOLD, "2026-12-10", "2026-12-10", -4, null, { ordered: [100, 424.0] }),
+    row("120072A0526120015", "120072F", "素金类/耳钉", "", "120072", "CNC车花蜡模方形耳饰", true, "长度:7.8毫米 * 宽度:2.15毫米 * 高度:3毫米", MARK_GOLD_AU, "2026-12-10", "2026-12-10", -4, MIXED, { ordered: [100, 270.0] }),
+    row("20261210526120016", "20261210AAA", "素金类/耳钉", "", "120072", "CNC车花蜡模方形耳饰", true, "长度:7.8毫米 * 宽度:2.15毫米 * 高度:3毫米", MARK_GOLD_AU, "2026-12-10", "2026-12-10", -4, null, { ordered: [77, 207.9] }),
+    row("130140F0526120017", "130140F", "素金类/戒指", "", "130140", "CNC车花炫彩520窗口戒指", true, "圈口:10#", MARK_GOLD, "2026-12-11", "2026-12-11", -3, null, { ordered: [100, 210.0] }),
+    row("42890790526120155", "4289079007", "素金类/耳钉", "229665", "120031", "车花花丝铸模耳饰", true, "无", MARK_AU990, "2026-12-04", "2026-12-13", -1, null, { ordered: [200, 582.0] }),
+    row("42892240526120018", "4289224007", "素金类/项链", "239038", "160143", "CNC车花方糖机织项链(改轻款)", true, "尺寸:16寸", MARK_999, "2026-12-04", "2026-12-13", -1, null, { ordered: [200, 750.0] }),
+    row("42892250526120019", "4289225007", "素金类/项链", "239038", "160143", "CNC车花方糖机织项链(改轻款)", true, "尺寸:16寸", MARK_999, "2026-12-04", "2026-12-13", -1, null, { ordered: [180, 675.0] }),
+    row("42892260526120020", "4289226007", "素金类/项链", "239038", "160143", "CNC车花方糖机织项链(改轻款)", true, "尺寸:18寸", MARK_999, "2026-12-04", "2026-12-13", -1, null, { ordered: [200, 750.0] }),
+    row("42890230526120029", "4289023007", "素金类/项链", "234935", "160108", "CNC车花四叶草方糖机织项链", true, "尺寸:16寸", MARK_999, "2026-12-04", "2026-12-13", -1, null, { ordered: [200, 1228.0] })
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var body = $("rcBody");
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function summaryOf(log) {
+    var d = log.detail || {};
+    var type = log.type || "";
+    if (Array.isArray(d.changes) && d.changes.length) {
+      var c = d.changes[0];
+      if (type === "增加单量") return "增加 " + c.amount + " 件，总单量 " + c.after;
+      if (type === "减少单量") return "减少 " + c.amount + " 件，总单量 " + c.after;
+      if (type === "暂停订单" || type === "继续订单") return c.paused ? "暂停生产" : "恢复正常生产";
+      if (type === "加急订单") return "加急日期 " + c.date;
+      if (type === "延期订单") return "延期日期 " + c.date;
+    }
+    if (type === "订单合并" && d.count) return "合并 " + d.count + " 单 → " + (d.newNo || "—");
+    if (type === "订单拆分" && d.count) return "拆出 " + d.count + " 条 → " + (d.newNo || "—");
+    return "—";
+  }
+
+  /* 客户单号展示口径与【订单管理-客户订单】一致：产品编码型的旧值替换为 KH+日期+序号 */
+  function customerNoOf(o) {
+    var c = String(o.customerNo || "").trim();
+    var codes = (Array.isArray(o.rows) ? o.rows : []).map(function (x) { return String(x.code || ""); }).filter(Boolean);
+    var isProductCode = !c || codes.some(function (code) {
+      return c === code || code.indexOf(c) === 0 || c.indexOf(code) === 0;
+    });
+    if (!isProductCode) return c;
+    var date = String(o.date || "").replace(/\D/g, "") || "00000000";
+    var seq = String(o.no || "").replace(/\D/g, "").slice(-3) || "001";
+    return "KH" + date + seq;
+  }
+
+  /* 处理类型/处理内容取自【订单管理-客户订单】的处理信息记录，按系统单号/客户单号关联 */
+  function orderMap() {
+    var map = {};
+    var list = (window.ProtoStore && window.ProtoStore.orders) ? window.ProtoStore.orders() : [];
+    list.forEach(function (o) {
+      [o.no, o.customerNo, customerNoOf(o)].forEach(function (k) {
+        k = String(k || "").trim();
+        if (k && !map[k]) map[k] = o;
+      });
+    });
+    return map;
+  }
+
+  function processText(r, map) {
+    var order = map[String(r.sysNo || "").trim()] || map[String(r.custNo || "").trim()];
+    var logs = order && Array.isArray(order.bizLogs) ? order.bizLogs : [];
+    if (!logs.length) return { types: "—", contents: "—" };
+    return {
+      types: logs.map(function (log) { return esc(log.type || "—"); }).join("<br>"),
+      contents: logs.map(function (log) { return esc(summaryOf(log)); }).join("<br>")
+    };
+  }
+
+  function fmt(n) {
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    return Math.abs(v - Math.round(v)) < 0.001 ? v.toFixed(1) : String(v);
+  }
+
+  function numPair(pair) {
+    return '<td class="rc-num">' + fmt(pair[0]) + '</td><td class="rc-num">' + fmt(pair[1]) + "</td>";
+  }
+
+  function undeliveredOf(r) {
+    return [r.ordered[0] - r.delivered[0], r.ordered[1] - r.delivered[1]];
+  }
+
+  function cellHtml(r, map) {
+    var proc = processText(r, map);
+    var un = undeliveredOf(r);
+    var zero = [0, 0];
+    return "<tr>" +
+      "<td>" + esc(r.company) + "</td>" +
+      '<td class="contractor-cell">' + esc(r.contractor) + "</td>" +
+      "<td>" + esc(r.sysNo) + "</td>" +
+      "<td>" + esc(r.custNo) + "</td>" +
+      "<td>" + esc(r.status) + "</td>" +
+      "<td>" + esc(r.cls) + "</td>" +
+      "<td>" + esc(r.custCode) + "</td>" +
+      "<td>" + esc(r.code) + "</td>" +
+      '<td class="name-cell">' + esc(r.name) + "</td>" +
+      '<td><button type="button" class="rc-img-link" data-img="' + esc(r.name) + '"><i></i>查看图片</button></td>' +
+      "<td>" + esc(r.spec) + "</td>" +
+      "<td>" + esc(r.mark) + "</td>" +
+      "<td>" + esc(r.send) + "</td>" +
+      "<td>" + esc(r.due) + "</td>" +
+      '<td class="rc-num">' + esc(r.days) + "</td>" +
+      "<td>" + esc(r.overdue) + "</td>" +
+      numPair(un) + numPair(un) + numPair(r.ordered) + numPair(zero) +
+      numPair(r.delivered) + numPair(zero) + numPair(zero) + numPair(zero) +
+      numPair(zero) + numPair(zero) +
+      "<td>" + proc.types + "</td>" +
+      "<td>" + proc.contents + "</td>" +
+      "</tr>";
+  }
+
+  function totalsOf(list) {
+    var sum = function (pick) {
+      return list.reduce(function (acc, r) {
+        var pair = pick(r);
+        return [acc[0] + pair[0], acc[1] + pair[1]];
+      }, [0, 0]);
+    };
+    return {
+      undelivered: sum(undeliveredOf),
+      ordered: sum(function (r) { return r.ordered; }),
+      delivered: sum(function (r) { return r.delivered; })
+    };
+  }
+
+  function render(list) {
+    var map = orderMap();
+    var rows = list.map(function (r) { return cellHtml(r, map); }).join("");
+    var t = totalsOf(list);
+    var zero = [0, 0];
+    rows += '<tr class="total-row"><td class="label" colspan="7">合计</td><td colspan="8"></td><td></td>' +
+      numPair(t.undelivered) + numPair(t.undelivered) + numPair(t.ordered) + numPair(zero) +
+      numPair(t.delivered) + numPair(zero) + numPair(zero) + numPair(zero) +
+      numPair(zero) + numPair(zero) +
+      '<td></td><td></td></tr>';
+    if (!list.length) {
+      rows = '<tr><td colspan="38"><div class="rc-empty">暂无数据</div></td></tr>' + rows;
+    }
+    body.innerHTML = rows;
+  }
+
+  function val(id) { return ($(id).value || "").trim(); }
+
+  function inRange(value, start, end) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return true;
+    if (start && value < start) return false;
+    if (end && value > end) return false;
+    return true;
+  }
+
+  function filtered() {
+    var company = val("fCompany");
+    var dueStatus = val("fDueStatus");
+    var deliveryStatus = val("fDeliveryStatus");
+    var category = val("fCategory");
+    var spec = val("fSpec").toLowerCase();
+    var code = val("fCode").toLowerCase();
+    var name = val("fName").toLowerCase();
+    var order = val("fOrder").toLowerCase();
+    var sendStart = val("fSendStart");
+    var sendEnd = val("fSendEnd");
+    var deliverStart = val("fDeliverStart");
+    var deliverEnd = val("fDeliverEnd");
+
+    return ROWS.filter(function (r) {
+      if (company !== "请选择" && r.company !== company) return false;
+      if (dueStatus === "已逾期" && r.days >= 0) return false;
+      if (dueStatus === "未逾期" && r.days < 0) return false;
+      if (deliveryStatus !== "全部" && r.status !== deliveryStatus) return false;
+      if (category !== "全部" && r.cls.indexOf(category) !== 0) return false;
+      if (spec && r.spec.toLowerCase().indexOf(spec) < 0) return false;
+      if (code && r.code.toLowerCase().indexOf(code) < 0) return false;
+      if (name && r.name.toLowerCase().indexOf(name) < 0) return false;
+      if (order && (r.sysNo + " " + r.custNo).toLowerCase().indexOf(order) < 0) return false;
+      if (!inRange(r.send, sendStart, sendEnd)) return false;
+      if (!inRange(r.due, deliverStart, deliverEnd)) return false;
+      return true;
+    });
+  }
+
+  var toast = (window.ProtoUI && window.ProtoUI.toast) || function () {};
+
+  function search() {
+    var list = filtered();
+    render(list);
+    toast("查询完成，共 " + list.length + " 条");
+  }
+
+  function reset() {
+    $("fDueStatus").value = "全部";
+    $("fCompany").value = "请选择";
+    $("fDeliveryStatus").value = "全部";
+    $("fCategory").value = "全部";
+    $("fSpec").value = "";
+    $("fCode").value = "";
+    $("fName").value = "";
+    $("fOrder").value = "";
+    $("fSendStart").value = "2026-12-01";
+    $("fSendEnd").value = "2026-12-14";
+    $("fDeliverStart").value = "2026-12-01";
+    $("fDeliverEnd").value = "2026-12-14";
+    render(ROWS);
+    toast("已重置查询条件");
+  }
+
+  function exportCsv() {
+    var list = filtered();
+    var map = orderMap();
+    if (window.ProtoUI && window.ProtoUI.downloadCsv) {
+      window.ProtoUI.downloadCsv("客户订单(按订单).csv",
+        ["公司名称", "加工商名称", "系统单号", "客户单号", "完成状态", "产品分类", "客户产品编码", "产品编码", "产品名称", "规格信息", "货品字印", "发单日期", "预计交期", "截止交货天数", "逾期状态",
+          "总未交量(件)", "总未交量(克)", "未交量(件)", "未交量(克)", "订单量(件)", "订单量(克)", "取消量(件)", "取消量(克)",
+          "已交量(件)", "已交量(克)", "退货量(件)", "退货量(克)", "退货不补量(件)", "退货不补量(克)",
+          "退货需补量(件)", "退货需补量(克)", "退货未交量(件)", "退货未交量(克)", "退货已交量(件)", "退货已交量(克)",
+          "处理类型", "处理内容"],
+        list.map(function (r) {
+          var proc = processText(r, map);
+          var un = undeliveredOf(r);
+          var plain = function (html) { return html.replace(/<br>/g, "；").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'"); };
+          return [r.company, r.contractor, r.sysNo, r.custNo, r.status, r.cls, r.custCode, r.code, r.name, r.spec, r.mark, r.send, r.due, r.days, r.overdue,
+            fmt(un[0]), fmt(un[1]), fmt(un[0]), fmt(un[1]), fmt(r.ordered[0]), fmt(r.ordered[1]), "0.0", "0.0",
+            fmt(r.delivered[0]), fmt(r.delivered[1]), "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0",
+            plain(proc.types), plain(proc.contents)];
+        }));
+    }
+  }
+
+  var mask = $("rcImgMask");
+  function closeImg() { mask.classList.remove("open"); }
+
+  $("btnSearch").addEventListener("click", search);
+  $("btnReset").addEventListener("click", reset);
+  $("btnExport").addEventListener("click", exportCsv);
+  $("btnPrint").addEventListener("click", function () {
+    if (window.ProtoUI && window.ProtoUI.print) window.ProtoUI.print();
+    else window.print();
+  });
+
+  $("rcFilters").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") search();
+  });
+
+  body.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-img]");
+    if (!btn) return;
+    $("rcImgName").textContent = btn.getAttribute("data-img");
+    mask.classList.add("open");
+  });
+
+  /* 单击单元格：高亮所在行、所在列（含表头）与交叉单元格，再次单击取消 */
+  var rcTable = $("rcTable");
+  function clearHl() {
+    Array.prototype.forEach.call(
+      rcTable.querySelectorAll(".rc-hl-row, .rc-hl-col, .rc-hl-cell"),
+      function (c) { c.classList.remove("rc-hl-row", "rc-hl-col", "rc-hl-cell"); }
+    );
+  }
+  function headerCellsOf(col) {
+    var out = [];
+    var offset = 0;
+    Array.prototype.forEach.call(rcTable.querySelectorAll("thead tr"), function (tr) {
+      var start = offset;
+      Array.prototype.forEach.call(tr.children, function (th) {
+        var span = th.colSpan || 1;
+        if (col >= start && col < start + span) out.push(th);
+        start += span;
+      });
+      offset += Array.prototype.filter.call(tr.children, function (th) { return th.rowSpan > 1; }).length;
+    });
+    return out;
+  }
+  rcTable.addEventListener("click", function (e) {
+    if (e.target.closest("[data-img]")) return;
+    var td = e.target.closest("tbody td");
+    if (!td || td.closest("tr.total-row")) return;
+    if (td.classList.contains("rc-hl-cell")) { clearHl(); return; }
+    clearHl();
+    var tr = td.parentNode;
+    var col = td.cellIndex;
+    Array.prototype.forEach.call(tr.children, function (c) { c.classList.add("rc-hl-row"); });
+    Array.prototype.forEach.call(rcTable.querySelectorAll("tbody tr"), function (r) {
+      if (r.classList.contains("total-row")) return;
+      if (r.children[col]) r.children[col].classList.add("rc-hl-col");
+    });
+    td.classList.add("rc-hl-cell");
+    headerCellsOf(col).forEach(function (th) { th.classList.add("rc-hl-col"); });
+  });
+
+  mask.addEventListener("click", function (e) {
+    if (e.target === mask || e.target.closest("[data-rc-close]")) closeImg();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeImg();
+  });
+
+  render(ROWS);
+})();
+</script>
+</body>
+</html>

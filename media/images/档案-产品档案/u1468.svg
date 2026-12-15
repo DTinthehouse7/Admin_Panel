@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="83px" height="7px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="39.5" y1="0" x2="39.5" y2="3" id="LinearGradient107">
+      <stop id="Stop108" stop-color="#0380ff" offset="0" />
+      <stop id="Stop109" stop-color="#0380ff" offset="0.38" />
+      <stop id="Stop110" stop-color="#ffffff" offset="0.51" />
+      <stop id="Stop111" stop-color="#0380ff" offset="0.66" />
+      <stop id="Stop112" stop-color="#0380ff" offset="1" />
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1 0 0 1 -342.5 -180.5 )">
+    <path d="M 0 1.5  L 79 1.5  " stroke-width="3" stroke-dasharray="0" stroke="url(#LinearGradient107)" fill="none" transform="matrix(1 0 0 1 344 182 )" class="stroke" />
+  </g>
+</svg>

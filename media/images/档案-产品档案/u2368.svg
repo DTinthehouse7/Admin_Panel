@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="260px" height="437px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+    <mask fill="white" id="Clip130">
+      <path d="M 245 427  L 5 427  C 2.1999999999999997 427  0 424.8  0 422  L 0 14.999999999999998  C 0 12.200000000000003  2.1999999999999997 10  5 10  L 245 10  C 247.79999999999998 10  250 12.200000000000003  250 14.999999999999998  L 250 422  C 250 424.8  247.79999999999998 427  245 427  Z M 36 0  L 46 10  L 26 10  L 36 0  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(1 0 0 1 5 5 )">
+    <path d="M 245 427  L 5 427  C 2.1999999999999997 427  0 424.8  0 422  L 0 14.999999999999998  C 0 12.200000000000003  2.1999999999999997 10  5 10  L 245 10  C 247.79999999999998 10  250 12.200000000000003  250 14.999999999999998  L 250 422  C 250 424.8  247.79999999999998 427  245 427  Z M 36 0  L 46 10  L 26 10  L 36 0  Z " fill-rule="nonzero" fill="rgba(255, 255, 255, 1)" stroke="none" class="fill" />
+    <path d="M 245 427  L 5 427  C 2.1999999999999997 427  0 424.8  0 422  L 0 14.999999999999998  C 0 12.200000000000003  2.1999999999999997 10  5 10  L 245 10  C 247.79999999999998 10  250 12.200000000000003  250 14.999999999999998  L 250 422  C 250 424.8  247.79999999999998 427  245 427  Z " stroke-width="0" stroke-dasharray="0" stroke="rgba(121, 121, 121, 1)" fill="none" class="stroke" mask="url(#Clip130)" />
+    <path d="M 36 0  L 46 10  L 26 10  L 36 0  Z " stroke-width="0" stroke-dasharray="0" stroke="rgba(121, 121, 121, 1)" fill="none" class="stroke" mask="url(#Clip130)" />
+  </g>
+  <style>svg { filter: drop-shadow(0px 0px 2.5px rgba(0, 0, 0, 0.34901960784313724)); }</style>
+</svg>

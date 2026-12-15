@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN" data-fill="1"><head><meta charset="utf-8"><meta name="viewport" content="width=1680"><title>车间排产（系统截图）</title><link rel="stylesheet" href="sys-ui.css"></head><body><div class="page">
+  <div class="card" style="margin-bottom:0;">
+    <div class="filters">
+      <div class="field"><span>产品信息</span><input placeholder="请输入产品信息"></div>
+      <div class="field"><span>生产车间</span><select><option>请选择</option></select></div>
+      <div class="field"><span>排产日期</span><input placeholder="请选择开始时间"><span class="muted">--</span><input placeholder="请选择结束时间"></div>
+      <button class="btn primary">搜索</button>
+      <button class="btn">重置</button>
+      <div class="grow"></div>
+      <button class="btn primary">+ 新增</button>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;padding:10px 12px 0;align-items:flex-start;">
+    <div style="width:360px;flex:0 0 360px;">
+      <div style="display:flex;align-items:center;gap:8px;padding:2px 2px 8px;">
+        <label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" style="height:13px;width:13px;min-width:0;padding:0;">全选</label>
+        <span class="muted">共4条数据，1/1，已选：<span class="blue">0</span></span>
+        <span class="link" style="margin-left:auto;">清空选项</span>
+      </div>
+
+      <div class="card" style="margin:0 0 8px;padding:10px;background:#eef5ff;border-color:#c9dcf5;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" style="height:13px;width:13px;min-width:0;padding:0;">
+          <b>PC202612040014</b>
+          <span style="margin-left:auto;background:#21a366;color:#fff;border-radius:2px;padding:2px 8px;font-size:11.5px;">已审核</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#555;">
+          <span>排产日期: 2026-12-04</span><span>排产人员: 张三</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0 0 8px;padding:10px;background:#f7f9fc;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" style="height:13px;width:13px;min-width:0;padding:0;">
+          <b>PC202612030003</b>
+          <span style="margin-left:auto;background:#21a366;color:#fff;border-radius:2px;padding:2px 8px;font-size:11.5px;">已审核</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#555;">
+          <span>排产日期: 2026-12-03</span><span>排产人员: 张三</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0 0 8px;padding:10px;background:#f7f9fc;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" style="height:13px;width:13px;min-width:0;padding:0;">
+          <b>PC202612030002</b>
+          <span style="margin-left:auto;background:#21a366;color:#fff;border-radius:2px;padding:2px 8px;font-size:11.5px;">已审核</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#555;">
+          <span>排产日期: 2026-12-03</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">排产人员: 欧海雄_查看数据勿删</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0 0 8px;padding:10px;background:#f7f9fc;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" style="height:13px;width:13px;min-width:0;padding:0;">
+          <b>PC202612030001</b>
+          <span style="margin-left:auto;background:#21a366;color:#fff;border-radius:2px;padding:2px 8px;font-size:11.5px;">已审核</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#555;">
+          <span>排产日期: 2026-12-03</span><span>排产人员: 张三</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:0;">
+      <div class="card" style="margin:0;padding:0;">
+        <div class="tabs">
+          <button class="tab on" data-pane="base">基本信息</button>
+          <button class="tab" data-pane="adjust">调产记录</button>
+          <button class="tab" data-pane="log">操作日志</button>
+          <button class="btn primary sm" style="margin-left:auto;margin-bottom:6px;">调产</button>
+        </div>
+        <div style="padding:12px;">
+          <div class="pane on" data-pane="base">
+            <div class="sec">排产信息</div>
+            <div class="info">
+              <div><label>排产单号</label><b>PC202612040014</b></div>
+              <div><label>排产人员</label><b>张三</b></div>
+              <div><label>排产日期</label><b>2026-12-04</b></div>
+            </div>
+
+            <div class="sec" style="margin-top:16px;">排产明细</div>
+            <div style="display:flex;margin-bottom:12px;">
+              <button class="tab on" style="border:1px solid #2f76cc;border-radius:2px 0 0 2px;">按BOM</button>
+              <button class="tab" style="border:1px solid #2f76cc;border-left:0;border-radius:0 2px 2px 0;">按车间</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:26px;margin-bottom:12px;">
+              <div class="stats" style="margin:0;">
+                <div class="stat"><span>打砂车间</span><b>100</b></div>
+                <div class="stat"><span>压光车间</span><b>300</b></div>
+                <div class="stat"><span>字印组</span><b>100</b></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:18px;">
+                  <span>生产难度</span>
+                  <span style="color:#e0453a;"><b style="border:1px solid #e0453a;border-radius:2px;padding:0 4px;">高</b> 0%</span>
+                  <span style="color:#e69100;"><b style="border:1px solid #e69100;border-radius:2px;padding:0 4px;">中</b> 0%</span>
+                  <span style="color:#21a366;"><b style="border:1px solid #21a366;border-radius:2px;padding:0 4px;">低</b> 0%</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:18px;">
+                  <span>耗料占比</span>
+                  <span style="color:#e0453a;"><b style="border:1px solid #e0453a;border-radius:2px;padding:0 4px;">高</b> 0%</span>
+                  <span style="color:#e69100;"><b style="border:1px solid #e69100;border-radius:2px;padding:0 4px;">中</b> 0%</span>
+                  <span style="color:#21a366;"><b style="border:1px solid #21a366;border-radius:2px;padding:0 4px;">低</b> 0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="twrap">
+              <table>
+                <thead><tr><th style="width:36px;"></th><th style="width:70px;">图片</th><th>编码名称</th><th>规格</th><th>排产车间/工序</th><th style="width:110px;">实际排产</th><th style="width:90px;">已完成</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>⌄</td>
+                    <td><div style="width:40px;height:40px;background:#d9d9d9;border:1px solid #c9c9c9;"></div></td>
+                    <td>160120-CNC方糖方形项链</td>
+                    <td>无</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr style="background:#f7f9fc;">
+                    <td></td><td></td><td></td><td></td>
+                    <td>打砂车间 <span style="display:inline-block;background:#3b6fb6;color:#fff;font-size:10px;padding:0 4px;border-radius:1px;">按订单</span></td>
+                    <td></td><td></td>
+                  </tr>
+                  <tr>
+                    <td></td><td></td><td></td><td></td>
+                    <td style="padding-left:26px;">素金打砂</td>
+                    <td>100</td><td>50</td>
+                  </tr>
+                  <tr style="background:#f7f9fc;">
+                    <td></td><td></td><td></td><td></td>
+                    <td>压光车间 <span style="display:inline-block;background:#3b6fb6;color:#fff;font-size:10px;padding:0 4px;border-radius:1px;">按订单</span></td>
+                    <td></td><td></td>
+                  </tr>
+                  <tr>
+                    <td></td><td></td><td></td><td></td>
+                    <td style="padding-left:26px;">抛光</td>
+                    <td>100</td><td>0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+      </div>
+    </div>
+  </div>
+</div><div class="pane" data-pane="adjust"><div class="empty">暂无数据（原型演示）</div></div><div class="pane" data-pane="log"><div class="empty">暂无数据（原型演示）</div></div>
+<script src="sys-ui.js"></script></body></html>

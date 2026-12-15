@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="291px" height="250px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+    <mask fill="white" id="Clip280">
+      <path d="M 0 246  L 0 4  C 0 1.7599999999999998  1.7599999999999998 0  4 0  L 287 0  C 289.24 0  291 1.7599999999999998  291 4  L 291 246  C 291 248.23999999999998  289.24 250  287 250  L 4 250  C 1.7599999999999998 250  0 248.23999999999998  0 246  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(1 0 0 1 -114 -393 )">
+    <path d="M 0 246  L 0 4  C 0 1.7599999999999998  1.7599999999999998 0  4 0  L 287 0  C 289.24 0  291 1.7599999999999998  291 4  L 291 246  C 291 248.23999999999998  289.24 250  287 250  L 4 250  C 1.7599999999999998 250  0 248.23999999999998  0 246  Z " fill-rule="nonzero" fill="rgba(255, 255, 255, 1)" stroke="none" transform="matrix(1 0 0 1 114 393 )" class="fill" />
+    <path d="M 0 246  L 0 4  C 0 1.7599999999999998  1.7599999999999998 0  4 0  L 287 0  C 289.24 0  291 1.7599999999999998  291 4  L 291 246  C 291 248.23999999999998  289.24 250  287 250  L 4 250  C 1.7599999999999998 250  0 248.23999999999998  0 246  Z " stroke-width="2" stroke-dasharray="3,1" stroke="rgba(0, 0, 0, 0.14901960784313725)" fill="none" transform="matrix(1 0 0 1 114 393 )" class="stroke" mask="url(#Clip280)" />
+  </g>
+</svg>

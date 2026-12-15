@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="workshop-produce" data-fill="1" data-custom="1">
+<head>
+<meta charset="utf-8">
+<title>车间排产</title>
+<link rel="stylesheet" href="order-proto.css">
+<link rel="stylesheet" href="record-card.css?v=20261215-prodimg1">
+<link rel="stylesheet" href="process-product-cards.css?v=20261214-task2">
+</head>
+<body>
+<div class="toptabs">
+  <span class="toptab home">首页</span>
+  <span class="toptab">客户订单 ×</span>
+  <span class="toptab">派发订单 ×</span>
+  <span class="toptab on">车间排产 ×</span>
+  <span class="toptab">工序派发 ×</span>
+</div>
+
+<div class="ptabs">
+  <div class="ptab on">车间排产</div>
+  <div class="ptab">排产查询</div>
+</div>
+
+<div class="card toolbar">
+  <div class="filters">
+    <label class="f"><span>产品信息</span><input type="text" placeholder="输入产品信息"></label>
+    <label class="f"><span>生产车间</span>
+      <select><option value="">请选择</option><option>打钉车间</option><option>修蜡车间</option><option>打砂车间</option><option>压光车间</option><option>车花车间</option></select>
+    </label>
+    <label class="f"><span>排产日期</span>
+      <span class="datebox"><input type="text" placeholder="请选择开始时间"><button type="button" class="x">×</button></span>
+      <span class="date-sep">~</span>
+      <span class="datebox"><input type="text" placeholder="请选择结束时间"><button type="button" class="x">×</button></span>
+    </label>
+    <button type="button" class="btn primary" id="btnSearch">搜索</button>
+    <button type="button" class="btn" id="btnReset">重置</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" data-toast="打开新增车间排产">＋ 新增</button>
+  </div>
+  <div class="listbar">
+    <label class="chk"><input type="checkbox" id="checkAll"><span>全选</span></label>
+    <span>共3条数据</span>
+    <span>1/1</span>
+    <span class="seltext">已选：<b id="selCount">0</b></span>
+    <a class="link" id="clearSel">清空选项</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="cards" id="cards">
+    <div class="card-item on">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">PC202612030003</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="排产日期：2026-12-03">排产日期：2026-12-03</span>
+        <span class="ci-f" title="排产人员：张三">排产人员：张三</span>
+      </div>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">PC202612030002</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="排产日期：2026-12-03">排产日期：2026-12-03</span>
+        <span class="ci-f" title="排产人员：李四">排产人员：李四</span>
+      </div>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">PC202612030001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="排产日期：2026-12-03">排产日期：2026-12-03</span>
+        <span class="ci-f" title="排产人员：张三">排产人员：张三</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail card" id="detail"></div>
+</div>
+
+<script src="store.js"></script>
+<script src="record-card.js?v=20261215-prodimg1"></script>
+<script src="workshop-sync.js?v=20261215-prodimg1"></script>
+<script src="order-proto.js"></script>
+<script src="card-detail.js?v=20261215-link2"></script>
+</body>
+</html>

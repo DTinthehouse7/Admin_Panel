@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>需求文档 · 安盛华集团管理后台</title>
+  <link rel="stylesheet" href="/docs/docs.css"/>
+</head>
+<body>
+<div class="docs-app">
+  <div class="proto-pane">
+    <iframe id="protoFrame" title="原型预览" src="/"></iframe>
+  </div>
+
+  <aside class="doc-pane" id="docPane">
+    <button class="doc-toggle" id="docToggle" title="收起 / 展开需求文档">&rsaquo;</button>
+    <div class="doc-rail" id="docRail" title="展开需求文档">
+      <span class="rail-icon">&lsaquo;</span>
+      <span class="rail-text">需求文档</span>
+    </div>
+
+    <header class="doc-head">
+      <div class="doc-kicker">REQUIREMENTS · 原型配套</div>
+      <h1 id="docTitle">需求文档</h1>
+      <div class="doc-sub" id="docSub"></div>
+      <div class="doc-pages" id="docPages"></div>
+      <div class="doc-tools">
+        <button type="button" id="docEdit" title="在右侧直接编辑正文与表格">编辑</button>
+        <button type="button" id="docSave" title="保存修改并导出提交文件（Ctrl/Cmd+S）">保存</button>
+        <button type="button" id="docRevert" title="还原到线上文档版本">还原</button>
+        <span class="doc-state" id="docState"></span>
+      </div>
+    </header>
+
+    <div class="doc-scroll" id="docScroll">
+      <div class="doc-body" id="docBody"></div>
+    </div>
+
+    <div class="doc-modal" id="docModal" hidden>
+      <div class="doc-modal-card">
+        <h3>保存修改</h3>
+        <p class="hint">下载 JSON 提交文件并发给开发即可应用；也可以直接复制修改后的 HTML。流程图与状态机为只读，改动请在下方说明。</p>
+        <textarea id="docNote" placeholder="修改说明（可选），例如：2.3 的「交期」说明需要补充口径"></textarea>
+        <div class="doc-modal-actions">
+          <button type="button" id="docDownload" class="primary">下载提交文件</button>
+          <button type="button" id="docCopy">复制 HTML</button>
+          <button type="button" id="docCancel">取消</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="/docs/docs.js"></script>
+</body>
+</html>

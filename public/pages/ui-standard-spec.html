@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>状态与按钮规范</title>
+  <link rel="stylesheet" href="order-proto.css">
+  <style>
+    body { width: auto; min-width: 1100px; background: #f4f6f9; }
+    .spec-wrap { max-width: 1280px; margin: 0 auto; padding: 22px 26px 60px; }
+    .spec-head h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+    .spec-head p { margin: 0; color: #777; font-size: 13px; }
+    .spec-ver { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #eaf2fd; color: #2f76cc; font-size: 12px; vertical-align: 2px; }
+    .spec-card { background: #fff; border: 1px solid #e5e8ee; border-radius: 4px; margin-top: 18px; overflow: hidden; }
+    .spec-card h2 { margin: 0; padding: 13px 18px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #eef1f5; background: #fbfcfe; }
+    .spec-card h2 small { margin-left: 8px; font-weight: 400; color: #8a909c; font-size: 12px; }
+    .spec-body { padding: 16px 18px; }
+    table.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .spec-table th, .spec-table td { padding: 10px 12px; border-bottom: 1px solid #eef1f5; text-align: left; vertical-align: middle; }
+    .spec-table th { background: #f7f9fc; color: #666; font-weight: 600; white-space: nowrap; }
+    .spec-table tr:last-child td { border-bottom: 0; }
+    .spec-table code { padding: 1px 6px; border-radius: 3px; background: #f2f4f8; color: #c0341d; font-family: Menlo, Consolas, monospace; font-size: 12px; }
+    .chip { display: inline-block; min-width: 52px; text-align: center; padding: 2px 9px; border-radius: 2px; color: #fff; font-size: 12px; }
+    .chip.purple { background: #7a4fd0; }
+    .act-preview { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+    .act-none { color: #a6acb7; font-size: 12.5px; }
+    .alias { color: #8a909c; font-size: 12px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .note { padding: 10px 14px; border-left: 3px solid #2f76cc; background: #f3f8ff; color: #4a5a70; font-size: 12.5px; line-height: 1.9; }
+    .note.warn { border-left-color: #f08a24; background: #fffaf2; }
+    .play-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .play-bar label { display: inline-flex; align-items: center; gap: 6px; color: #555; }
+    .play-bar select, .play-bar input { height: 30px; border: 1px solid #dcdfe6; border-radius: 2px; padding: 0 9px; font: inherit; }
+    .play-bar input { width: 90px; }
+    .play-stage { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border: 1px dashed #d7dee9; border-radius: 4px; background: #fbfcfe; }
+    .play-rec { display: flex; align-items: center; gap: 12px; color: #555; }
+    .play-actions { display: flex; gap: 8px; }
+    .toast { position: fixed; left: 50%; top: 12%; transform: translateX(-50%); background: rgba(0,0,0,.78); color: #fff; padding: 8px 16px; border-radius: 4px; font-size: 13px; opacity: 0; transition: opacity .2s; z-index: 99; pointer-events: none; }
+    .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #555; }
+    .flow .arrow { color: #b3b8c2; }
+  </style>
+</head>
+<body data-custom="1">
+  <div class="spec-wrap">
+    <div class="spec-head">
+      <h1>状态与按钮统一规范<span class="spec-ver" id="ver">v1.0</span></h1>
+      <p>适用范围：全系统单据、档案、排产与派发类列表。新增页面默认遵循本规范；特殊业务只允许在通用动作上追加扩展动作或按白名单裁剪。</p>
+    </div>
+
+    <div class="spec-card">
+      <h2>一、统一状态字典<small>旧名称在数据层自动归一化，界面统一显示标准名</small></h2>
+      <div class="spec-body">
+        <table class="spec-table">
+          <thead><tr><th style="width:120px;">标准状态</th><th style="width:110px;">分组</th><th style="width:230px;">兼容旧叫法</th><th>说明</th></tr></thead>
+          <tbody id="statusBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>二、严格版按钮矩阵<small>未选中任何记录时，不显示主操作；按钮顺序：编辑 → 审核 → 取消审核 → 删除 → 清除 → 业务扩展</small></h2>
+      <div class="spec-body">
+        <table class="spec-table">
+          <thead><tr><th style="width:130px;">当前状态</th><th style="width:300px;">可用按钮</th><th>规则说明</th></tr></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          <b>通用规则：</b><br>
+          1. 编辑仅「待审核」显示；审核用于「待审核 / 不通过」；不通过状态不提供编辑，只能重新审核或删除。<br>
+          2. 删除仅「不通过」显示；已审核如需删除，先取消审核回到不通过。<br>
+          3. 取消审核仅「已审核」显示，取消后回到「不通过」；已派发/已进入执行的单据，需先撤回业务动作。<br>
+          4. 「清除」仅用于「未完成」且未完成数量 &gt; 0：把余量清零、状态置为已完成，并记录清除数与操作日志；不是物理删除。<br>
+          5. 多选时仅对可操作记录显示批量动作（如批量清除 N 条）；未选中记录时详情区操作全部隐藏。
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>三、实时预览<small>切换状态与未完成数量，查看详情区应出现的按钮</small></h2>
+      <div class="spec-body">
+        <div class="play-bar">
+          <label>状态
+            <select id="playStatus"></select>
+          </label>
+          <label>未完成数量 left
+            <input id="playLeft" type="number" min="0" value="55">
+          </label>
+          <label><input id="playHistory" type="checkbox" style="width:auto;height:auto;"> 历史/只读来源（仅保留清除）</label>
+        </div>
+        <div class="play-stage">
+          <div class="play-rec">
+            <b>示例单据 PJ20261208001</b>
+            <span class="chip blue" id="playChip">待审核</span>
+            <span class="muted" id="playLeftText">未完成：55</span>
+          </div>
+          <div class="play-actions" id="playActions"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>四、审核流转与特殊业务扩展</h2>
+      <div class="spec-body">
+        <div class="flow">
+          <span class="chip blue">待审核</span><span class="arrow">—审核通过→</span><span class="chip green">已审核</span>
+          <span class="arrow">—取消审核→</span><span class="chip red">不通过</span>
+          <span class="arrow">—重新审核→</span><span class="chip green">已审核</span>
+        </div>
+        <div class="note warn" style="margin-top:14px;">
+          <b>特殊业务不修改通用矩阵，只做“追加 / 白名单裁剪”：</b><br>
+          • 历史排产：只允许 <code>clear</code>，编辑/删除/审核全部隐藏。<br>
+          • 生产订单：已审核且已派发时追加「撤回派发」；进入生产后不再显示审核动作。<br>
+          • 工序派发：在通用审核动作之外追加「撤回派发、发货、收货、取消发货」等业务动作。<br>
+          • 客户订单：追加「取消订单、退货、锁价」等订单专属动作。<br>
+          • 纯报表、流水、设置页：无审核状态时不套用本矩阵，只复用状态色与反馈组件。
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>五、页面接入方式与覆盖范围<small>配置源：public/pages/ui-standard.js（window.UiStandard）</small></h2>
+      <div class="spec-body">
+        <pre style="margin:0 0 16px;padding:14px 16px;background:#1f2733;color:#e6edf7;border-radius:4px;overflow:auto;font-size:12.5px;line-height:1.75;"><code style="background:none;color:inherit;padding:0;">// 1) 取当前状态下应显示的基础动作（自动处理 left &gt; 0）
+var acts = UiStandard.actionsFor(record.status, {
+  left: record.left,                 // 未完成数量；clear 仅在 left&gt;0 出现
+  allow: ["clear"],                   // 可选：历史/只读页只保留清除
+  deny: ["del"],                      // 可选：屏蔽某一个基础动作
+  capabilities: { edit: false },      // 可选：本页未实现的动作不显示
+  extra: [{ id: "cancelDispatch", label: "撤回派发", tone: "default", order: 60 }]
+});
+
+// 2) 渲染按钮；动作 id：edit / audit / cancelAudit / del / clear
+// 3) 旧状态名归一化：UiStandard.canonical("未通过") === "不通过"
+// 4) 芯片取色：UiStandard.tone("生产中") === "orange"</code></pre>
+        <table class="spec-table">
+          <thead><tr><th style="width:220px;">范围</th><th>当前处理</th></tr></thead>
+          <tbody>
+            <tr><td>全站 145 个页面</td><td>运行时自动注入 UiStandard；统一状态别名、状态芯片色与动作查询 API，不改变老页面结构与原有演示行为。</td></tr>
+            <tr><td>新车间排产（当日/历史）</td><td>已完整接入严格矩阵、多选批量清除与旧缓存兼容。</td></tr>
+            <tr><td>客户订单 / 产品档案</td><td>已接入；审核、取消审核走共享状态机；「未通过/已驳回」统一显示为「不通过」。</td></tr>
+            <tr><td>生产订单</td><td>已接入；「撤回派发」作为扩展动作，未实现的编辑/删除不显示。</td></tr>
+            <tr><td>手写 sys 单据/档案页</td><td>自动读取详情「审核状态 / 单据状态 / 出入库状态」或左侧选中卡状态，按矩阵隐藏/恢复已有的编辑、审核、取消审核、删除按钮；业务按钮与表格行内操作不受影响。</td></tr>
+            <tr><td>Axure 导出的截图页及其余静态页</td><td>保留原截图布局与演示交互，避免破坏还原度；后续改造为真实页面时直接调用同一矩阵，特殊动作按上表追加，不另立状态规则。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="ui-standard.js"></script>
+  <script>
+    (function () {
+      var U = window.UiStandard;
+      if (!U) return;
+      document.getElementById("ver").textContent = "v" + U.VERSION;
+
+      var RULES = {
+        "待审核": "可修改单据内容，或提交审核。",
+        "不通过": "可查看审核意见、重新审核或删除；不显示编辑。",
+        "已审核": "可取消审核；已派发/已生产的单据需先撤回业务动作。",
+        "生产中": "执行中，不提供审核类按钮；业务动作按模块追加。",
+        "未完成": "left > 0 时可清除余量；left = 0 时不显示按钮。",
+        "已完成": "流程结束，无基础操作。",
+        "滚存": "清除余量后的历史留痕，无基础操作。"
+      };
+
+      function btnHtml(a) {
+        var cls = "btn" + (a.tone === "primary" ? " primary" : a.tone === "danger" ? " danger" : "");
+        return '<button type="button" class="' + cls + '" data-act="' + a.id + '">' + a.label + "</button>";
+      }
+
+      /* 状态字典表 */
+      var statusBody = document.getElementById("statusBody");
+      statusBody.innerHTML = Object.keys(U.STATUS).map(function (name) {
+        var m = U.STATUS[name];
+        return "<tr><td><span class=\"chip " + m.tone + "\">" + name + "</span></td>" +
+          "<td>" + (U.GROUPS[m.group] || m.group) + "</td>" +
+          '<td class="alias">' + (m.aliases && m.aliases.length ? m.aliases.join("、") : "—") + "</td>" +
+          "<td class=\"muted\">" + (m.desc || RULES[name] || "—") + "</td></tr>";
+      }).join("");
+
+      /* 矩阵表：用 actionsFor 取动作，确保文档即实现 */
+      var matrixBody = document.getElementById("matrixBody");
+      matrixBody.innerHTML = ["待审核", "不通过", "已审核", "生产中", "未完成", "已完成", "滚存"].map(function (name) {
+        var acts = U.actionsFor(name, { left: name === "未完成" ? 55 : 0 });
+        var cells = acts.length
+          ? '<div class="act-preview">' + acts.map(btnHtml).join("") + "</div>"
+          : '<span class="act-none">无</span>';
+        return "<tr><td><span class=\"chip " + U.tone(name) + "\">" + name + "</span></td>" +
+          "<td>" + cells + "</td><td class=\"muted\">" + (RULES[name] || "—") + "</td></tr>";
+      }).join("");
+
+      /* 实时预览 */
+      var statuses = ["待审核", "不通过", "已审核", "生产中", "未完成", "已完成"];
+      var sel = document.getElementById("playStatus");
+      sel.innerHTML = statuses.map(function (s) { return "<option>" + s + "</option>"; }).join("");
+      var leftInput = document.getElementById("playLeft");
+      var historyBox = document.getElementById("playHistory");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.opacity = "1";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.style.opacity = "0"; }, 1600);
+      }
+
+      function renderPlay() {
+        var st = sel.value;
+        var left = Number(leftInput.value) || 0;
+        var chip = document.getElementById("playChip");
+        chip.textContent = st;
+        chip.className = "chip " + U.tone(st);
+        document.getElementById("playLeftText").textContent = "未完成：" + left;
+
+        var opts = { left: left };
+        if (historyBox.checked) opts.allow = ["clear"];
+        var acts = U.actionsFor(st, opts);
+        var box = document.getElementById("playActions");
+        box.innerHTML = acts.length ? acts.map(btnHtml).join("") : '<span class="act-none">无可用操作</span>';
+      }
+
+      document.getElementById("playActions").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-act]");
+        if (!b) return;
+        var id = b.getAttribute("data-act");
+        var label = b.textContent;
+        if (id === "clear") {
+          toast("已清除 " + (Number(leftInput.value) || 0) + " 件余量（留痕，非删除）");
+          leftInput.value = 0;
+          sel.value = "已完成";
+        } else if (id === "audit") {
+          toast("打开审核弹窗：通过 / 不通过 + 审核意见");
+        } else if (id === "del") {
+          toast("打开删除二次确认（仅不通过可删）");
+        } else {
+          toast("「" + label + "」按通用流程执行");
+        }
+        renderPlay();
+      });
+
+      sel.addEventListener("change", renderPlay);
+      leftInput.addEventListener("input", renderPlay);
+      historyBox.addEventListener("change", renderPlay);
+      renderPlay();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+{
+  "pages": [
+    {
+      "slug": "archive-create",
+      "title": "新增档案"
+    },
+    {
+      "slug": "archive-create-2",
+      "title": "新增档案"
+    },
+    {
+      "slug": "bill-detail",
+      "title": "账单详情"
+    },
+    {
+      "slug": "bill-detail-2",
+      "title": "账单详情"
+    },
+    {
+      "slug": "bom",
+      "title": "物料清单（新需求"
+    },
+    {
+      "slug": "bom-expand",
+      "title": "BOM展开"
+    },
+    {
+      "slug": "customer-manage",
+      "title": "客户管理（新需求"
+    },
+    {
+      "slug": "customer-manage-simple",
+      "title": "客户管理"
+    },
+    {
+      "slug": "customer-order",
+      "title": "客户订单（新需求"
+    },
+    {
+      "slug": "customer-order-proto",
+      "title": "客户订单"
+    },
+    {
+      "slug": "daily-report",
+      "title": "日结表"
+    },
+    {
+      "slug": "daily-settlement",
+      "title": "日结表(2026-8-20"
+    },
+    {
+      "slug": "dispatch-order-proto",
+      "title": "派发订单"
+    },
+    {
+      "slug": "document-summary",
+      "title": "单据汇总（2026年9月2日"
+    },
+    {
+      "slug": "dropdown-modal",
+      "title": "带下拉的小弹窗"
+    },
+    {
+      "slug": "dropdown-multi",
+      "title": "下拉多选"
+    },
+    {
+      "slug": "external-balance-report",
+      "title": "外部往来结余表"
+    },
+    {
+      "slug": "face-login",
+      "title": "扫脸登录"
+    },
+    {
+      "slug": "flowchart",
+      "title": "流程图"
+    },
+    {
+      "slug": "general-settings",
+      "title": "通用设置"
+    },
+    {
+      "slug": "mail-config",
+      "title": "发邮件配置"
+    },
+    {
+      "slug": "mail-log",
+      "title": "发送记录"
+    },
+    {
+      "slug": "mail-manage",
+      "title": "邮件管理"
+    },
+    {
+      "slug": "mail-send",
+      "title": "邮件发送"
+    },
+    {
+      "slug": "menu-preview",
+      "title": "菜单预览"
+    },
+    {
+      "slug": "page-1",
+      "title": "页面 1"
+    },
+    {
+      "slug": "pos-flow-20261019",
+      "title": "POS流水（2026年10月19日"
+    },
+    {
+      "slug": "pos-flow-old",
+      "title": "POS流水 (1)"
+    },
+    {
+      "slug": "pos-process-dismantle",
+      "title": "POS流水-工序检拆"
+    },
+    {
+      "slug": "pos-quality-flow",
+      "title": "POS流水-质检流（需求15、16、20"
+    },
+    {
+      "slug": "process-dispatch",
+      "title": "工序派发"
+    },
+    {
+      "slug": "process-dispatch-proto",
+      "title": "工序派发"
+    },
+    {
+      "slug": "processor-manage",
+      "title": "加工商管理"
+    },
+    {
+      "slug": "product-archive",
+      "title": "产品档案"
+    },
+    {
+      "slug": "product-archive-proto",
+      "title": "产品档案"
+    },
+    {
+      "slug": "production-schedule",
+      "title": "车间排产"
+    },
+    {
+      "slug": "recruit-poster",
+      "title": "后台生成招聘海报"
+    },
+    {
+      "slug": "register",
+      "title": "注册登记"
+    },
+    {
+      "slug": "register-result",
+      "title": "注册结果"
+    },
+    {
+      "slug": "role-manage",
+      "title": "角色管理"
+    },
+    {
+      "slug": "settlement-create",
+      "title": "新增结算"
+    },
+    {
+      "slug": "signup-detail",
+      "title": "报名详情"
+    },
+    {
+      "slug": "signup-records",
+      "title": "报名记录"
+    },
+    {
+      "slug": "signup-result",
+      "title": "报名结果"
+    },
+    {
+      "slug": "submit-piecework-fields",
+      "title": "提交计件(字段"
+    },
+    {
+      "slug": "summary-create",
+      "title": "新增汇总（2026年9月2日"
+    },
+    {
+      "slug": "sys-archive-category",
+      "title": "分类档案"
+    },
+    {
+      "slug": "sys-archive-parts",
+      "title": "配件档案"
+    },
+    {
+      "slug": "sys-archive-raw",
+      "title": "原料档案"
+    },
+    {
+      "slug": "sys-attendance-clock",
+      "title": "打卡流水"
+    },
+    {
+      "slug": "sys-attendance-schedule",
+      "title": "排班管理"
+    },
+    {
+      "slug": "sys-aux-archive",
+      "title": "辅料档案（组件化）"
+    },
+    {
+      "slug": "sys-aux-in",
+      "title": "辅料入库数据（组件化）"
+    },
+    {
+      "slug": "sys-aux-out",
+      "title": "辅料出库数据（组件化）"
+    },
+    {
+      "slug": "sys-aux-stock",
+      "title": "辅料库存数据（组件化）"
+    },
+    {
+      "slug": "sys-aux-stocktake",
+      "title": "辅料库存盘点（组件化）"
+    },
+    {
+      "slug": "sys-bom",
+      "title": "物料清单（系统截图）"
+    },
+    {
+      "slug": "sys-buy-gold",
+      "title": "购金单"
+    },
+    {
+      "slug": "sys-daily-settlement",
+      "title": "日结表（组件化）"
+    },
+    {
+      "slug": "sys-dispatch-order",
+      "title": "生产订单"
+    },
+    {
+      "slug": "sys-external-balance",
+      "title": "外部往来结余表（组件化）"
+    },
+    {
+      "slug": "sys-external-pre-delivery",
+      "title": "加工商预交货（原生重建）"
+    },
+    {
+      "slug": "sys-external-self-order",
+      "title": "客户自助下单（原生重建）"
+    },
+    {
+      "slug": "sys-gold-lock",
+      "title": "黄金锁价"
+    },
+    {
+      "slug": "sys-home",
+      "title": "首页（系统截图）"
+    },
+    {
+      "slug": "sys-lend-gold",
+      "title": "借金单"
+    },
+    {
+      "slug": "sys-loan-gold",
+      "title": "贷金单"
+    },
+    {
+      "slug": "sys-login",
+      "title": "登录"
+    },
+    {
+      "slug": "sys-mail-log",
+      "title": "发邮件记录（组件化）"
+    },
+    {
+      "slug": "sys-mold-archive",
+      "title": "胶模档案"
+    },
+    {
+      "slug": "sys-mold-cabinet",
+      "title": "出入柜记录"
+    },
+    {
+      "slug": "sys-mold-in",
+      "title": "入库管理"
+    },
+    {
+      "slug": "sys-mold-out",
+      "title": "出库管理"
+    },
+    {
+      "slug": "sys-mold-stock",
+      "title": "库存数据"
+    },
+    {
+      "slug": "sys-process",
+      "title": "工序派发（系统截图）"
+    },
+    {
+      "slug": "sys-processor",
+      "title": "加工商管理（组件化）"
+    },
+    {
+      "slug": "sys-report-customer-order",
+      "title": "客户订单"
+    },
+    {
+      "slug": "sys-return-rebuild",
+      "title": "退货重编"
+    },
+    {
+      "slug": "sys-sample-archive",
+      "title": "样品档案"
+    },
+    {
+      "slug": "sys-sample-in",
+      "title": "样品入库管理"
+    },
+    {
+      "slug": "sys-sample-out",
+      "title": "样品出库管理"
+    },
+    {
+      "slug": "sys-sample-stock",
+      "title": "样品库存查询"
+    },
+    {
+      "slug": "sys-sell-gold",
+      "title": "销金单"
+    },
+    {
+      "slug": "sys-setting-announcement",
+      "title": "公告设置"
+    },
+    {
+      "slug": "sys-setting-company",
+      "title": "其他公司"
+    },
+    {
+      "slug": "sys-setting-department",
+      "title": "部门组织"
+    },
+    {
+      "slug": "sys-setting-hr",
+      "title": "人事档案"
+    },
+    {
+      "slug": "sys-setting-process",
+      "title": "工艺管理"
+    },
+    {
+      "slug": "sys-stat-inbound",
+      "title": "对外收货流水（只读报表）"
+    },
+    {
+      "slug": "sys-stat-outbound",
+      "title": "对外发货流水（待确认）"
+    },
+    {
+      "slug": "sys-stat-stocktake",
+      "title": "盘点异常调整流水（只读重建）"
+    },
+    {
+      "slug": "sys-stocktake-daily",
+      "title": "日常盘点（原生交互）"
+    },
+    {
+      "slug": "sys-stocktake-monthly",
+      "title": "月度盘点（原生交互）"
+    },
+    {
+      "slug": "sys-system-account",
+      "title": "系统账户（组件化）"
+    },
+    {
+      "slug": "sys-temp-worker-archive",
+      "title": "临时工档案（组件化）"
+    },
+    {
+      "slug": "sys-temp-worker-cost",
+      "title": "临时工成本管理（只读汇总与明细）"
+    },
+    {
+      "slug": "sys-temp-worker-dispatch",
+      "title": "临时工派单（组件化）"
+    },
+    {
+      "slug": "sys-workshop",
+      "title": "车间排产（系统截图）"
+    },
+    {
+      "slug": "system-accounts",
+      "title": "用户管理"
+    },
+    {
+      "slug": "task-claim",
+      "title": "任务领取"
+    },
+    {
+      "slug": "temp-worker-archive",
+      "title": "临时工档案"
+    },
+    {
+      "slug": "temp-worker-capacity",
+      "title": "临时工产能"
+    },
+    {
+      "slug": "temp-worker-cost",
+      "title": "临时工成本管理"
+    },
+    {
+      "slug": "temp-worker-dispatch",
+      "title": "临时工派单"
+    },
+    {
+      "slug": "temp-worker-settlement",
+      "title": "临时工结算"
+    },
+    {
+      "slug": "ui-standard-spec",
+      "title": "状态与按钮规范"
+    },
+    {
+      "slug": "user-edit",
+      "title": "用户编辑"
+    },
+    {
+      "slug": "version-history",
+      "title": "版本记录"
+    },
+    {
+      "slug": "web-modal",
+      "title": "WEB弹窗"
+    },
+    {
+      "slug": "workshop-produce-proto",
+      "title": "车间排产"
+    },
+    {
+      "slug": "workshop-schedule-add",
+      "title": "添加排产"
+    },
+    {
+      "slug": "workshop-schedule-history",
+      "title": "历史排产"
+    },
+    {
+      "slug": "workshop-schedule-list",
+      "title": "车间排产列表"
+    },
+    {
+      "slug": "workshop-schedule-new",
+      "title": "新增车间排产"
+    },
+    {
+      "slug": "writeoff",
+      "title": "核销"
+    },
+    {
+      "slug": "writeoff-create-deprecated",
+      "title": "新增核销（废弃）"
+    }
+  ]
+}
