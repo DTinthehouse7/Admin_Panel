@@ -2,17 +2,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { pageEntries } from "./gen-pages.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PAGES = path.join(ROOT, "public", "pages");
+const ACTIVE_PAGES = path.join(ROOT, "pages");
 const MEDIA = path.join(ROOT, "media");
 
 const errors = [];
 const warnings = [];
 
-const pageFiles = fs.readdirSync(PAGES).filter((f) => f.endsWith(".html"));
-const pageSet = new Set(pageFiles);
-const slugSet = new Set(pageFiles.map((f) => f.slice(0, -5)));
+let entries;
+try {
+  entries = pageEntries();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+const pageFiles = entries.map((p) => `${p.slug}.html`);
+const pageSet = new Set(entries.map((p) => `${p.slug}.html`));
+const slugSet = new Set(entries.map((p) => p.slug));
 
 /* ---------- 1. 菜单与页面一致性 ---------- */
 const { default: rawMenu } = await import(pathToFileURL(path.join(ROOT, "src/menu.js")).href);
@@ -60,7 +69,7 @@ function walkFiles(dir, out) {
   return out;
 }
 
-const allFiles = walkFiles(PAGES, []);
+const allFiles = [...walkFiles(PAGES, []), ...(fs.existsSync(ACTIVE_PAGES) ? walkFiles(ACTIVE_PAGES, []) : [])];
 const IGNORE_LINKS = new Set(["Other.html", "home.html", "index.html", "reload.html"]);
 let linkCount = 0;
 for (const fp of allFiles) {
@@ -80,6 +89,7 @@ for (const fp of allFiles) {
 /* ---------- 3. 静态资源引用 ---------- */
 const mediaExists = (rel) => {
   const clean = rel.replace(/^\/+/, "").replace(/^pages\//, "");
+  if (clean.startsWith("src/")) return fs.existsSync(path.join(ROOT, clean));
   return fs.existsSync(path.join(MEDIA, clean)) || fs.existsSync(path.join(PAGES, clean));
 };
 
@@ -90,8 +100,8 @@ function noteMissing(ref, from) {
   missingAssets.get(key).add(path.relative(ROOT, from));
 }
 
-for (const fp of pageFiles) {
-  const file = path.join(PAGES, fp);
+for (const entry of entries) {
+  const file = entry.file;
   const text = fs.readFileSync(file, "utf8");
   const refs = [];
   const attrRe = /(?:src|href)="([^"]+)"/g;
@@ -126,6 +136,7 @@ function collectJavaScript(dir, out = []) {
 const scriptFiles = [
   ...collectJavaScript(PAGES),
   ...walkFiles(path.join(ROOT, "src"), []).filter((fp) => fp.endsWith(".js")),
+  ...(fs.existsSync(ACTIVE_PAGES) ? walkFiles(ACTIVE_PAGES, []).filter((fp) => fp.endsWith(".js")) : []),
   path.join(ROOT, "server.js"),
   ...fs.readdirSync(path.join(ROOT, "scripts"))
     .filter((name) => name.endsWith(".mjs"))

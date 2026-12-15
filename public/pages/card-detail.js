@@ -45,59 +45,7 @@
   };
 
   var DATA = {
-    "customer-order": [
-      {
-        no: "PJ3000105261200009", audit: "已审核", reorder: "已完成", delivery: "未完成",
-        customer: "安盛华集团", contact: "李四", date: "2026-12-04", due: "2026-12-04",
-        customerNo: "PJ30001", lock: "未锁价", note: "",
-        stats: [500, 0, 500, 0, 500, 0, 0, 0],
-        rows: [{ custCode: "/", code: "PJ30001", name: "270196迪士尼转运珠黄金吊坠", spec: "无", qty: 500, due: "2026-12-04" }]
-      },
-      {
-        no: "160128A0526120007", audit: "已审核", reorder: "未返单", delivery: "部分交货",
-        customer: "安盛华集团", contact: "王五", date: "2026-12-04", due: "2026-12-06",
-        customerNo: "160128A", lock: "已锁价", note: "客户加急",
-        stats: [500, 0, 500, 300, 200, 0, 0, 0],
-        rows: [
-          { custCode: "160128A-01", code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米 * 宽度:4.2毫米", qty: 300, due: "2026-12-06" },
-          { custCode: "160128A-02", code: "160129", name: "古法金祥云手镯", spec: "圈口:58毫米 * 宽度:4.0毫米", qty: 200, due: "2026-12-06" }
-        ]
-      },
-      {
-        no: "120069A0526120006", audit: "已审核", reorder: "已完成", delivery: "未完成",
-        customer: "安盛华集团", contact: "李四", date: "2026-12-04", due: "2026-12-05",
-        customerNo: "120069A", lock: "已锁价", note: "",
-        stats: [500, 0, 500, 0, 500, 0, 0, 0],
-        rows: [
-          { custCode: "120069A-01", code: "120069", name: "CNC车花喷星耳饰", spec: "宽:10.7毫米 * 长度:15.32毫米", qty: 300, due: "2026-12-05" },
-          { custCode: "120069A-02", code: "120066", name: "黄金转运珠吊坠", spec: "直径:8毫米", qty: 200, due: "2026-12-05" }
-        ]
-      },
-      {
-        no: "20261200526120005", audit: "已审核", reorder: "未返单", delivery: "未完成",
-        customer: "安盛华集团", contact: "王五", date: "2026-12-04", due: "2026-12-06",
-        customerNo: "20261200526", lock: "未锁价", note: "已排产：车间 2 张 + 委外 2 张",
-        stats: [470, 0, 470, 0, 470, 0, 0, 0],
-        rows: [
-          { custCode: "/", code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米", qty: 230, done: 75, due: "2026-12-06" },
-          { custCode: "/", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", qty: 240, done: 100, due: "2026-12-06" }
-        ]
-      },
-      {
-        no: "1200660526120004", audit: "已审核", reorder: "已完成", delivery: "部分交货",
-        customer: "安盛华集团", contact: "王五", date: "2026-12-04", due: "2026-12-07",
-        customerNo: "120066", lock: "已锁价", note: "",
-        stats: [100, 0, 100, 60, 40, 0, 0, 0],
-        rows: [{ custCode: "120066-01", code: "120066", name: "黄金转运珠吊坠", spec: "直径:8毫米", qty: 100, due: "2026-12-07" }]
-      },
-      {
-        no: "1200420526120003", audit: "已审核", reorder: "已完成", delivery: "已完成",
-        customer: "安盛华集团", contact: "王五", date: "2026-12-02", due: "2026-12-04",
-        customerNo: "120042", lock: "未锁价", note: "",
-        stats: [100, 0, 100, 100, 0, 0, 0, 0],
-        rows: [{ custCode: "120042-01", code: "120042", name: "3D硬金生肖吊坠", spec: "高度:18毫米 * 宽度:12毫米", qty: 100, due: "2026-12-04" }]
-      }
-    ],
+    "customer-order": window.OrderSeed ? window.OrderSeed.seedOrders() : [],
 
     "dispatch-order": [
       {
@@ -208,96 +156,21 @@
     ]
   };
 
-  /* 生产订单演示数据：为部分订单补派发状态与当前工序，便于查看生产看板效果 */
-  function ensureDemoProduction(list) {
-    var demo = {
-      "KH20261204007": { route: "workshop", dispatcher: "张三", dispatchedAt: "2026-12-04 15:20:00", process: "执模" },
-      "1200660526120004": { route: "process", dispatcher: "李四", dispatchedAt: "2026-12-04 16:05:00", process: "打钉" },
-      "1200420526120003": { route: "workshop", dispatcher: "王五", dispatchedAt: "2026-12-02 09:30:00", process: "压光" },
-      "20261200526120005": { route: "workshop", dispatcher: "李四", dispatchedAt: "2026-12-04 14:10:00", process: "压丝" }
-    };
-    var changed = false;
-    (list || []).forEach(function (o) {
-      var d = demo[o.no];
-      if (!d || (o.production && o.production.status === "已派发")) return;
-      o.production = {
-        status: "已派发", route: d.route, dispatchedAt: d.dispatchedAt, dispatcher: d.dispatcher,
-        routeLabel: d.route === "workshop" ? "车间排产" : "工序派发", process: d.process
-      };
-      changed = true;
-    });
-    return changed;
-  }
-
-  /* 订单 20261200526120005 已与车间排产单 42152050526120196 / 42152050526120197 关联：
-   * 老缓存里还是「11 件待审核」，这里升级为 270 件已审核，与两张排产单数量（130 + 140）保持一致 */
-  var LINKED_SCHEDULE_ORDER = {
-    no: "20261200526120005",
-    due: "2026-12-06",
-    note: "已排产：车间 2 张 + 委外 2 张",
-    stats: [470, 0, 470, 0, 470, 0, 0, 0],
-    rows: [
-      { custCode: "/", code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米", qty: 230, done: 75, due: "2026-12-06" },
-      { custCode: "/", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", qty: 240, done: 100, due: "2026-12-06" }
-    ],
-    /* 车间排产 2 张（内部）+ 工序派发 2 张（委外），合计 470 件，与订单件数一致 */
-    scheduleTasks: [
-      { no: "42152050526120196", type: "内部排产", partner: "压光车间", qty: 130, done: 75, time: "2026-12-04", due: "2026-12-06" },
-      { no: "42152050526120197", type: "内部排产", partner: "打砂车间", qty: 140, done: 60, time: "2026-12-04", due: "2026-12-06" },
-      { no: "GXPF202612040003", type: "委外排产", partner: "深圳市一佳珠宝有限公司", qty: 100, done: 0, time: "2026-12-04", due: "2026-12-04" },
-      { no: "GXPF202612030001", type: "委外排产", partner: "深圳市金宝盈珠宝首饰有限公司", qty: 100, done: 40, time: "2026-12-03", due: "2026-12-06" }
-    ]
-  };
-  function ensureLinkedScheduleOrder(list) {
-    var o = (list || []).filter(function (x) { return x.no === LINKED_SCHEDULE_ORDER.no; })[0];
-    if (!o) return false;
-    var total = (o.rows || []).reduce(function (a, r) { return a + (Number(r.qty) || 0); }, 0);
-    if (total === 470 && o.audit === "已审核" && Array.isArray(o.scheduleTasks) && o.scheduleTasks.length === 4) return false;
-    o.audit = "已审核";
-    o.due = LINKED_SCHEDULE_ORDER.due;
-    o.note = LINKED_SCHEDULE_ORDER.note;
-    o.stats = LINKED_SCHEDULE_ORDER.stats.slice();
-    o.rows = JSON.parse(JSON.stringify(LINKED_SCHEDULE_ORDER.rows));
-    o.scheduleTasks = JSON.parse(JSON.stringify(LINKED_SCHEDULE_ORDER.scheduleTasks));
-    return true;
-  }
+  /* 演示数据迁移统一由 order-seed.js 提供；生产订单 Vue 入口也使用同一套方法。 */
+  var ensureDemoProduction = window.OrderSeed.ensureDemoProduction;
+  var ensureLinkedScheduleOrder = window.OrderSeed.ensureLinkedScheduleOrder;
+  var ensureRowProgress = window.OrderSeed.ensureRowProgress;
+  var injectBizDemo = window.OrderSeed.injectBizDemo;
 
   /* 客户订单接入共享数据层：首次用示例数据初始化，之后以本地数据为准 */
   if (page === "customer-order" && window.ProtoStore) {
     DATA[page] = window.ProtoStore.ensure(DATA[page]).orders;
-    var seeded = ensureLinkedScheduleOrder(DATA[page]);
-    if (ensureRowProgress(DATA[page])) seeded = true;
-    if (injectBizDemo(DATA[page])) seeded = true;
-    if (ensureDemoProduction(DATA[page])) seeded = true;
-    if (seeded) window.ProtoStore.saveOrders(DATA[page]);
+    if (window.OrderSeed.upgradeCustomerOrders(DATA[page])) window.ProtoStore.saveOrders(DATA[page]);
   }
 
-  /* 生产订单独立页没有 customer-order 数据脚本，用同一份演示订单初始化共享层 */
+  /* 生产订单旧版静态入口的数据引导；Vue 入口由 order-repository 处理。 */
   if (!page && document.getElementById("poCardList") && window.ProtoStore) {
-    var poSeed = JSON.parse(JSON.stringify(DATA["customer-order"] || []));
-    var poOrders = window.ProtoStore.orders();
-    if (!poOrders.length) {
-      ensureLinkedScheduleOrder(poSeed);
-      ensureRowProgress(poSeed);
-      injectBizDemo(poSeed);
-      ensureDemoProduction(poSeed);
-      window.ProtoStore.ensure(poSeed);
-      window.ProtoStore.saveOrders(poSeed);
-    } else {
-      /* 老缓存只有少量订单时，补齐缺失的演示订单，保证生产看板能覆盖各状态 */
-      var poMissing = poSeed.filter(function (o) {
-        return !poOrders.some(function (x) { return x.no === o.no; });
-      });
-      if (poMissing.length) {
-        ensureRowProgress(poMissing);
-        injectBizDemo(poMissing);
-        ensureDemoProduction(poMissing);
-        poOrders = poOrders.concat(poMissing);
-      }
-      var poChanged = ensureLinkedScheduleOrder(poOrders);
-      if (ensureDemoProduction(poOrders)) poChanged = true;
-      if (poMissing.length || poChanged) window.ProtoStore.saveOrders(poOrders);
-    }
+    window.OrderSeed.bootstrapProduction(window.ProtoStore);
   }
 
   var activeTab = "basic";

@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { generate } from "./scripts/gen-pages.mjs";
+import vue from "@vitejs/plugin-vue";
+import { generate, pageEntries } from "./scripts/gen-pages.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -53,14 +54,15 @@ function mediaFallback() {
   };
 }
 
-/** 页面清单自动生成：public/pages 下增删 HTML 时实时更新 src/generated/pages.json */
+/** 页面清单自动生成：pages/ 与 public/pages/ 下增删 HTML 时更新 src/generated/pages.json */
 function pageManifest() {
   return {
     name: "page-manifest",
     buildStart() { generate(); },
     configureServer(server) {
-      const dir = path.join(ROOT, "public", "pages");
-      try { server.watcher.add(dir); } catch (e) {}
+      for (const dir of [path.join(ROOT, "pages"), path.join(ROOT, "public", "pages")]) {
+        try { server.watcher.add(dir); } catch (e) {}
+      }
       const regen = (file) => { if (file.endsWith(".html")) generate(); };
       server.watcher.on("add", regen);
       server.watcher.on("unlink", regen);
@@ -85,11 +87,17 @@ function uiStandardInject() {
 export default defineConfig({
   appType: "mpa",
   publicDir: path.join(ROOT, "public"),
-  plugins: [pageManifest(), mediaFallback(), uiStandardInject()],
+  plugins: [vue(), pageManifest(), mediaFallback(), uiStandardInject()],
   server: { host: true, port: 5173 },
   preview: { host: true, port: 4173 },
   build: {
     outDir: "dist",
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: path.join(ROOT, "index.html"),
+        ...Object.fromEntries(pageEntries().filter((p) => p.source === "src").map((p) => [p.slug, p.file]))
+      }
+    }
   }
 });

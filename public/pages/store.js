@@ -354,6 +354,10 @@
     transitionRecord: transitionRecord,
     subscribe: function (fn) {
       listeners.push(fn);
+      return function () {
+        var index = listeners.indexOf(fn);
+        if (index >= 0) listeners.splice(index, 1);
+      };
     },
     /* 仅经审核动作通过且未派发的订单进入生产订单 */
     pendingProduction: function () {

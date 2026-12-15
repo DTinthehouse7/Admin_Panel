@@ -10,14 +10,19 @@
     "build": "node scripts/gen-pages.mjs && vite build && node scripts/pack-images.mjs",
     "preview": "node scripts/gen-pages.mjs && vite build && node scripts/pack-images.mjs && SERVE_DIR=dist node server.js",
     "check": "node scripts/gen-pages.mjs && node scripts/check.mjs",
+    "test": "node --test src/modules/production-order/*.test.js",
     "crawl": "node scripts/crawl.mjs",
     "verify": "npm run check && npm run crawl",
     "deploy": "sh scripts/deploy.sh"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
     "vite": "^5.4.21"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
   }
 }
