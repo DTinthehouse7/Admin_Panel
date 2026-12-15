@@ -1,0 +1,83 @@
+/* 新增车间排产 = 全屏弹窗；添加排产 = 非全屏弹窗（保留上一级可见）
+ * 内嵌 Axure 页面按内容真实尺寸整体缩放适配（contain），100% 浏览器缩放可完整显示。
+ */
+.sm-full {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #fff;
+  display: none;
+}
+.sm-full.open { display: block; }
+.sm-full-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .95);
+  color: #555;
+  font: 13px/1 "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+}
+.sm-full-close:hover { color: #2f76cc; border-color: #2f76cc; }
+
+.sm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: rgba(0, 0, 0, .35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.sm-mask.open { display: flex; }
+.sm-dialog {
+  width: 1200px;
+  max-width: 94vw;
+  height: 84vh;
+  background: #fff;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .18);
+  display: flex;
+  flex-direction: column;
+}
+.sm-dhead {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid #eef0f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 14px "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #333;
+}
+.sm-dhead button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  color: #666;
+  cursor: pointer;
+}
+.sm-dhead button:hover { color: #2f76cc; }
+
+/* 适配容器：内部 iframe 以原始尺寸渲染，再整体 scale 到容器大小 */
+.sm-fit { position: relative; overflow: hidden; }
+.sm-full .sm-fit { position: absolute; inset: 0; }
+.sm-dialog .sm-fit { flex: 1; min-height: 0; }
+.sm-fit iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  display: block;
+  transform-origin: top left;
+}

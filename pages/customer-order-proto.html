@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="customer-order" data-fill="1" data-custom="1">
+<head>
+<meta charset="utf-8">
+<title>客户订单</title>
+<link rel="stylesheet" href="process-product-cards.css?v=20261214-task2">
+<link rel="stylesheet" href="order-proto.css?v=20261215-pv2">
+<link rel="stylesheet" href="record-card.css?v=20261214-cust1">
+<link rel="stylesheet" href="proto-ui.css">
+<script>window.__WS_SERVER_DATE__="2026-12-16";</script></head>
+<body>
+<div class="ptabs">
+  <div class="ptab on">客户订单</div>
+  <div class="ptab">订单查询</div>
+</div>
+
+<div class="card toolbar">
+  <div class="filters">
+    <label class="f"><span>客户单号</span><input type="text" placeholder="输入客户单号"></label>
+    <label class="f"><span>产品名称</span><input type="text" placeholder="输入产品名称"></label>
+    <label class="f"><span>订单日期</span>
+      <span class="datebox"><input type="text" placeholder="请选择开始时间"><button type="button" class="x">×</button></span>
+      <span class="date-sep">~</span>
+      <span class="datebox"><input type="text" placeholder="请选择结束时间"><button type="button" class="x">×</button></span>
+    </label>
+    <button type="button" class="btn primary" id="btnSearch">搜索</button>
+    <button type="button" class="btn" id="btnReset">重置</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" data-dialog="new">＋ 新增</button>
+    <button type="button" class="btn" id="btnBatchAuditOrders" data-dialog="audit">批量审核</button>
+    <button type="button" class="btn" data-dialog="import">导入</button>
+    <button type="button" class="btn" data-toast="导出">导出</button>
+  </div>
+  <div class="listbar">
+    <label class="chk"><input type="checkbox" id="checkAll"><span>全选</span></label>
+    <span>共3763条数据</span>
+    <span>1/89</span>
+    <span class="seltext">已选：<b id="selCount">0</b></span>
+    <a class="link" id="clearSel">清空选项</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="cards" id="cards">
+    <div class="card-item on">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">PJ3000105261200009</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-08">交货日期：2026-12-08</span>
+        <span class="ci-f" title="订单件数：500">订单件数：500</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">160128A0526120007</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-06">交货日期：2026-12-06</span>
+        <span class="ci-f" title="订单件数：500">订单件数：500</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">120069A0526120006</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-05">交货日期：2026-12-05</span>
+        <span class="ci-f" title="订单件数：500">订单件数：500</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">20261200526120005</span><span class="chip blue">待审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-09">交货日期：2026-12-09</span>
+        <span class="ci-f" title="订单件数：11">订单件数：11</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">1200660526120004</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-07">交货日期：2026-12-07</span>
+        <span class="ci-f" title="订单件数：100">订单件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">1200420526120003</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="订单日期：2026-12-02">订单日期：2026-12-02</span>
+        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
+        <span class="ci-f" title="交货日期：2026-12-05">交货日期：2026-12-05</span>
+        <span class="ci-f" title="订单件数：100">订单件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+  </div>
+
+  <div class="detail card" id="detail"></div>
+</div>
+
+<div class="dlg-mask" id="dlg-audit">
+  <div class="dlg">
+    <div class="dlg-head"><span>审核提示</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">审核结果</div>
+      <div class="quick-radio">
+        <label><input type="radio" name="auditResult" value="pass" checked>通过</label>
+        <label><input type="radio" name="auditResult" value="reject">不通过</label>
+      </div>
+      <div class="dlg-sec">审核处理</div>
+      <textarea placeholder="请输入不通过原因（选填）"></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>关闭</button>
+      <button type="button" class="btn primary" data-submit="audit">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-cancel-audit">
+  <div class="dlg">
+    <div class="dlg-head"><span>取消审核提示</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">审核结果</div>
+      <div class="quick-radio">
+        <label><input type="radio" name="cancelAuditResult" value="pass" checked>通过</label>
+        <label><input type="radio" name="cancelAuditResult" value="reject">不通过</label>
+      </div>
+      <div class="dlg-sec">审核处理</div>
+      <textarea placeholder="请输入不通过原因（选填）"></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>关闭</button>
+      <button type="button" class="btn primary" data-submit="cancelAudit">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-biz-audit">
+  <div class="dlg">
+    <div class="dlg-head"><span>审核提示</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">审核结果</div>
+      <div class="quick-radio">
+        <label><input type="radio" name="bizAuditResult" value="pass" checked>通过</label>
+        <label><input type="radio" name="bizAuditResult" value="reject">不通过</label>
+      </div>
+      <div class="dlg-sec">审核说明</div>
+      <textarea placeholder="请输入不通过原因（选填）"></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>关闭</button>
+      <button type="button" class="btn primary" data-submit="bizAudit">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-new">
+  <div class="dlg wide">
+    <div class="dlg-head"><span>新增订单</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">基础信息</div>
+      <div class="dlg-form">
+        <label class="f"><span><i>*</i>客户名称</span><select><option>请选择客户名称</option><option>安盛华集团</option></select></label>
+        <label class="f"><span>发单对接人</span><input placeholder="请输入发单对接人"></label>
+        <label class="f"><span><i>*</i>发单日期</span><input value="2026-12-07"></label>
+        <label class="f"><span><i>*</i>客户订单号</span><input placeholder="请输入客户订单号"></label>
+        <label class="f span2"><span>备注</span><input placeholder="请输入备注"></label>
+      </div>
+      <div class="upload-box" data-toast="上传附件（原型演示）"><b>⇧</b><span>上传附件</span></div>
+
+      <div class="dlg-sec">产品明细<span class="subacts"><button type="button" class="btn primary sm" data-row-add>＋ 新增</button></span></div>
+      <div class="twrap">
+        <table>
+          <thead><tr>
+            <th style="width:52px">序号</th><th style="width:100px">产品编码</th><th>产品名称</th>
+            <th style="width:120px">客户产品编码</th><th style="width:120px">规格信息</th><th style="width:110px">字印内容</th>
+            <th style="width:80px">数量</th><th style="width:110px">预计交货日期</th><th style="width:90px">工价/元</th>
+            <th style="width:100px">合作方式</th><th style="width:90px">预计重量</th><th style="width:80px">操作</th>
+          </tr></thead>
+          <tbody>
+            <tr><td colspan="12"><div class="muted" style="padding:36px 0;text-align:center">暂无数据</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn primary" data-submit="new">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-import">
+  <div class="dlg" style="width:420px">
+    <div class="dlg-head"><span>导入订单</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body">
+      <div class="imp-form">
+        <label class="f"><span><i>*</i>选择客户</span>
+          <select><option>请选择客户</option><option>安盛华集团</option></select>
+        </label>
+        <label class="f"><span><i>*</i>客户模板</span>
+          <select><option>请选择模板</option></select>
+        </label>
+        <div class="f"><span><i>*</i>上传文件</span>
+          <div class="imp-file" data-toast="选择文件（原型演示）">
+            <button type="button" class="btn">选择上传</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn primary" data-submit="import">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-biz-audit-list">
+  <div class="dlg wide">
+    <div class="dlg-head"><span>业务审核</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body" id="bizAuditListBody"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn primary" data-submit="bizAuditList">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-biz">
+  <div class="dlg wide">
+    <div class="dlg-head"><span>业务处理</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body" id="dlgBizBody"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn primary" data-submit="biz">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-urge">
+  <div class="dlg wide">
+    <div class="dlg-head"><span>催单信息</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body" id="dlgUrgeBody"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>关闭</button>
+      <button type="button" class="btn primary" data-submit="urge" data-urge-submit>提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-mask" id="dlg-delivery-total">
+  <div class="dlg wide">
+    <div class="dlg-head"><span>总交货数量</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="dlg-body" id="dlgDeliveryBody"></div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图片预览：标题栏 + 主图（左右切换）+ 底部缩略图条 -->
+<div class="dlg-mask pv-mask" id="dlg-pic-preview">
+  <div class="dlg pv-dlg">
+    <div class="pv-head"><span>图片预览</span><button type="button" class="pv-x" data-close title="关闭">×</button></div>
+    <div class="pv-body">
+      <button type="button" class="pv-nav prev" data-pv-nav="-1" title="上一张">‹</button>
+      <div class="pv-stage" id="pvStage"></div>
+      <button type="button" class="pv-nav next" data-pv-nav="1" title="下一张">›</button>
+    </div>
+    <div class="pv-strip" id="pvStrip"></div>
+  </div>
+</div>
+
+<!-- 视频：标题栏 + 播放区 + 进度条 + 播放/暂停与时长 -->
+<div class="dlg-mask pv-mask" id="dlg-video">
+  <div class="dlg vd-dlg">
+    <div class="pv-head"><span>视频</span><button type="button" class="pv-x" data-close title="关闭">×</button></div>
+    <div class="vd-body">
+      <div class="vd-stage" id="vdStage"></div>
+      <div class="vd-track"><i id="vdFill"></i></div>
+      <div class="vd-ctrl">
+        <button type="button" class="vd-play" id="vdPlay" title="播放/暂停">❚❚</button>
+        <span class="vd-time" id="vdTime">00:00 / 00:31</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="ui-standard.js"></script>
+<script src="store.js?v=20261214-cust2"></script>
+<script src="proto-ui.js"></script>
+<script src="order-proto.js?v=20261214-cust1"></script>
+<script src="record-card.js?v=20261214-cust1"></script>
+<script src="order-seed.js?v=20261215-vue1"></script>
+<script src="card-detail.js?v=20261215-vue1"></script>
+<script src="customer-order-dialogs.js?v=20261215-pv1"></script>
+</body>
+</html>

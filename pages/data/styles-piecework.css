@@ -1,0 +1,194 @@
+﻿.ax_default {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:400;
+  font-style:normal;
+  font-size:13px;
+  letter-spacing:normal;
+  color:#333333;
+  vertical-align:none;
+  text-align:center;
+  line-height:normal;
+  text-transform:none;
+}
+._左对齐空40 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  text-align:left;
+}
+._图片_ {
+}
+._一级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:32px;
+  text-align:left;
+}
+._二级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:24px;
+  text-align:left;
+}
+._三级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:18px;
+  text-align:left;
+}
+._四级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:14px;
+  text-align:left;
+}
+._五级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  text-align:left;
+}
+._六级标题 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:10px;
+  text-align:left;
+}
+._文本段落 {
+  text-align:left;
+}
+._表单提示 {
+  color:#999999;
+}
+._表单禁用 {
+}
+._流程形状 {
+}
+.box_1 {
+}
+.label {
+  font-size:14px;
+  text-align:left;
+}
+._图片 {
+}
+.text_field {
+  color:#000000;
+  text-align:left;
+}
+.text_area {
+  color:#000000;
+  text-align:left;
+}
+.form_hint {
+  color:#999999;
+}
+.form_disabled {
+}
+._值专用 {
+  color:#000000;
+  text-align:left;
+}
+._键专用 {
+  color:#7F7F7F;
+  text-align:left;
+}
+.droplist {
+  color:#000000;
+  text-align:left;
+}
+.box_11 {
+}
+.box_12 {
+}
+.label1 {
+  font-size:14px;
+  color:#AAAAAA;
+  text-align:left;
+}
+._默认样式 {
+}
+.image {
+}
+.line {
+}
+.heading_1 {
+  font-family:'Arial Negreta', 'Arial Normal', 'Arial';
+  font-weight:700;
+  font-style:normal;
+  font-size:32px;
+  text-align:left;
+}
+.box_2 {
+}
+._形状 {
+}
+.icon {
+}
+.button {
+}
+.primary_button {
+  color:#FFFFFF;
+}
+.ellipse {
+}
+.text_field1 {
+  color:#000000;
+  text-align:left;
+}
+.primary_button1 {
+  color:#FFFFFF;
+}
+.box_13 {
+  font-family:'Roboto Regular', 'Roboto';
+  font-weight:400;
+  font-style:normal;
+}
+.heading_2 {
+  font-family:'Arial Normal', 'Arial';
+  font-weight:bold;
+  font-style:normal;
+  font-size:24px;
+  text-align:left;
+}
+.refs-webm-wechat {
+  font-family:'PingFang SC Regular', 'PingFang SC';
+  font-weight:400;
+  font-style:normal;
+}
+.box_21 {
+}
+.table_cell {
+}
+.icon1 {
+}
+._图片1 {
+}
+.link_button {
+  color:#169BD5;
+}
+._连接 {
+}
+.label2 {
+  font-size:14px;
+  text-align:left;
+}
+._左对齐框 {
+  color:#AAAAAA;
+  text-align:left;
+}
+.checkbox {
+  text-align:left;
+}
+.radio_button {
+  text-align:left;
+}
+._新的样式 {
+  text-align:left;
+}
+textarea, select, input, button { outline: none; }

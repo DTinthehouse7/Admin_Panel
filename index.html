@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>安盛华集团 · 管理后台原型</title>
+  <script type="module" crossorigin src="/assets/index-BR8yDAwt.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-D1l1-s3W.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- 左侧 logo + 菜单 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-area" id="logoArea" title="返回首页">
+      <img src="/assets/logo-anshihua-DZdJf5FC.svg" alt="安盛华集团"/>
+    </div>
+    <nav class="menu-scroll" id="menu"></nav>
+  </aside>
+
+  <!-- 右侧 -->
+  <div class="main">
+    <header class="topbar">
+      <div class="icon-btn" id="toggleSidebar" title="收起/展开菜单">☰</div>
+      <div class="brand">安盛华集团</div>
+      <div class="topbar-spacer"></div>
+      <div class="gold">
+        <div class="gold-row">
+          <span class="gold-label">今日金价</span>
+          <span class="gold-price">582.00元/克</span>
+        </div>
+        <div class="gold-time">更新时间：2024-06-08 14:01:01</div>
+      </div>
+      <button type="button" class="todo-entry" id="todoEntry" aria-haspopup="dialog" aria-controls="todoMask" title="待办中心">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/>
+          <path d="M3.2 5.2l1 1 1.6-1.9M3.2 9.7l1 1 1.6-1.9M3.2 14.2l1 1 1.6-1.9"/>
+        </svg>
+        <span class="todo-label">待办</span>
+        <span class="todo-badge zero" id="todoBadge">0</span>
+      </button>
+      <div class="user">
+        <span class="uname">当前用户：张三</span>
+        <div class="avatar">张</div>
+      </div>
+      <div class="icon-btn" id="openRaw" title="在新窗口打开当前页面">⤢</div>
+      <div class="icon-btn" id="goHome" title="返回首页">⌂</div>
+    </header>
+
+    <div class="crumb" id="crumb"></div>
+
+    <div class="content" id="content">
+      <div class="loader" id="loader"></div>
+      <div class="frame-sizer" id="frameSizer"></div>
+      <div class="content-frame-wrap" id="frameWrap" style="display:none;">
+        <iframe id="pageFrame" title="原型页面"></iframe>
+      </div>
+      <div class="home-panel" id="homePanel"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

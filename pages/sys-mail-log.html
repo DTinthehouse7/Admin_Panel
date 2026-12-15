@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>发邮件记录（组件化）</title>
+  <link rel="stylesheet" href="sys-ui.css"><link rel="stylesheet" href="doc-drawer.css"><link rel="stylesheet" href="proto-ui.css">
+<script>window.__WS_SERVER_DATE__="2026-12-16";</script><script src="ui-standard.js"></script></head>
+<body class="pc-body">
+  <div class="page pc-page">
+    <section class="card pc-filter-card"><div class="pc-filters" id="mail-filters">
+      <div class="field"><span>流水号</span><input data-query="flowNo" placeholder="请输入流水号"></div>
+      <div class="field"><span>业务类型</span><select data-query="bizType"><option value="">请选择</option><option>派发订单</option><option>客户订单</option><option>加工商预交货</option></select></div>
+      <div class="field"><span>关联单号</span><input data-query="relatedNo" placeholder="请输入关联单号"></div>
+      <div class="field"><span>创建时间</span><input type="date" class="pc-date" data-query="startDate"><span>--</span><input type="date" class="pc-date" data-query="endDate"></div>
+      <button class="btn primary" data-mail-action="search">搜索</button><button class="btn" data-mail-action="reset">重置</button>
+      <button class="btn" data-mail-action="export">导出</button>
+      <button class="btn" data-doc="mail-log-list">需求文档</button>
+    </div></section>
+    <section class="card pc-table-card">
+      <div class="pc-table-meta"><span id="mail-count"></span><span class="grow"></span><button class="link" data-mail-action="columns" style="border:0;background:transparent">自定义列</button></div>
+      <div class="pc-table-wrap"><table class="pc-table"><thead id="mail-head"></thead><tbody id="mail-body"></tbody></table></div>
+      <div class="pc-pager" id="mail-pager"></div>
+    </section>
+  </div>
+  <script src="proto-ui.js"></script><script src="doc-drawer.js"></script><script src="mail-log.js"></script>
+</body>
+</html>
