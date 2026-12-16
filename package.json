@@ -10,7 +10,7 @@
     "build": "node scripts/gen-pages.mjs && vite build && node scripts/pack-images.mjs",
     "preview": "node scripts/gen-pages.mjs && vite build && node scripts/pack-images.mjs && SERVE_DIR=dist node server.js",
     "check": "node scripts/gen-pages.mjs && node scripts/check.mjs",
-    "test": "node --test src/modules/production-order/*.test.js",
+    "test": "node --test src/modules/production-order/*.test.js src/modules/customer-order/*.test.js",
     "crawl": "node scripts/crawl.mjs",
     "verify": "npm run check && npm run crawl",
     "deploy": "sh scripts/deploy.sh"

@@ -20,11 +20,11 @@ body.ws-product-layout { width: 100%; min-width: 1180px; }
   padding: 0 6px 10px 0; scrollbar-gutter: stable;
 }
 .ws-cards .pd-product-card { flex: 0 0 auto; width: 100%; }
-.ws-cards .pd-product-card.on { border-color: #2f76cc; box-shadow: inset 0 0 0 1px #2f76cc; background: #fbfdff; }
-.ws-product-card .pd-code { font-size: 19px; font-weight: 700; }
-.ws-product-card .pd-product-link.pd-code { color: #2f76cc; }
-.ws-product-card .pd-product-link.pd-code:hover { color: #1859a8; }
-.ws-product-card .pd-task-state { color: #25364d; }
+.ws-cards .pd-product-card.on { border-color: #B9DDF2; box-shadow: inset 3px 0 0 var(--ui-blue, #038CD4); background: var(--ui-blue-soft, #E6F3FB); }
+.ws-product-card .pd-code { font-size: 19px; font-weight: 700; color: var(--ui-orange, #F06824); }
+.ws-product-card .pd-product-link.pd-code { color: var(--ui-orange, #F06824); }
+.ws-product-card .pd-product-link.pd-code:hover { color: #C45218; }
+.ws-product-card .pd-task-state { color: var(--ui-text, #2B3036); }
 .ws-card-no-line { grid-column: 2; grid-row: 3; margin-top: 0; min-width: 0; }
 .ws-card-no-line .pd-value { color: #66758a; font-size: 11px; }
 .ws-product-card .pd-task-panel { grid-row: 4; }
@@ -40,25 +40,28 @@ body.ws-product-layout { width: 100%; min-width: 1180px; }
 }
 .ws-info-grid { display: grid; flex: 0 0 auto; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 8px; column-gap: 16px; padding: 0 0 8px; }
 .ws-info-grid > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: baseline; gap: 4px; min-width: 0; }
-.ws-info-grid label { color: #8a909c; white-space: nowrap; }
-.ws-info-grid b { min-width: 0; color: #333; font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
+.ws-info-grid label { color: var(--ui-text-3, #848C95); white-space: nowrap; }
+.ws-info-grid b { min-width: 0; color: var(--ui-text, #2B3036); font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
 .ws-info-product-link { font-weight: 500; }
 .ws-stats {
-  flex: 0 0 auto; display: flex; gap: 0; margin: 0 0 10px;
-  border: 1px solid #eef0f4; border-radius: 2px; overflow: hidden;
+  flex: 0 0 auto; display: flex; gap: 8px; margin: 0 0 10px;
+  border: 0; border-radius: 0; overflow: visible;
 }
-.ws-stat { flex: 1 1 96px; min-width: 86px; padding: 6px 10px; text-align: center; border-right: 1px solid #eef0f4; }
-.ws-stat:last-child { border-right: 0; }
-.ws-stat b { display: block; color: #25364d; font-size: 16px; line-height: 21px; font-weight: 600; }
-.ws-stat span { color: #8a909c; font-size: 11.5px; }
+.ws-stat {
+  flex: 1 1 96px; min-width: 86px; padding: 7px 10px; text-align: center;
+  border: 1px solid var(--ui-border, #E6E9EC); border-radius: 2px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+}
+.ws-stat b { display: block; color: var(--ui-n800, #2B3036); font-size: 16px; line-height: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ws-stat span { color: var(--ui-text-3, #848C95); font-size: 11.5px; }
 .ws-detail-sec { flex: 0 0 auto; margin-bottom: 8px; }
 .ws-detail-toolbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .ws-view-seg { margin: 0; }
 .ws-view-seg button { height: 26px; padding: 0 20px; }
-.ws-scroll-hint { color: #9aa3b0; font-size: 11px; }
+.ws-scroll-hint { color: var(--ui-text-3, #848C95); font-size: 11px; }
 .ws-table-wrap {
   flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; min-height: 120px;
-  overflow: auto; overscroll-behavior: contain; border: 1px solid #e5e8ee;
+  overflow: auto; overscroll-behavior: contain; border: 1px solid var(--ui-border, #E6E9EC);
 }
 .ws-detail-table { min-width: 1660px; table-layout: fixed; }
 .ws-detail-table th { position: sticky; top: 0; z-index: 2; }
@@ -81,10 +84,10 @@ body.ws-product-layout { width: 100%; min-width: 1180px; }
 .ws-detail-table .pd-detail-image-cell { text-align: center; }
 .ws-detail-table .pd-product-thumb { width: 40px; height: 40px; }
 .ws-workshop-group td {
-  height: 30px; padding: 0 12px; background: #eef4fb; color: #2f5f98;
-  font-weight: 600; border-bottom: 1px solid #dce7f4;
+  height: 30px; padding: 0 12px; background: var(--ui-blue-soft, #E6F3FB); color: var(--ui-blue-text, #0569A8);
+  font-weight: 600; border-bottom: 1px solid #CBE3F4;
 }
-.ws-workshop-group td span { margin-left: 10px; color: #7b8ba0; font-size: 11px; font-weight: 400; }
+.ws-workshop-group td span { margin-left: 10px; color: var(--ui-text-3, #848C95); font-size: 11px; font-weight: 400; }
 
 /* 排产批次弹窗：挂载顶层窗口，复用工序派发弹窗的居中与关闭样式 */
 #ws-batch-modal .pd-modal { width: 1460px; }

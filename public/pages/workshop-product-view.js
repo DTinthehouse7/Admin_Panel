@@ -71,6 +71,11 @@
     });
   }
   function num(value) { return Number(value || 0); }
+  function seedOf(value) {
+    var text = String(value || ""), total = 0;
+    for (var i = 0; i < text.length; i++) total += text.charCodeAt(i);
+    return total;
+  }
   function displayName(name) { return String(name || "").replace(/^\d+\s*/, ""); }
   function uniq(list) { return Array.from(new Set(list.filter(Boolean))); }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
@@ -118,6 +123,7 @@
     var ratio = num(it.total) > 0 ? Math.min(1, num(it.done) / num(it.total)) : 0;
     var done = raw && raw.done != null ? num(raw.done) : Math.round(qty * ratio);
     done = Math.min(qty, done);
+    var finished = raw && raw.finished != null ? num(raw.finished) : Math.max(0, done - (seedOf(it.no) % 6));
     var due = raw && (raw.due || raw.dueDate) || demo.due || addDays(it.date, 3) + " 18:00";
     var templates = raw && raw.operations && raw.operations.length
       ? raw.operations.map(function (op) {
@@ -136,7 +142,7 @@
     var outstanding = cleared ? 0 : raw && raw.outstanding != null ? num(raw.outstanding) : Math.max(0, qty - done);
     return {
       key: [it.no, code, spec, index].join("||"), no: it.no, batchNo: batchNo(it), code: code, name: name, spec: spec,
-      qty: qty, done: done, outstanding: Math.max(0, outstanding), cleared: cleared, due: due,
+      qty: qty, done: done, finished: finished, outstanding: Math.max(0, outstanding), cleared: cleared, due: due,
       workshops: uniq(operations.map(function (op) { return op.workshop; })), operations: operations,
       orderNos: it.sourceOrders || []
     };
@@ -231,10 +237,10 @@
           field("排产单号", it.no, "ws-card-no-line") +
           '<div class="pd-task-panel pd-task-' + tone + '">' +
             '<div class="pd-task-numbers">' +
-              '<div class="pd-task-number"><span>未完成</span><b>' + p.outstanding + "</b></div>" +
               '<div class="pd-task-number"><span>排产数</span><b>' + p.qty + "</b></div>" +
+              '<div class="pd-task-number"><span>未完成</span><b>' + p.outstanding + "</b></div>" +
               '<div class="pd-task-number pd-task-received"><span>已完成</span><b>' + p.done + "</b></div>" +
-              '<div class="pd-task-number"><span>完成率</span><b>' + rate + "%</b></div>" +
+              '<div class="pd-task-number"><span>成品数</span><b>' + p.finished + "</b></div>" +
             "</div>" +
             '<div class="pd-task-progress-row">' +
               '<span class="pd-task-state">' + state + "</span>" +
@@ -313,6 +319,10 @@
         infoItem("预交时间", p.due) +
         infoItem("派发车间", p.workshops.join("、")) +
         infoItem("来源订单", p.orderNos.join("、")) +
+        infoItem("创建人", it.creator || it.person) +
+        infoItem("创建时间", it.createTime || (it.date ? it.date + " 09:30:00" : "")) +
+        infoItem("更新人", it.updater || it.person) +
+        infoItem("更新时间", it.updateTime || (it.clearedAt || it.settledAt || (it.date ? it.date + " 10:00:00" : ""))) +
       "</div>" +
       '<div class="sec pd-detail-section ws-detail-sec">排产明细</div>' +
       '<div class="ws-stats">' + stats.map(function (x) {

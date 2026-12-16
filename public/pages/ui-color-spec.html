@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI视觉规范</title>
+  <link rel="stylesheet" href="ui-color-tokens.css?v=20261216-ui1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ui-n100);
+      color: var(--ui-text);
+      font: 13px/1.6 "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .spec-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 28px 64px; }
+    .spec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+    .spec-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; color: var(--ui-brand); letter-spacing: .2px; }
+    .spec-head p { margin: 0; color: var(--ui-text-2); font-size: 13px; }
+    .spec-ver { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 10px; background: var(--ui-brand); color: #fff; font-size: 12px; font-weight: 400; vertical-align: 3px; }
+    .spec-meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--ui-text-3); font-size: 12px; }
+    .spec-card { margin-top: 18px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 4px; overflow: hidden; }
+    .spec-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 13px 18px; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface-soft); font-size: 15px; font-weight: 600; color: var(--ui-text); }
+    .spec-card h2::before { content: ""; width: 4px; height: 14px; border-radius: 1px; background: var(--ui-blue); }
+    .spec-card h2 small { margin-left: 2px; font-weight: 400; color: var(--ui-text-3); font-size: 12px; }
+    .spec-body { padding: 18px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .swatch { padding: 12px; border: 1px solid var(--ui-border); border-radius: 4px; background: var(--ui-surface-soft); }
+    .swatch-color { height: 64px; border-radius: 2px; margin-bottom: 10px; }
+    .swatch-name { font-size: 14px; font-weight: 600; color: var(--ui-text); }
+    .swatch-role { margin-top: 2px; color: var(--ui-text-2); font-size: 12px; }
+    .swatch-hex { margin-top: 8px; color: var(--ui-text-3); font: 12px/1.5 Menlo, Consolas, monospace; }
+    .swatch-hex code { color: var(--ui-text); }
+    .neutral-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .neutral-item { display: flex; flex-direction: column; gap: 5px; }
+    .neutral-chip { height: 44px; border: 1px solid var(--ui-border); border-radius: 2px; }
+    .neutral-item b { font-size: 12px; color: var(--ui-text); }
+    .neutral-item code { color: var(--ui-text-3); font: 11.5px/1.4 Menlo, Consolas, monospace; }
+    .tag-demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ui-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 10px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+    .ui-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; }
+    .ui-tag.green { background: var(--ui-green-soft); color: var(--ui-green-text); }
+    .ui-tag.green::before { background: var(--ui-green); }
+    .ui-tag.orange { background: var(--ui-orange-soft); color: var(--ui-orange-text); }
+    .ui-tag.orange::before { background: var(--ui-orange); }
+    .ui-tag.red { background: var(--ui-red-soft); color: var(--ui-red-text); }
+    .ui-tag.red::before { background: var(--ui-red); }
+    .ui-tag.blue { background: var(--ui-blue-soft); color: var(--ui-blue-text); }
+    .ui-tag.blue::before { background: var(--ui-blue); }
+    .ui-tag.magenta { background: var(--ui-magenta-soft); color: var(--ui-magenta-text); }
+    .ui-tag.magenta::before { background: var(--ui-magenta); }
+    .ui-tag.gray { background: var(--ui-gray-soft); color: var(--ui-gray-text); }
+    .ui-tag.gray::before { background: var(--ui-n400); }
+    .ui-tag.cyan { background: var(--ui-cyan-soft); color: var(--ui-cyan-text); }
+    .ui-tag.cyan::before { background: var(--ui-cyan); }
+    .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border: 1px dashed var(--ui-border-strong); border-radius: 4px; background: var(--ui-surface-soft); }
+    .demo-btn { height: 32px; padding: 0 16px; border: 1px solid var(--ui-blue); border-radius: 3px; background: var(--ui-surface); color: var(--ui-blue-text); font: inherit; cursor: pointer; }
+    .demo-btn.primary { background: var(--ui-blue); border-color: var(--ui-blue); color: #fff; }
+    .demo-btn.danger { background: var(--ui-red); border-color: var(--ui-red); color: #fff; }
+    .demo-link { color: var(--ui-link); text-decoration: none; }
+    .row-demo { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--ui-border); border-left: 3px solid var(--ui-blue); border-radius: 3px; background: var(--ui-blue-soft); color: var(--ui-text); }
+    .row-demo .muted { color: var(--ui-text-2); font-size: 12px; }
+    .rule-list { margin: 0; padding-left: 18px; color: var(--ui-text-2); line-height: 2; }
+    .rule-list b { color: var(--ui-text); }
+    .rule-list code, .spec-table code { padding: 1px 6px; border-radius: 3px; background: var(--ui-n100); color: var(--ui-brand); font: 12px Menlo, Consolas, monospace; }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .spec-table th, .spec-table td { padding: 9px 12px; border-bottom: 1px solid var(--ui-border); text-align: left; vertical-align: middle; }
+    .spec-table th { background: var(--ui-surface-soft); color: var(--ui-text-2); font-weight: 600; white-space: nowrap; }
+    .spec-table tr:last-child td { border-bottom: 0; }
+    .color-cell { display: inline-flex; align-items: center; gap: 7px; }
+    .color-dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .08); }
+    .note { margin-top: 14px; padding: 10px 14px; border-left: 3px solid var(--ui-cyan); background: var(--ui-cyan-soft); color: var(--ui-text-2); font-size: 12.5px; line-height: 1.9; }
+    .note b { color: var(--ui-text); }
+    @media (max-width: 960px) {
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .neutral-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body data-custom="1">
+  <div class="spec-wrap">
+    <div class="spec-head">
+      <div>
+        <h1>UI视觉规范 · POS管理端配色<span class="spec-ver">v1.0</span></h1>
+        <p>解析自 POS 管理端配色卡：7 个图形色 + 1 套中性灰阶；文字色不单独计入色卡，统一由中性灰阶承担。</p>
+      </div>
+      <div class="spec-meta">
+        <span>令牌文件：public/pages/ui-color-tokens.css</span>
+        <span>当前落地：生产订单、客户订单、车间排产、工序派发</span>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>一、功能色<small>按 LOGO 从左到右，只表达业务语义，不混用</small></h2>
+      <div class="spec-body">
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-orange)"></div>
+            <div class="swatch-name">橙 · 关键信息 / 待处理</div>
+            <div class="swatch-role">系统单号等关键信息，以及待安排、待审核、暂停、逾期等状态</div>
+            <div class="swatch-hex"><code>#F06824</code> · 240,104,36</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-red)"></div>
+            <div class="swatch-name">红 · 不通过</div>
+            <div class="swatch-role">审核不通过、失败、危险操作与错误提示</div>
+            <div class="swatch-hex"><code>#ED1D21</code> · 237,29,33</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-magenta)"></div>
+            <div class="swatch-name">品红 · 标记</div>
+            <div class="swatch-role">数量标记、提醒角标、需要强调的标签</div>
+            <div class="swatch-hex"><code>#E30082</code> · 227,0,130</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-brand)"></div>
+            <div class="swatch-name">深品红 · 品牌</div>
+            <div class="swatch-role">品牌标识、主标题</div>
+            <div class="swatch-hex"><code>#AC0070</code> · 172,0,112</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-blue)"></div>
+            <div class="swatch-name">蓝 · 可操作</div>
+            <div class="swatch-role">主按钮、可点击、选中态、焦点描边、区块标题前竖条</div>
+            <div class="swatch-hex"><code>#038CD4</code> · 3,140,212</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-cyan)"></div>
+            <div class="swatch-name">青 · 已完成 / 已审核</div>
+            <div class="swatch-role">已完成、已审核：进度条、状态角标、完成态标签；说明条沿用浅青底</div>
+            <div class="swatch-hex"><code>#5FC2CF</code> · 95,194,207</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ui-green)"></div>
+            <div class="swatch-name">黄绿 · 辅助标记</div>
+            <div class="swatch-role">保留色，仅作辅助标记；不再用于已审核/已完成状态</div>
+            <div class="swatch-hex"><code>#B3D22D</code> · 179,210,45</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>二、中性灰阶<small>浅 → 深 N0 – N900，承担背景、边框与文字层级</small></h2>
+      <div class="spec-body">
+        <div class="neutral-grid">
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n0)"></div><b>N0</b><code>#FFFFFF</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n50)"></div><b>N50</b><code>#F7F8FA</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n100)"></div><b>N100</b><code>#F1F3F5</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n200)"></div><b>N200</b><code>#E6E9EC</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n300)"></div><b>N300</b><code>#D4D9DF</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n400)"></div><b>N400</b><code>#AFB5BD</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n500)"></div><b>N500</b><code>#848C95</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n600)"></div><b>N600</b><code>#6C747F</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n700)"></div><b>N700</b><code>#4B5158</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n800)"></div><b>N800</b><code>#2B3036</code></div>
+          <div class="neutral-item"><div class="neutral-chip" style="background: var(--ui-n900)"></div><b>N900</b><code>#14171A</code></div>
+        </div>
+        <div class="note"><b>分工：</b>N0 卡片底、N50 表头/卡片底、N100 页面底、N200 边框、N300 输入框/强边框、N400 禁用、N500 辅助文字、N600 次级文字、N700 正文强调、N800 主文字、N900 弹窗遮罩底色。</div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>三、状态标签与控件对照<small>浅底 + 深字 + 纯色圆点；控件语义与功能色一一对应</small></h2>
+      <div class="spec-body">
+        <div class="tag-demo">
+          <span class="ui-tag cyan">已审核 / 已完成</span>
+          <span class="ui-tag orange">待审核 / 待安排</span>
+          <span class="ui-tag red">不通过</span>
+          <span class="ui-tag blue">生产中</span>
+          <span class="ui-tag magenta">标记</span>
+          <span class="ui-tag green">辅助标记</span>
+          <span class="ui-tag gray">已取消</span>
+        </div>
+        <div class="control-row" style="margin-top: 16px;">
+          <button type="button" class="demo-btn primary">新增</button>
+          <button type="button" class="demo-btn">重置</button>
+          <button type="button" class="demo-btn danger">删除</button>
+          <a class="demo-link" href="javascript:;">DD20261215001</a>
+        </div>
+        <div class="row-demo">
+          <b>选中行</b>
+          <span class="muted">左侧 3px 蓝条 + 浅蓝底，其他边框保持中性灰</span>
+        </div>
+        <div class="note"><b>对比度约定：</b>已完成、已审核统一用青色 <code>#5FC2CF</code> 做进度条与角标圆点，文字用深青 <code>#2B7D88</code>；黄绿 <code>#B3D22D</code> 只做辅助标记，不做文字色；小字链接用 <code>#0569A8</code> 替代 <code>#038CD4</code>。</div>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>四、使用规则</h2>
+      <div class="spec-body">
+        <ol class="rule-list">
+          <li><b>一个颜色一个语义：</b>蓝只表示可操作，橙表示关键信息与待处理（如系统单号、待安排），红只表示不通过/危险，青表示已完成/已审核，不用红蓝混表状态。</li>
+          <li><b>状态标签统一形态：</b>「浅底 + 深字 + 6px 纯色圆点」，背景用对应色的 soft 令牌，文字用 text 令牌，圆点用纯功能色。</li>
+          <li><b>品牌色克制使用：</b>深品红 <code>#AC0070</code> 只用于品牌标识、主标题，不替代可操作蓝，不用于区块标题标记或系统单号；区块标题前 4px 竖条统一用蓝 <code>#038CD4</code>。</li>
+          <li><b>关键信息与完成态：</b>卡片系统单号等关键信息用橙 <code>#F06824</code>；已完成、已审核的进度条、角标和状态标签用青 <code>#5FC2CF</code>；品红仅用于数量/角标提醒。</li>
+          <li><b>中性灰承担结构：</b>背景、边框、分割线、正文层级全部取 N0–N900，不再新增自定义灰。</li>
+          <li><b>选中态：</b>列表卡片/行选中用左侧 3px 蓝条 + 浅蓝底表达，不与状态色冲突。</li>
+          <li><b>字号与数字：</b>卡号/金额/数量使用等宽数字（<code>font-variant-numeric: tabular-nums</code>），颜色仍遵循以上语义。</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <h2>五、各模块落地对照<small>生产订单 / 客户订单 / 车间排产 / 工序派发</small></h2>
+      <div class="spec-body">
+        <table class="spec-table">
+          <thead><tr><th style="width: 190px;">元素</th><th style="width: 220px;">取色</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>页面背景 / 卡片 / 表头</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-n100)"></i>N100 / N0 / N50</span></td><td>页面底 N100，卡片白底，表头与信息条 N50</td></tr>
+            <tr><td>系统单号等关键信息</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-orange)"></i>#F06824 橙</span></td><td>卡片系统单号、详情与弹窗中的系统单号</td></tr>
+            <tr><td>品牌识别</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-brand)"></i>#AC0070 深品红</span></td><td>品牌标识、主标题</td></tr>
+            <tr><td>主按钮 / 选中态 / 区块标题标记</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-blue)"></i>#038CD4 蓝</span></td><td>主操作、选中卡片左侧 3px 蓝条、区块标题前 4px 竖条</td></tr>
+            <tr><td>小字链接 / 表格编码</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-link)"></i>#0569A8</span></td><td>排产任务入口、产品编码等小字链接</td></tr>
+            <tr><td>待安排 / 暂停生产 / 逾期</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-orange)"></i>#F06824 橙</span></td><td>标签浅橙底深橙字，风险标签同色系</td></tr>
+            <tr><td>生产中</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-blue)"></i>#038CD4 蓝</span></td><td>状态标签浅蓝底深蓝字</td></tr>
+            <tr><td>已完成 / 已审核</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-cyan)"></i>#5FC2CF 青</span></td><td>进度条、状态角标圆点用青色，文字用深青 #2B7D88</td></tr>
+            <tr><td>危险操作 / 不通过</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-red)"></i>#ED1D21 红</span></td><td>删除、驳回等危险按钮与状态</td></tr>
+            <tr><td>弹窗说明条</td><td><span class="color-cell"><i class="color-dot" style="background: var(--ui-cyan)"></i>#5FC2CF 青</span></td><td>任务基础信息、订单信息提示条沿用浅青底</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

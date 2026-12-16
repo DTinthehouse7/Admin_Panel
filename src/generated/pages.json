@@ -48,7 +48,7 @@
     {
       "slug": "customer-order-proto",
       "title": "客户订单",
-      "source": "legacy"
+      "source": "src"
     },
     {
       "slug": "daily-report",
@@ -523,6 +523,11 @@
     {
       "slug": "temp-worker-settlement",
       "title": "临时工结算",
+      "source": "legacy"
+    },
+    {
+      "slug": "ui-color-spec",
+      "title": "UI视觉规范",
       "source": "legacy"
     },
     {

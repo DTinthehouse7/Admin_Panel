@@ -60,69 +60,155 @@
     return esc(window.ProcessProductCards.displayName(r.name));
   }
 
-  function renderShip() {
+  function rowMetrics(r) {
+    var qty = num(r.qty), received = num(r.received), returned = num(r.returned), canceled = num(r.canceled);
+    var required = r.replenishRequired != null ? num(r.replenishRequired)
+      : (r.needReplenish != null ? num(r.needReplenish) : returned);
+    var replenished = r.replenishedQty != null ? num(r.replenishedQty)
+      : (r.replenished != null ? num(r.replenished) : num(r.replenish));
+    var noReplenish = r.noReplenishQty != null ? num(r.noReplenishQty)
+      : (r.noReplenish != null ? num(r.noReplenish) : 0);
+    var unreplenished = r.unreplenishedQty != null ? num(r.unreplenishedQty)
+      : (r.unreplenished != null ? num(r.unreplenished) : Math.max(0, required - replenished - noReplenish));
+    return {
+      qty: qty,
+      received: received,
+      outstanding: Math.max(0, qty - received),
+      finished: r.finished != null ? num(r.finished) : received,
+      over: Math.max(0, received - qty),
+      canceled: canceled,
+      afterCancel: Math.max(0, qty - canceled),
+      returned: returned,
+      required: required,
+      replenished: replenished,
+      unreplenished: unreplenished,
+      pending: r.replenishPending != null ? num(r.replenishPending) : 0,
+      noReplenish: noReplenish
+    };
+  }
+
+  function metricsOf(rows) {
+    var total = { qty: 0, received: 0, outstanding: 0, finished: 0, over: 0, canceled: 0, afterCancel: 0,
+      returned: 0, required: 0, replenished: 0, unreplenished: 0, pending: 0, noReplenish: 0 };
+    rows.forEach(function (r) {
+      var m = rowMetrics(r);
+      Object.keys(total).forEach(function (key) { total[key] += m[key]; });
+    });
+    return total;
+  }
+
+  function orderDueOf(r) {
+    return String(r.name || "").indexOf("古法金圆满手镯") >= 0 ? "2026-12-30" : "2026-12-25";
+  }
+
+  function statCards(items) {
+    return '<div class="stats pd-dispatch-stats pd-sync-stats">' + items.map(function (it) {
+      return '<div class="stat"><b>' + esc(it[1]) + '</b><span>' + esc(it[0]) + "</span></div>";
+    }).join("") + "</div>";
+  }
+
+  function dispatchTable(headers, rows, emptyText) {
+    var dispatchNo = (state.rows[0] && state.rows[0].dispatchNo) || (state.group && state.group.dispatchNo) || "—";
+    var head = "<tr>" + headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr>";
+    var body = rows.length ? rows.map(function (cells, index) {
+      return "<tr>" + (index === 0 ? '<td rowspan="' + rows.length + '">' + esc(dispatchNo) + "</td>" : "") +
+        cells.map(function (cell) { return "<td>" + cell + "</td>"; }).join("") + "</tr>";
+    }).join("") : '<tr><td colspan="' + headers.length + '"><div class="empty pd-record-empty">' + esc(emptyText || "暂无数据") + "</div></td></tr>";
+    return '<div class="twrap pd-detail-table-wrap pd-sync-table-wrap"><table class="pd-record-table pd-sync-table"><thead>' +
+      head + "</thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function renderDelivery() {
     var el = document.getElementById("pd-delivery-pane");
     if (!el) return;
     var rows = state.rows;
-    var qty = sum(rows, "qty");
-    var shipped = rows.reduce(function (s, r) {
-      return s + num(r.shipped == null ? r.received : r.shipped);
-    }, 0);
-    var bodyRows = rows.map(function (r, i) {
-      var sent = num(r.shipped == null ? r.received : r.shipped);
-      return [i + 1, esc(r.shipmentNo || "—"), productName(r), esc(r.spec || "无"),
-        esc(r.process || "—"), num(r.qty) - sent, sent];
+    var total = metricsOf(rows);
+    var bodyRows = rows.map(function (r) {
+      var m = rowMetrics(r);
+      return [
+        productCode(r),
+        productName(r),
+        window.ProcessProductCards.imageHtml(r.code, r.name),
+        esc(r.spec || "无"),
+        esc(r.contractor || "—"),
+        m.received,
+        m.finished,
+        m.outstanding,
+        esc(r.dueDate || "—"),
+        esc(orderDueOf(r))
+      ];
     });
-    el.innerHTML = '<div class="pd-record-head"><button type="button" class="btn sm" data-pd-export>↑ 导出</button></div>' +
-      statsHtml([["应发数", qty], ["已发数", shipped], ["未发数", qty - shipped]]) +
-      columnSettings() +
-      tableHtml(["序号", "应发货物编号", "应发产品名称", "应发产品规格", "工序", "未发数量", "已发数量"],
-        bodyRows, ["56px", "150px", "210px", "180px", "120px", "110px", "110px"], "暂无发货记录");
+    el.innerHTML = '<div class="sec">订单状态</div>' +
+      statCards([["订单量", total.qty], ["总已交数", total.received], ["总未交数", total.outstanding],
+        ["派发成品数", total.finished], ["派发超交", total.over]]) +
+      '<div class="sec pd-detail-section">派发明细</div>' +
+      dispatchTable(["派发单号", "产品编码", "产品名称", "产品图片", "规格信息", "加工单位",
+        "派发已交货", "派发成品数", "待交货数", "加工商预交货时间", "订单预交货时间"], bodyRows, "暂无派发明细");
   }
 
-  function renderReceive() {
-    var el = document.getElementById("pd-receipt-pane");
-    if (!el) return;
-    var rows = state.rows;
-    var qty = sum(rows, "qty"), received = sum(rows, "received");
-    var today = new Date();
-    function remainingDays(dateText) {
-      if (!dateText) return "—";
-      var due = new Date(String(dateText).slice(0, 10) + "T23:59:59");
-      if (isNaN(due.getTime())) return "—";
-      return Math.ceil((due.getTime() - today.getTime()) / 86400000);
-    }
-    var bodyRows = rows.map(function (r, i) {
-      return [i + 1, productCode(r), productName(r), esc(r.spec || "无"), num(r.qty), num(r.received),
-        num(r.qty) - num(r.received), esc(r.dueDate ? String(r.dueDate).slice(0, 10) : "—"), remainingDays(r.dueDate)];
-    });
-    el.innerHTML = statsHtml([["应收数量", qty], ["已收数量", received], ["待收数量", qty - received]]) +
-      columnSettings() +
-      tableHtml(["序号", "产品编码", "产品名称", "规格信息", "应收数量", "已收数量", "待收数量", "预计到货日期", "剩余到货日期"],
-        bodyRows, ["56px", "120px", "200px", "160px", "100px", "100px", "100px", "140px", "130px"], "暂无收货记录");
-  }
-
-  function renderCancel() {
+  function renderCancelInfo() {
     var el = document.getElementById("pd-cancel-pane");
     if (!el) return;
     var rows = state.rows;
-    var qty = sum(rows, "qty"), canceled = sum(rows, "canceled");
-    var cancelRows = rows.filter(function (r) { return num(r.canceled) > 0; }).map(function (r, i) {
-      return [i + 1, productCode(r), productName(r), esc(r.spec || "无"), esc(r.cancelTime || "—"),
-        esc(r.cancelReason || "—"), esc(r.cancelOperator || "—"), esc(r.process || "—"), num(r.qty)];
+    var total = metricsOf(rows);
+    var bodyRows = rows.map(function (r) {
+      var m = rowMetrics(r);
+      return [
+        productCode(r),
+        productName(r),
+        window.ProcessProductCards.imageHtml(r.code, r.name),
+        esc(r.spec || "无"),
+        esc(r.contractor || "—"),
+        m.qty,
+        m.canceled,
+        m.afterCancel,
+        esc(r.time || r.dispatchTime || "—")
+      ];
     });
-    el.innerHTML = statsHtml([["派发数量", qty], ["取消数量", canceled], ["取消后数量", qty - canceled]]) +
-      columnSettings() +
-      tableHtml(["序号", "产品编码", "产品名称", "规格信息", "取消时间", "取消原因", "操作人", "工序", "派发总数"],
-        cancelRows, ["56px", "120px", "190px", "150px", "140px", "160px", "100px", "120px", "110px"], "暂无数据");
+    el.innerHTML = '<div class="sec">订单状态</div>' +
+      statCards([["已派发", total.qty], ["取消派发", total.canceled], ["取消后派发量", total.afterCancel]]) +
+      '<div class="sec pd-detail-section">派发明细</div>' +
+      dispatchTable(["派发单号", "产品编码", "产品名称", "产品图片", "规格信息", "加工单位",
+        "派发数", "取消派发", "取消后派发量", "派发时间"], bodyRows, "暂无派发明细");
+  }
+
+  function renderReturn() {
+    var el = document.getElementById("pd-return-pane");
+    if (!el) return;
+    var rows = state.rows;
+    var total = metricsOf(rows);
+    var bodyRows = rows.map(function (r) {
+      var m = rowMetrics(r);
+      return [
+        productCode(r),
+        productName(r),
+        window.ProcessProductCards.imageHtml(r.code, r.name),
+        esc(r.spec || "无"),
+        esc(r.contractor || "—"),
+        m.qty,
+        m.received,
+        m.returned,
+        m.required,
+        m.replenished,
+        m.unreplenished,
+        m.pending
+      ];
+    });
+    el.innerHTML = '<div class="sec">订单状态</div>' +
+      statCards([["派发退货", total.returned], ["派发需补货数", total.required], ["派发已补件数", total.replenished],
+        ["派发未补件数", total.unreplenished], ["派发不补货", total.noReplenish]]) +
+      '<div class="sec pd-detail-section">派发明细</div>' +
+      dispatchTable(["派发单号", "产品编码", "产品名称", "产品图片", "规格信息", "加工单位",
+        "派发数", "派发已交货", "派发退货", "派发需补货数", "派发已补货数", "派发未补货数", "补货未交数"],
+        bodyRows, "暂无派发明细");
   }
 
   function renderRecordTabs(group) {
     state.group = group;
     state.rows = currentRows(group);
-    renderShip();
-    renderReceive();
-    renderCancel();
+    renderDelivery();
+    renderCancelInfo();
+    renderReturn();
   }
 
   function recordTip(message) {
@@ -281,12 +367,14 @@
         window.ProcessProductCards.openBatchModal(link.getAttribute("data-detail-dispatch"), link);
       });
     }
-    ["pd-delivery-pane", "pd-receipt-pane", "pd-cancel-pane"].forEach(function (id) {
+    ["pd-delivery-pane", "pd-cancel-pane", "pd-return-pane"].forEach(function (id) {
       var pane = document.getElementById(id);
       if (pane) pane.addEventListener("click", recordClick);
     });
-    var first = window.ProcessProductCards.groups[0];
-    if (first) render(first);
+    var P = window.ProcessProductCards;
+    var index = P.getSelectedIndex ? P.getSelectedIndex() : 0;
+    var group = P.groups[index] || P.groups[0];
+    if (group) render(group);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

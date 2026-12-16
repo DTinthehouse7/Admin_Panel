@@ -411,8 +411,9 @@
   .btn:disabled:hover { border-color: #dcdfe6; color: #555; }
   .btn.primary:disabled:hover { background: #2f76cc; border-color: #2f76cc; color: #fff; }
 </style>
-  <link rel="stylesheet" href="process-product-cards.css?v=20261214-task2">
-  <link rel="stylesheet" href="workshop-product-view.css?v=20261211-ws10">
+  <link rel="stylesheet" href="ui-color-tokens.css">
+  <link rel="stylesheet" href="process-product-cards.css?v=20261216-spec2">
+  <link rel="stylesheet" href="workshop-product-view.css?v=20261216-spec1">
   <link rel="stylesheet" href="schedule-modals.css">
 </head>
 <body class="ws-product-layout">
@@ -549,7 +550,7 @@
 
 <script src="ui-standard.js"></script>
 <script src="ws-schedule.js?v=20261215-link1"></script>
-<script src="workshop-product-view.js?v=20261214-task2"></script>
+<script src="workshop-product-view.js?v=20261217-card1"></script>
 <script>
 (function () {
   var mode = document.documentElement.getAttribute("data-page") || "day";
@@ -800,15 +801,27 @@
     if (e.key === W.KEY) refreshFromWorkbench(false);
   });
 
-  /* 初始渲染：默认选中第一张产品卡片 */
+  /* 初始渲染：默认选中第一张产品卡片；携带排产单号时定位到对应记录 */
+  var wantedNo = new URLSearchParams(location.search).get("no");
   var first = visibleItems()[0];
   activeNo = first ? first.no : null;
   activeKey = first ? window.WorkshopProductView.firstKey(first) : null;
+  if (wantedNo) {
+    var target = visibleItems().filter(function (it) { return it.no === wantedNo; })[0];
+    if (target) {
+      activeNo = target.no;
+      activeKey = window.WorkshopProductView.firstKey(target);
+    }
+  }
   renderCards();
   renderDetail();
+  if (activeKey) {
+    var activeCard = cardsWrap.querySelector('[data-card-key="' + CSS.escape(activeKey) + '"]');
+    if (activeCard) activeCard.scrollIntoView({ block: "nearest" });
+  }
 })();
 </script>
-  <script src="schedule-workbench.js?v=20261214-outsource13"></script>
+  <script src="schedule-workbench.js?v=20261217-taskmode1"></script>
   <script>
     document.querySelector('[data-act="new"]').addEventListener("click", function () {
       ScheduleWorkbench.open({ source: "车间排产" });

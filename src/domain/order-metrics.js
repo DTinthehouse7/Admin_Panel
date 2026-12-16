@@ -24,6 +24,17 @@ export function productionMetrics(order, tasks) {
   return { total, scheduled, finished, pending, rate };
 }
 
+export function dispatchMetrics(order, tasks) {
+  const result = { total: orderQty(order), internal: 0, external: 0, finished: 0 };
+  (tasks || []).forEach((task) => {
+    const qty = num(task.qty);
+    if (String(task.type || "").includes("委外")) result.external += qty;
+    else result.internal += qty;
+    result.finished += num(task.done);
+  });
+  return result;
+}
+
 export function overdueDays(due, completed, now = new Date()) {
   if (!due || completed) return 0;
   const date = new Date(`${String(due).slice(0, 10)}T00:00:00`);

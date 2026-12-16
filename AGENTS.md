@@ -3,6 +3,7 @@
 本文件是后续 AI 助手与开发者进入本项目的统一工作说明，汇总历史对话中已确认的业务口径、界面规范、协作方式和交付要求。
 
 - 项目：安盛华集团管理后台原型（MES / 珠宝加工订单管理）
+- 本公司名称：深圳市安盛华首饰制造有限公司（生产订单中本厂/内部加工的加工单位统一显示本公司名称，不显示车间名）
 - 仓库：https://github.com/zhihang90/ash-mes （私有，主分支 `main`）
 - 线上原型：https://37kv1yol2lqqip4sfao.traesite.cn
 - 技术形态：Vite 多页应用；历史原型页使用静态 HTML/CSS/原生 JavaScript，活跃业务模块逐步迁移到 Vue 3 + JavaScript；无真实后端
@@ -44,7 +45,7 @@ cd /workspace/prototype
 # 首次或 node_modules / vite 丢失时
 npm ci --no-audit --no-fund
 
-# 领域函数单元测试（当前为生产订单模块）
+# 领域函数单元测试（生产订单、客户订单模块）
 npm test
 
 # 生成页面清单并检查页面、链接、脚本语法
@@ -104,11 +105,13 @@ prototype/
 | `public/pages/store.js` | 客户订单、产品档案、状态机、操作日志；键 `mes_proto_v1` |
 | `public/pages/ui-standard.js` | 状态别名、通用 UI 规范与公共方法 |
 | `public/pages/record-card.js` | 产品/记录卡公共模板、转义、图片、数量方法 |
-| `public/pages/card-detail.js` | 客户订单等历史主从页数据、卡片、详情、页签与刷新 |
+| `public/pages/card-detail.js` | 客户订单等历史主从页数据、卡片、详情、页签与刷新；客户订单页已由 Vue 接管，此文件保留业务处理、审核等全局适配方法 |
 | `public/pages/order-seed.js` | 跨页面共享的订单演示数据补齐与旧缓存迁移；命名空间 `window.OrderSeed` |
-| `public/pages/customer-order-dialogs.js` | 业务处理、业务审核、催单、总交货数量、图片/视频预览等弹窗 |
+| `public/pages/customer-order-dialogs.js` | 业务处理、业务审核、催单、总交货数量、图片/视频预览等弹窗；客户订单 Vue 页延迟加载，仍由它负责弹窗 |
 | `src/modules/production-order/` | 生产订单 Vue 页面、卡片、详情、审核/任务弹窗、样式和测试 |
+| `src/modules/customer-order/` | 客户订单 Vue 主从页、卡片、详情页签、样式和测试；复杂弹窗继续复用历史实现 |
 | `src/domain/order-metrics.js` | 订单量、待排量、排产量、成品量、完成率与逾期计算 |
+| `src/domain/customer-order.js` | 客户单号/系统单号、明细分摊、交货统计、业务处理摘要等客户订单纯函数 |
 | `src/domain/schedule-tasks.js` | 内部/委外排产任务合并、筛选与交货/派单行推导 |
 | `public/pages/ws-schedule.js` | 车间排产今日/历史/结存、审核状态机；键 `ws_sched_v1` |
 | `public/pages/process-dispatch-sync.js` | 委外工序派发的同步卡片与详情 |
@@ -237,6 +240,7 @@ prototype/
 4. 页面通常纵向 flex、`height: 100vh`、最小高度约 620px；左右两列 `min-height: 0`。
 5. 窄屏或高度不足时可退化为整页滚动，但不得造成详情位置跳动。
 6. 弹窗相对浏览器可视区居中；在 iframe 外壳中如定位异常，应挂载到父窗口并加载所需样式。
+7. 术语与代码命名：详情顶部可切换的“基本信息 / 派单信息 / 交货信息…”称为**页签（Tab）**，代码使用 `.tab`、`TABS`、`activeTab`、`tab`；页签内容区顶部的标题（如“派发订单”“交货出库”）称为**页面标题 / 区块标题（Section title）**，代码使用 `.sec` / `.po-section-title`，不得称为页签或 `.tab`。
 
 ### 5.4 卡片视觉基准
 
@@ -258,6 +262,32 @@ prototype/
 2. 常规弹窗 `max-height: 86vh`，内容区独立滚动；订单类宽弹窗可按用户要求设置为距视口四边约 50px，即宽高不超过 `calc(100vw - 100px)` / `calc(100vh - 100px)`。
 3. 弹窗内宽表使用横向滚动，不能撑破弹层；关闭时移除节点、键盘监听并恢复 body 滚动。
 4. 用户要求“看效果/预览”时，回复必须直接内嵌截图，不能只给路径；弹窗改动需提供弹窗打开状态截图。
+
+### 5.6 UI 色卡规范（POS 管理端配色）
+
+规范页面：`public/pages/ui-color-spec.html`（菜单：系统维护 → UI视觉规范）；令牌单一来源：`public/pages/ui-color-tokens.css`。新增或改版模块（生产订单已按此落地）统一取令牌变量，历史页面后续逐步接入。
+
+功能色（按 LOGO 从左到右，7 个图形色）：
+
+| 语义 | 令牌 | 色值 | 用途 |
+| --- | --- | --- | --- |
+| 关键信息 / 待处理 | `--ui-orange` | `#F06824` | 系统单号等关键信息；待安排、待审核、暂停、逾期 |
+| 不通过 | `--ui-red` | `#ED1D21` | 审核不通过、失败、危险按钮 |
+| 标记 | `--ui-magenta` | `#E30082` | 数量标记、提醒角标 |
+| 品牌 | `--ui-brand` | `#AC0070` | 品牌标识、主标题 |
+| 可操作 | `--ui-blue` | `#038CD4` | 主按钮、可点击、选中态、焦点、区块标题标记 |
+| 已完成 / 已审核 | `--ui-cyan` | `#5FC2CF` | 已完成/已审核的进度条、状态角标、标签；说明条沿用浅青底 |
+| 辅助标记 | `--ui-green` | `#B3D22D` | 保留辅助色，不用于已审核/已完成状态；只做圆点、边条、标签底色 |
+
+中性灰阶：N0 `#FFFFFF`、N50 `#F7F8FA`、N100 `#F1F3F5`、N200 `#E6E9EC`、N300 `#D4D9DF`、N400 `#AFB5BD`、N500 `#848C95`、N600 `#6C747F`、N700 `#4B5158`、N800 `#2B3036`、N900 `#14171A`。背景、边框、正文层级只取灰阶。
+
+规则：
+
+1. 状态标签统一「浅底 + 深字 + 6px 纯色圆点」，底色/文字使用 `*-soft` / `*-text` 语义变量，圆点用纯功能色。
+2. 关键信息（如卡片系统单号、详情与弹窗系统单号）用橙 `#F06824`；已完成、已审核的进度条、角标和状态标签用青 `#5FC2CF`（文字深青 `#2B7D88`）；黄绿 `#B3D22D` 仅作辅助标记，不用于审核/完成状态，也不做文字色。
+3. 小字链接用 `#0569A8`（`--ui-link`）替代 `#038CD4`。
+4. 品牌深品红只用于品牌标识与主标题，不替代可操作蓝，不用于区块标题标记或系统单号；选中卡片/行用左侧 3px 蓝条 + 浅蓝底，区块标题前 4px 竖条统一用蓝。
+5. 不新增色卡之外的自定义色；数字使用等宽数字 `font-variant-numeric: tabular-nums`。
 
 ---
 
@@ -283,6 +313,7 @@ prototype/
 
 1. 历史 Axure/原型页继续使用原生 JS，沿用现有 IIFE 和 `var/function` 风格；新活跃模块按已确认方案使用 **Vue 3 + JavaScript**，暂不引入 TypeScript、Pinia、Vue Router 或 CSS 预处理器。迁移范围按模块逐步推进，不一次性重写全部历史页面。
 2. Vue 页面按 `entries → modules → components/domain/storage` 组织：通用展示组件放 `src/components/`，业务页面与专属组件放 `src/modules/<module>/`，纯计算放 `src/domain/`，现有 `ProtoStore` 等存储访问放 `src/storage/`。页面不重写既有审核状态机。
+   - 客户订单为过渡形态：卡片、详情、页签由 Vue 渲染；`card-detail.js` 与 `customer-order-dialogs.js` 作为业务适配层延迟加载，通过 `window.__customerOrderVue` 的 `getOrders / syncOrders / refresh / showIndex / setActiveTab` 与页面通信。迁移弹窗前不要删除这些全局适配方法。
 3. 历史动态 HTML 中的用户输入、客户名、备注、单号必须转义；优先复用 `window.RecordCard.esc`、`UI.esc`。Vue 模板默认转义，使用 `v-html` 前必须确认内容可信。
 4. 历史公共函数通过明确的 `window` 命名空间暴露，如 `window.ProtoStore`、`window.RecordCard`、`window.OrderSeed`、`window.protoOpenDialog`、`window.protoShippedByRow`；新模块优先使用 ES module 导入，不为迁移制造无必要的全局变量。
 5. 公共模板只负责展示和通用计算，不接管审核、派发、结存等业务事件；状态变更优先走 `ProtoStore.transition()`。保持 `localStorage` 键、订单数据结构、页面 slug 和 URL 不变。

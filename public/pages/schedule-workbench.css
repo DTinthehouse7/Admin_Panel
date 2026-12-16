@@ -772,10 +772,18 @@
 .sw-task-generate { display: flex; align-items: center; gap: 6px; flex: none; }
 .sw-task-generate > input { width: 105px; height: 30px; padding: 0 8px; border-radius: 5px; font-size: 10px; text-align: right; }
 .sw-task-generate .sw-btn { height: 30px; padding: 0 10px; border-radius: 5px; font-size: 10px; white-space: nowrap; }
-.sw-task-collapse { width: 24px; height: 30px; padding: 0; border: 0; background: transparent; color: #8a96a8; font-size: 13px; }
+.sw-task-collapse { width: 22px; height: 22px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #7f8ea3; font-size: 10px; cursor: pointer; transition: transform .12s, background .12s, color .12s; }
+.sw-task-collapse:hover { background: #f0f5fc; color: var(--sw-blue); }
+.sw-task-collapse.expanded { transform: rotate(90deg); }
 .sw-task-detail[hidden] { display: none; }
 .sw-task-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .sw-task-table th { height: 29px; padding: 0 8px; border-top: 1px solid #edf1f6; border-bottom: 1px solid #edf1f6; background: #f7f9fc; color: #8591a3; font-size: 9.5px; font-weight: 500; text-align: left; }
+.sw-task-th { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sw-task-mode { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; white-space: nowrap; }
+.sw-task-mode label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; color: #536278; font-size: 9.5px; }
+.sw-task-mode input { margin: 0; width: 11px; height: 11px; accent-color: var(--sw-blue); cursor: pointer; }
+.sw-workshop-group td { height: 25px; background: #f4f8fd; color: #315f98; font-size: 10px; font-weight: 600; }
+.sw-workshop-group td span { margin-left: 8px; color: #8b97a8; font-weight: 400; }
 .sw-task-table td { height: 36px; padding: 3px 8px; border-bottom: 1px solid #f0f3f7; color: #536278; font-size: 10px; }
 .sw-task-table tbody tr:last-child td { border-bottom: 0; }
 .sw-op-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }

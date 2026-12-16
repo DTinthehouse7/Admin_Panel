@@ -837,7 +837,9 @@
       var ck = card.querySelector(".ck");
       if (!ck || !ck.checked) return;
       var index = cards.indexOf(card);
-      var data = window.ProtoStore && window.ProtoStore.orders();
+      var data = window.__customerOrderVue
+        ? window.__customerOrderVue.getOrders()
+        : (window.ProtoStore && window.ProtoStore.orders());
       if (data && data[index]) nos.push(data[index].no);
     });
     return nos;

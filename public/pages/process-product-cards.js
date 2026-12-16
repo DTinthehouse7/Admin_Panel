@@ -69,6 +69,12 @@
     return Number(value || 0);
   }
 
+  function seedOf(value) {
+    var text = String(value || ""), total = 0;
+    for (var i = 0; i < text.length; i++) total += text.charCodeAt(i);
+    return total;
+  }
+
   var IMAGE_BASE = "/images/%E6%A1%A3%E6%A1%88-%E4%BA%A7%E5%93%81%E6%A1%A3%E6%A1%88/";
   var PRODUCT_IMAGES = {
     PJ30002: "u814-0.png",
@@ -99,12 +105,13 @@
         map.set(key, {
           key: key, code: batch.code, name: displayName(batch.name),
           contractor: batch.contractor, person: batch.person, time: batch.time,
-          audit: canonical(batch.audit), qty: 0, received: 0, specs: [], batches: [], dispatchNo: batch.dispatchNo, dispatchNos: [batch.dispatchNo]
+          audit: canonical(batch.audit), qty: 0, received: 0, finished: null, specs: [], batches: [], dispatchNo: batch.dispatchNo, dispatchNos: [batch.dispatchNo]
         });
       }
       var group = map.get(key);
       group.qty += number(batch.qty);
       group.received += number(batch.received);
+      if (batch.finished != null) group.finished = number(group.finished) + number(batch.finished);
       if (group.specs.indexOf(batch.spec) < 0) group.specs.push(batch.spec);
       if (batch.time > group.time) { group.time = batch.time; group.person = batch.person; }
       group.batches.push(batch);
@@ -129,9 +136,10 @@
   function taskState(group) {
     var qty = number(group.qty), received = number(group.received);
     var outstanding = Math.max(qty - received, 0);
-    if (qty > 0 && received >= qty) return { label: "已交清", tone: "green", outstanding: 0, rate: 100 };
-    if (received > 0) return { label: "部分交回", tone: "blue", outstanding: outstanding, rate: Math.min(100, Math.round(received * 100 / qty)) };
-    return { label: "未交回", tone: "orange", outstanding: outstanding, rate: 0 };
+    var finished = group.finished != null ? number(group.finished) : Math.max(0, received - (seedOf(group.dispatchNo) % 6));
+    if (qty > 0 && received >= qty) return { label: "已交清", tone: "green", outstanding: 0, finished: finished, rate: 100 };
+    if (received > 0) return { label: "部分交回", tone: "blue", outstanding: outstanding, finished: finished, rate: Math.min(100, Math.round(received * 100 / qty)) };
+    return { label: "未交回", tone: "orange", outstanding: outstanding, finished: finished, rate: 0 };
   }
 
   function field(label, value, className) {
@@ -153,10 +161,10 @@
       '<div class="pd-contractor-line"><span class="pd-label">加工商: </span><b class="pd-value" title="' + esc(group.contractor) + '">' + esc(group.contractor) + "</b></div>" +
       '<div class="pd-task-panel pd-task-' + task.tone + '">' +
         '<div class="pd-task-numbers">' +
-          '<div class="pd-task-number"><span>未交回</span><b>' + task.outstanding + "</b></div>" +
           '<div class="pd-task-number"><span>派发数</span><b>' + group.qty + "</b></div>" +
+          '<div class="pd-task-number"><span>未交回</span><b>' + task.outstanding + "</b></div>" +
           '<div class="pd-task-number pd-task-received"><span>已交回</span><b>' + group.received + "</b></div>" +
-          '<div class="pd-task-number"><span>交回率</span><b>' + task.rate + "%</b></div>" +
+          '<div class="pd-task-number"><span>成品数</span><b>' + task.finished + "</b></div>" +
         "</div>" +
         '<div class="pd-task-progress-row">' +
           '<span class="pd-task-state">' + task.label + "</span>" +
@@ -188,9 +196,9 @@
           processSeq: s.processSeq || batch.processSeq || 1,
           requirement: s.requirement || batch.requirement || "",
           creator: batch.creator || batch.person,
-          createTime: batch.createTime || batch.time + " 09:30",
-          updater: batch.updater || "",
-          updateTime: batch.updateTime || ""
+          createTime: batch.createTime || batch.time + " 09:30:00",
+          updater: batch.updater || batch.creator || batch.person,
+          updateTime: batch.updateTime || batch.time + " 10:00:00"
         });
       });
     }
@@ -201,9 +209,9 @@
       processSeq: batch.processSeq || 1,
       requirement: batch.requirement || "",
       creator: batch.creator || batch.person,
-      createTime: batch.createTime || batch.time + " 09:30",
-      updater: batch.updater || "",
-      updateTime: batch.updateTime || ""
+      createTime: batch.createTime || batch.time + " 09:30:00",
+      updater: batch.updater || batch.creator || batch.person,
+      updateTime: batch.updateTime || batch.time + " 10:00:00"
     })];
   }
 
@@ -414,6 +422,22 @@
       root.querySelectorAll(".pd-check").forEach(function (ck) { ck.checked = false; });
       updateCount();
     });
+
+    var wantedDispatch = "";
+    try {
+      var query = new URLSearchParams(location.search);
+      wantedDispatch = query.get("dispatchNo") || query.get("no") || "";
+    } catch (e) { wantedDispatch = ""; }
+    if (wantedDispatch) {
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].dispatchNos.indexOf(wantedDispatch) >= 0) {
+          selectGroup(i);
+          var matchedCard = cards()[i];
+          if (matchedCard) matchedCard.scrollIntoView({ block: "nearest" });
+          break;
+        }
+      }
+    }
 
     updateCount();
     window.ProcessProductCards = {

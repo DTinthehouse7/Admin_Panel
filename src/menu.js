@@ -118,6 +118,7 @@ export default [
   ] },
   { title: "系统维护", icon: "globe", children: [
     { title: "状态与按钮规范", slug: "ui-standard-spec" },
+    { title: "UI视觉规范", slug: "ui-color-spec" },
     { title: "发邮件记录", slug: "mail-log" },
     { title: "发邮件记录（组件化）", slug: "sys-mail-log" },
     { title: "分享记录" },

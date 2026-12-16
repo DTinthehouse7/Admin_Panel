@@ -161,9 +161,9 @@ onBeforeUnmount(() => {
       </aside>
 
       <section class="card po-detail-panel" id="poDetail">
-        <ProductionDetail v-if="activeOrder" :order="activeOrder"
+        <ProductionDetail v-if="activeOrder" :order="activeOrder" :workshop-data="workshopData"
                           @audit="auditKind = 'audit'" @cancel-audit="auditKind = 'cancelAudit'"
-                          @cancel-dispatch="cancelDispatch" @toast="toast" />
+                          @cancel-dispatch="cancelDispatch" />
         <div v-else class="empty">客户订单审核通过后，会在这里生成待派单记录</div>
       </section>
     </div>

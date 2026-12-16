@@ -764,11 +764,13 @@ td.proc { position: relative; overflow: hidden; font-weight: 600; }
 .co-card .co-pending:hover { text-decoration: underline; }
 .co-card .pd-status.chip-action { cursor: pointer; }
 .co-card .pd-status.chip-action:hover { filter: brightness(1.08); }
-/* 审核状态下方：已进行的业务处理类型标签 */
+/* 卡片最后一行：已进行的业务处理类型标签 */
 .co-card .co-biz-row {
-  display: flex; align-items: center; justify-content: flex-end;
-  flex-wrap: wrap; gap: 4px; margin: -1px 0 3px;
+  display: flex; align-items: center; justify-content: flex-start;
+  flex-wrap: wrap; gap: 4px; margin: 4px 0 0; padding-top: 4px;
+  border-top: 1px dashed #dfe5ed; cursor: pointer;
 }
+.co-card .co-biz-row:hover .co-biz-label { color: #2f76cc; }
 .co-card .co-biz-label { color: #8b96a5; font-size: 10.5px; }
 .co-card .co-biz-tag {
   padding: 0 6px; border: 1px solid #dbe6f5; border-radius: 2px;

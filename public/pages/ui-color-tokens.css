@@ -1,0 +1,54 @@
+/* POS 管理端 UI 色卡令牌（单一来源）：功能色、中性灰阶、状态标签色。
+ * 规范页面：public/pages/ui-color-spec.html
+ * 生产订单模块通过本文件取色，其他页面接入时直接引用这些变量。
+ */
+:root {
+  /* 功能色 */
+  --ui-orange: #F06824;   /* 关键信息 / 待处理：系统单号、待安排、逾期等 */
+  --ui-red: #ED1D21;      /* 不通过 / 危险 */
+  --ui-magenta: #E30082;  /* 标记 */
+  --ui-brand: #AC0070;    /* 品牌深品红：品牌标识、主标题 */
+  --ui-blue: #038CD4;     /* 可操作：主按钮、选中态、区块标题前竖条 */
+  --ui-cyan: #5FC2CF;     /* 已完成 / 已审核：进度条、状态角标、完成态标签（说明条沿用浅青底） */
+  --ui-green: #B3D22D;    /* 辅助标记（保留色，不再用于审核/完成状态；只做圆点、边条、标签底色，不做文字色） */
+  --ui-link: #0569A8;     /* 小字链接替代色，避免 #038CD4 对比度不足 */
+
+  /* 中性灰阶 N0 → N900 */
+  --ui-n0: #FFFFFF;
+  --ui-n50: #F7F8FA;
+  --ui-n100: #F1F3F5;
+  --ui-n200: #E6E9EC;
+  --ui-n300: #D4D9DF;
+  --ui-n400: #AFB5BD;
+  --ui-n500: #848C95;
+  --ui-n600: #6C747F;
+  --ui-n700: #4B5158;
+  --ui-n800: #2B3036;
+  --ui-n900: #14171A;
+
+  /* 语义文本与容器 */
+  --ui-text: var(--ui-n800);
+  --ui-text-2: var(--ui-n600);
+  --ui-text-3: var(--ui-n500);
+  --ui-border: var(--ui-n200);
+  --ui-border-strong: var(--ui-n300);
+  --ui-surface: var(--ui-n0);
+  --ui-surface-soft: var(--ui-n50);
+  --ui-surface-muted: var(--ui-n100);
+
+  /* 状态标签：浅底 + 深字，圆点用对应功能色 */
+  --ui-orange-soft: #FCEFE7;
+  --ui-orange-text: #A13A16;
+  --ui-red-soft: #FCECEC;
+  --ui-red-text: #B0181C;
+  --ui-magenta-soft: #FDE6F2;
+  --ui-magenta-text: #B00065;
+  --ui-blue-soft: #E6F3FB;
+  --ui-blue-text: #0569A8;
+  --ui-cyan-soft: #EEF9FA;
+  --ui-cyan-text: #2B7D88;
+  --ui-green-soft: #F3F8DD;
+  --ui-green-text: #506010;
+  --ui-gray-soft: #F1F3F5;
+  --ui-gray-text: #6C747F;
+}
