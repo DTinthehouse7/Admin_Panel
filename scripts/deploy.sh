@@ -4,7 +4,13 @@ set -eu
 cd "$(dirname "$0")/.."
 
 SITE_ID="${SITE_ID:-37kv1yol2lqqip4sfao}"
-DEPLOY_CLI="${DEPLOY_CLI:-/data/user/plugins/trae-remote-official/deployment/0.0.43/skills/deployment/scripts/trae-deploy}"
+if [ -z "${DEPLOY_CLI:-}" ]; then
+  DEPLOY_CLI="$(ls -d /data/user/plugins/trae-remote-official/deployment/*/skills/deployment/scripts/trae-deploy 2>/dev/null | sort -V | tail -n 1)"
+fi
+if [ ! -f "$DEPLOY_CLI" ]; then
+  echo "未找到部署 CLI，请确认 deployment 技能已安装" >&2
+  exit 1
+fi
 
 npm run build
 npm run check

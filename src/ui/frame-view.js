@@ -52,7 +52,7 @@ function syncRouteFromFrame() {
 }
 
 /* 量取页面真实内容尺寸（去掉 Axure 画布多余留白），按内容宽度铺满 */
-export function measure() {
+function measure() {
   let doc;
   try { doc = elFrame.contentDocument; } catch (e) { return; }
   if (!doc || !doc.documentElement) return;
@@ -154,13 +154,9 @@ export function startLoading() {
   loadTimer = setTimeout(() => elLoader.classList.remove("on"), 6000);
 }
 
-export function endLoading() {
+function endLoading() {
   clearTimeout(loadTimer);
   elLoader.classList.remove("on");
   elLoader.classList.add("done");
   setTimeout(() => { elLoader.classList.remove("done"); elLoader.style.width = "0"; }, 350);
-}
-
-export function currentFrameSrc() {
-  return elFrame.getAttribute("src") || "";
 }

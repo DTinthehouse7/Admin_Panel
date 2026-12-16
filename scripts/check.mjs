@@ -143,6 +143,61 @@ const scriptFiles = [
     .map((name) => path.join(ROOT, "scripts", name))
 ];
 
+/* ---------- 4b. 资源缓存版本与公共资源引用 ---------- */
+const versionSpecs = new Map();
+function noteVersion(asset, version, from) {
+  if (!versionSpecs.has(asset)) versionSpecs.set(asset, new Map());
+  const versions = versionSpecs.get(asset);
+  if (!versions.has(version)) versions.set(version, new Set());
+  versions.get(version).add(path.relative(ROOT, from));
+}
+
+const HTML_VERSION_RE = /(?:src|href)=["']([^"'\s]+\.(?:js|css))\?v=([A-Za-z0-9._-]+)["']/g;
+const JS_VERSION_RE = /["']([A-Za-z0-9_./-]+\.(?:js|css))\?v=([A-Za-z0-9._-]+)["']/g;
+const normalizeAsset = (raw) => decodeURIComponent(raw).replace(/^\.?\//, "").replace(/^pages\//, "");
+const srcScriptFiles = walkFiles(path.join(ROOT, "src"), []).filter((fp) => /\.(js|vue|css)$/.test(fp));
+const versionScanFiles = new Set([
+  ...allFiles.filter((fp) => /\.(html|js|css)$/.test(fp) && !/[\\/](resources|plugins|files)[\\/]/.test(fp)),
+  ...srcScriptFiles,
+  path.join(ROOT, "index.html")
+]);
+for (const fp of versionScanFiles) {
+  if (!fs.existsSync(fp)) continue;
+  const text = fs.readFileSync(fp, "utf8");
+  const re = fp.endsWith(".html") ? HTML_VERSION_RE : JS_VERSION_RE;
+  let m;
+  while ((m = re.exec(text))) {
+    const raw = m[1];
+    if (/^(https?:)?\/\//.test(raw)) continue;
+    noteVersion(normalizeAsset(raw), m[2], fp);
+  }
+}
+for (const [asset, versions] of versionSpecs) {
+  if (versions.size <= 1) continue;
+  const detail = [...versions]
+    .map(([v, files]) => `${v}（${files.size} 处，如 ${[...files][0]}）`)
+    .join(" / ");
+  errors.push(`资源缓存版本不一致：${asset} → ${detail}`);
+}
+
+const ownPublicAssets = fs.readdirSync(PAGES).filter((name) => /\.(js|css)$/.test(name));
+const referenceCorpus = new Map();
+for (const fp of allFiles.filter((f) => /\.(html|js|css)$/.test(f))) {
+  referenceCorpus.set(fp, fs.readFileSync(fp, "utf8"));
+}
+for (const fp of [
+  path.join(ROOT, "index.html"),
+  path.join(ROOT, "server.js"),
+  ...walkFiles(path.join(ROOT, "src"), []).filter((f) => /\.(js|vue|css)$/.test(f))
+]) {
+  if (fs.existsSync(fp)) referenceCorpus.set(fp, fs.readFileSync(fp, "utf8"));
+}
+for (const name of ownPublicAssets) {
+  const target = path.join(PAGES, name);
+  const referenced = [...referenceCorpus].some(([fp, text]) => path.resolve(fp) !== path.resolve(target) && text.includes(name));
+  if (!referenced) errors.push(`公共资源未被引用：public/pages/${name}`);
+}
+
 for (const fp of scriptFiles) {
   const result = spawnSync(process.execPath, ["--check", fp], { encoding: "utf8" });
   if (result.status !== 0) {
@@ -153,6 +208,7 @@ for (const fp of scriptFiles) {
 /* ---------- 5. 输出 ---------- */
 console.log("页面数:", pageFiles.length, "| 菜单挂载:", seen.size, "| 自动归入其他页面:", unlisted.length);
 console.log("跨页 .html 引用:", linkCount, "| 脚本语法检查:", scriptFiles.length);
+console.log("公共脚本/样式:", ownPublicAssets.length, "| 版本化资源:", versionSpecs.size);
 
 if (unlisted.length) {
   console.log("其他页面:", unlisted.map((p) => `${p.title}(${p.slug})`).join("、"));

@@ -232,34 +232,8 @@ export function patchFrameInteractions(iframe, navigateShell) {
       ["div, p, a", "保存", () => toast("已保存（原型演示）", "ok")],
       ["div, p, a", "提交", () => toast("已提交（原型演示）", "ok")]
     ];
-    if (generic.some(([s, t, fn]) => attachFindClick(doc, s, t, fn))) {
-      // 通用补丁已附加
-    }
+    generic.some(([s, t, fn]) => attachFindClick(doc, s, t, fn));
   } catch (err) {
     // 跨域或 iframe 尚未就绪：静默失败
   }
-}
-
-/**
- * 列出页面中可以自动识别的交互（供后端 / 管理员参考用）。
- * 这是个同步的纯扫描函数，不注入事件。
- */
-export function scanInteractions(doc) {
-  const items = [];
-  const textNodes = doc.querySelectorAll("div, p, a, button, span");
-  const KEYWORDS = [
-    "新增", "添加", "编辑", "删除", "审核", "取消", "保存", "提交", "确认",
-    "搜索", "查询", "筛选", "重置", "返回", "关闭",
-    "导入", "导出", "打印", "下载",
-    "基本信息", "锁重信息", "派单信息", "交货信息", "退货信息", "操作日志",
-    "下一步", "上一步", "完成", "完成"
-  ];
-  textNodes.forEach((n) => {
-    const t = (n.innerText || n.textContent || "").trim();
-    if (!t || t.length > 12) return;
-    if (KEYWORDS.some((kw) => t.includes(kw))) {
-      items.push({ text: t, tag: n.tagName });
-    }
-  });
-  return items;
 }

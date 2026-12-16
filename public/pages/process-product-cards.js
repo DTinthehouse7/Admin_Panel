@@ -254,7 +254,7 @@
           var link = doc.createElement("link");
           link.id = "pd-parent-modal-style";
           link.rel = "stylesheet";
-          link.href = new URL("process-product-cards.css?v=20261211-10", document.baseURI).href;
+          link.href = new URL("process-product-cards.css?v=20261217-clean1", document.baseURI).href;
           doc.head.appendChild(link);
         }
       }

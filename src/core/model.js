@@ -11,24 +11,17 @@ function normalize(items, prefix) {
 }
 
 export const MENU = normalize(rawMenu, "m");
-export const HOME = MENU.find((m) => m.home) || { id: "home", title: "首页" };
 export const PAGES = manifest.pages || [];
 
-export function each(arr, fn) {
+function each(arr, fn) {
   for (let i = 0; i < arr.length; i++) fn(arr[i], i);
 }
 
-export function walk(items, parents, fn) {
+function walk(items, parents, fn) {
   each(items, (it) => {
     fn(it, parents);
     if (it.children) walk(it.children, parents.concat([it]), fn);
   });
-}
-
-export function findById(id) {
-  let found = null;
-  walk(MENU, [], (it) => { if (it.id === id) found = it; });
-  return found;
 }
 
 export function findBySlug(slug) {

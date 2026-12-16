@@ -1,4 +1,4 @@
-import { MENU, HOME, findById, findBySlug, findPath, pageTitle } from "../core/model.js";
+import { MENU, findBySlug, findPath, pageTitle } from "../core/model.js";
 import { iconSvg } from "../core/icons.js";
 import { esc } from "../core/html.js";
 import { state, saveOpen } from "../core/state.js";
@@ -90,9 +90,3 @@ export function updateCrumb() {
   });
   elCrumb.innerHTML = html;
 }
-
-export function menuTitle(slug) {
-  return pageTitle(slug);
-}
-
-export { HOME, findById };

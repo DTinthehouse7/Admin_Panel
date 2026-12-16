@@ -1,5 +1,5 @@
 /* 一级菜单图标：线性图标（24x24），颜色跟随文字。新增菜单可在 menu.js 的 icon 字段引用这里的键名。 */
-export const ICON_PATHS = {
+const ICON_PATHS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V21h13V9.6"/><path d="M10 21v-6h4v6"/>',
   coins: '<ellipse cx="12" cy="6.6" rx="7" ry="2.8"/><path d="M5 6.6v10.8c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6.6"/><path d="M5 12c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8"/>',
   box: '<path d="M12 2.8 3.4 7.2v9.6L12 21.2l8.6-4.4V7.2z"/><path d="M3.4 7.2 12 11.6l8.6-4.4"/><path d="M12 11.6v9.6"/>',

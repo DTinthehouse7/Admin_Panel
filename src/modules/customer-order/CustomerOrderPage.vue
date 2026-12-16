@@ -5,7 +5,7 @@ import CustomerOrderDetail from "./CustomerOrderDetail.vue";
 import { normalizeCustomerOrder } from "../../domain/customer-order.js";
 
 const PAGE_SCRIPTS = [
-  "/pages/card-detail.js?v=20261215-co2a",
+  "/pages/card-detail.js?v=20261217-clean1",
   "/pages/customer-order-dialogs.js?v=20261215-co2a"
 ];
 

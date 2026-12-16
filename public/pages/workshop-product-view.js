@@ -375,7 +375,7 @@
     try {
       if (window.parent && window.parent !== window && window.parent.document && window.parent.document.body) doc = window.parent.document;
     } catch (e) { doc = document; }
-    ["process-product-cards.css?v=20261211-10", "workshop-product-view.css?v=20261211-ws3"].forEach(function (href, index) {
+    ["process-product-cards.css?v=20261217-clean1", "workshop-product-view.css?v=20261217-clean1"].forEach(function (href, index) {
       var id = index === 0 ? "ws-process-shared-css" : "ws-product-view-css";
       if (doc.getElementById(id)) return;
       var link = doc.createElement("link");

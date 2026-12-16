@@ -968,35 +968,69 @@
       workshopOptionsHtml(op, true) + "</select>";
   }
 
-  function operationRowHtml(p, pi, op, oi, mi) {
+  function tableOperations(p, mi) {
+    if (mi == null) return p.operations || [];
+    var material = p.materials && p.materials[Number(mi)];
+    return material ? (material.operations || []) : [];
+  }
+
+  function workshopGroupKey(op) {
+    return isWorkshopSchedule()
+      ? (workshopName(op.workshop) || "未指派车间")
+      : (String(op.workshop || "").trim() || "未指派");
+  }
+
+  function groupedOperations(operations) {
+    var groups = {}, order = [];
+    operations.forEach(function (op, oi) {
+      var key = workshopGroupKey(op);
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push({ op: op, oi: oi });
+    });
+    return order.map(function (key) { return { key: key, items: groups[key] }; });
+  }
+
+  /* 按车间排产时，同车间工序共用车间排产量。 */
+  function syncWorkshopOps(p, mi) {
+    groupedOperations(tableOperations(p, mi)).forEach(function (group) {
+      var qty = num(group.items[0].op.qty);
+      group.items.forEach(function (item) { item.op.qty = qty; });
+    });
+  }
+
+  function syncProductWorkshopOps(p) {
+    if (!p) return;
+    syncWorkshopOps(p, null);
+    (p.materials || []).forEach(function (m, mi) {
+      if (m.operations && m.operations.length) syncWorkshopOps(p, mi);
+    });
+  }
+
+  function operationRowHtml(p, pi, op, oi, mi, locked) {
     var qtyAttr = mi == null ? "data-op-qty" : "data-material-op-qty";
     var key = pi + "|" + oi + (mi == null ? "" : "|" + mi);
     return "<tr><td><div class='sw-op-cell'><span class='sw-op-index'>" + pad(oi + 1) + "</span>" +
       '<span class="sw-op-name">' + esc(op.name) + "</span>" + workshopSelectHtml(op, pi, oi, mi) + "</div></td>" +
       "<td>" + esc(op.spec || p.spec) + '</td><td>' + Math.round(num(op.stock)) + "</td>" +
-      '<td><input class="sw-op-qty-input" type="number" min="0" step="1" value="' + Math.round(num(op.qty)) + '" ' +
-      qtyAttr + '="' + key + '" aria-label="' + esc(op.name) + '实际' + verb() + '量"></td>' +
+      '<td><input class="sw-op-qty-input' + (locked ? " is-locked" : "") + '" type="number" min="0" step="1" value="' + Math.round(num(op.qty)) + '" ' +
+      qtyAttr + '="' + key + '"' + (locked ? ' disabled title="跟随车间实际' + verb() + '量"' : '') +
+      ' aria-label="' + esc(op.name) + '实际' + verb() + '量"></td>' +
       '<td><span class="sw-op-total" data-role="op-total">' + Math.round(num(op.qty)) + '</span>' +
       '<span class="sw-assigned">' + (op.workshop ? "已指派" : "未指派") + "</span></td></tr>";
   }
 
   function operationRowsHtml(p, pi, operations, mi, mode) {
-    var indexed = operations.map(function (op, oi) { return { op: op, oi: oi }; });
     if (mode !== "workshop") {
-      return indexed.map(function (item) { return operationRowHtml(p, pi, item.op, item.oi, mi); }).join("");
+      return operations.map(function (op, oi) { return operationRowHtml(p, pi, op, oi, mi); }).join("");
     }
-    var groups = {}, order = [];
-    indexed.forEach(function (item) {
-      var key = isWorkshopSchedule()
-        ? (workshopName(item.op.workshop) || "未指派车间")
-        : (String(item.op.workshop || "").trim() || "未指派");
-      if (!groups[key]) { groups[key] = []; order.push(key); }
-      groups[key].push(item);
-    });
-    return order.map(function (key) {
-      var list = groups[key];
-      return '<tr class="sw-workshop-group"><td colspan="5">' + esc(key) + "<span>" + list.length + " 道工序</span></td></tr>" +
-        list.map(function (item) { return operationRowHtml(p, pi, item.op, item.oi, mi); }).join("");
+    var tableKey = pi + "|" + (mi == null ? "" : mi);
+    return groupedOperations(operations).map(function (group, gi) {
+      var qty = Math.round(num(group.items[0].op.qty));
+      return '<tr class="sw-workshop-group"><td colspan="3">' + esc(group.key) + "<span>" + group.items.length + " 道工序</span></td>" +
+        '<td><input class="sw-op-qty-input sw-workshop-qty-input" type="number" min="0" step="1" value="' + qty +
+        '" data-workshop-qty="' + tableKey + "|" + gi + '" aria-label="' + esc(group.key) + "实际" + verb() + '量"></td>' +
+        "<td></td></tr>" +
+        group.items.map(function (item) { return operationRowHtml(p, pi, item.op, item.oi, mi, true); }).join("");
     }).join("");
   }
 
@@ -1554,6 +1588,28 @@
       }
       return;
     }
+    if (el.matches("[data-workshop-qty]") && state.draft) {
+      var wParts = el.getAttribute("data-workshop-qty").split("|");
+      var wProduct = state.draft.products[Number(wParts[0])];
+      var wMi = wParts[1] === "" ? null : Number(wParts[1]);
+      var wGroup = wProduct && groupedOperations(tableOperations(wProduct, wMi))[Number(wParts[2])];
+      if (wGroup) {
+        var wQty = num(el.value);
+        wGroup.items.forEach(function (item) { item.op.qty = wQty; });
+        var wRow = el.closest("tr");
+        var nextRow = wRow && wRow.nextElementSibling;
+        while (nextRow && !nextRow.classList.contains("sw-workshop-group")) {
+          var nextInput = nextRow.querySelector("[data-op-qty], [data-material-op-qty]");
+          if (nextInput) nextInput.value = Math.round(wQty);
+          var nextTotal = nextRow.querySelector('[data-role="op-total"]');
+          if (nextTotal) nextTotal.textContent = Math.round(wQty);
+          nextRow = nextRow.nextElementSibling;
+        }
+        var wStats = root.querySelector('[data-role="task-stats"]');
+        if (wStats) wStats.innerHTML = taskStatsHtml();
+      }
+      return;
+    }
     if (el.matches("[data-op-qty]") && state.draft) {
       var opParts = el.getAttribute("data-op-qty").split("|");
       var opProduct = state.draft.products[Number(opParts[0])];
@@ -1630,13 +1686,20 @@
       var modeProduct = state.draft && state.draft.products[Number(el.getAttribute("data-task-mode"))];
       if (modeProduct) {
         modeProduct.taskMode = el.value === "workshop" ? "workshop" : "process";
+        if (modeProduct.taskMode === "workshop") syncProductWorkshopOps(modeProduct);
         renderTaskScroll();
+        var modeStats = root.querySelector('[data-role="task-stats"]');
+        if (modeStats) modeStats.innerHTML = taskStatsHtml();
       }
     } else if (el.matches("[data-op-workshop]")) {
       var parts = el.getAttribute("data-op-workshop").split("|");
       var p = state.draft.products[Number(parts[0])];
       var op = p && p.operations[Number(parts[1])];
       if (op) op.workshop = el.value;
+      if (p && p.taskMode === "workshop") {
+        syncWorkshopOps(p, null);
+        renderTaskScroll();
+      }
       var stats = root.querySelector('[data-role="task-stats"]');
       if (stats) stats.innerHTML = taskStatsHtml();
     } else if (el.matches("[data-material-op-workshop]")) {
@@ -1645,6 +1708,10 @@
       var material = materialProduct && materialProduct.materials && materialProduct.materials[Number(mp[2])];
       var materialOp = material && material.operations[Number(mp[1])];
       if (materialOp) materialOp.workshop = el.value;
+      if (materialProduct && materialProduct.taskMode === "workshop") {
+        syncWorkshopOps(materialProduct, Number(mp[2]));
+        renderTaskScroll();
+      }
     } else if (el.matches("[data-op-spec]")) {
       var sp = el.getAttribute("data-op-spec").split("|");
       var prod = state.draft.products[Number(sp[0])];
@@ -1708,7 +1775,7 @@
       var link = doc.createElement("link");
       link.id = "schedule-workbench-css";
       link.rel = "stylesheet";
-      link.href = new URL("schedule-workbench.css?v=20261217-taskmode1", SCRIPT_BASE).href;
+      link.href = new URL("schedule-workbench.css?v=20261217-clean1", SCRIPT_BASE).href;
       doc.head.appendChild(link);
     }
   }
