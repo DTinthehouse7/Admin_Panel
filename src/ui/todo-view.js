@@ -10,7 +10,7 @@ const DEMO_ITEMS = [
   { id: "t5", type: "黄金锁价", tone: "orange", title: "锁价单待审核", desc: "客户：安盛华集团", no: "SJ20261214002", time: "今天 09:12", status: "unread", slug: "sys-gold-lock" },
   { id: "t6", type: "客户订单", tone: "blue", title: "订单合并待审核", desc: "合并 2 个订单为 KH20261214007", no: "KH20261214007", time: "今天 11:05", status: "pending", slug: "customer-order-proto" },
   { id: "t9", type: "催单", tone: "orange", title: "催单信息待反馈", desc: "270196迪士尼转运珠黄金吊坠 · 500 件", no: "KH20261204009", time: "今天 09:40", status: "pending", slug: "customer-order-proto", act: "urge" },
-  { id: "t7", type: "工序派发", tone: "purple", title: "交回数量差异已确认", desc: "差异 8 件", no: "GXPF202611300002", time: "昨天 14:05", status: "done", slug: "sys-process" },
+  { id: "t7", type: "工序派发", tone: "purple", title: "交回数量差异已确认", desc: "差异 8 件", no: "FH202611300002", time: "昨天 14:05", status: "done", slug: "sys-process" },
   { id: "t8", type: "生产订单", tone: "green", title: "订单已派发至车间", desc: "打砂车间 · 100 件", no: "JSGPC202612030003", time: "12-12 11:20", status: "done", slug: "sys-dispatch-order" }
 ];
 

@@ -412,9 +412,8 @@
   .btn.primary:disabled:hover { background: #2f76cc; border-color: #2f76cc; color: #fff; }
 </style>
   <link rel="stylesheet" href="ui-color-tokens.css">
-  <link rel="stylesheet" href="process-product-cards.css?v=20261217-clean1">
-  <link rel="stylesheet" href="workshop-product-view.css?v=20261217-clean1">
-  <link rel="stylesheet" href="schedule-modals.css">
+  <link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+  <link rel="stylesheet" href="workshop-product-view.css?v=20261217-task8">
 </head>
 <body class="ws-product-layout">
 <div class="page ws-page">
@@ -474,11 +473,8 @@
           <button type="button" class="dtab" data-panel="logs">操作日志</button>
         </div>
         <div class="dacts">
-          <button type="button" class="btn primary" id="editAct" style="display:none" data-act="edit">
-            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.4l2.8 2.8-7.6 7.6-3.4.6.6-3.4 7.6-7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-            编辑
-          </button>
           <span id="stateActs" style="display:inline-flex;gap:8px"></span>
+          <button type="button" class="btn primary" id="adjustAct" style="display:none" data-act="adjust">调产</button>
           <button type="button" class="btn danger" id="delAct" style="display:none" data-act="del">
             <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             删除
@@ -489,17 +485,8 @@
       <div class="panel on" data-panel="basic" id="wsBasicPane"><!-- 产品维度排产信息与工序明细 --></div>
 
       <div class="panel" data-panel="records">
-        <h3 class="sec">调产记录</h3>
-        <table class="rtable">
-          <thead>
-            <tr><th style="width:170px">调整时间</th><th style="width:110px">操作人</th><th>调整内容</th><th style="width:200px">备注</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>2026-12-02 10:24:18</td><td>张三</td><td>打砂车间实际排产 6 → 8</td><td>补充加急单</td></tr>
-            <tr><td>2026-12-01 16:08:05</td><td>张三</td><td>压光车间压丝工序 9 → 9</td><td>—</td></tr>
-            <tr><td>2026-11-30 09:12:44</td><td>李四</td><td>车花车间排产数 100 → 110</td><td>客户加量</td></tr>
-          </tbody>
-        </table>
+        <h3 class="sec">调产信息</h3>
+        <div class="ws-ar-list" id="adjustRecordsBody"></div>
       </div>
 
       <div class="panel" data-panel="logs">
@@ -549,8 +536,8 @@
 </div>
 
 <script src="ui-standard.js"></script>
-<script src="ws-schedule.js?v=20261215-link1"></script>
-<script src="workshop-product-view.js?v=20261217-card1"></script>
+<script src="ws-schedule.js?v=20261217-task3"></script>
+<script src="workshop-product-view.js?v=20261217-task8"></script>
 <script>
 (function () {
   var mode = document.documentElement.getAttribute("data-page") || "day";
@@ -580,8 +567,8 @@
   var dataCount = document.getElementById("dataCount");
   var checkAll = document.getElementById("checkAll");
   var stateActs = document.getElementById("stateActs");
-  var editAct = document.getElementById("editAct");
   var delAct = document.getElementById("delAct");
+  var adjustAct = document.getElementById("adjustAct");
   var statusSel = document.getElementById("fStatus");
 
   var activeNo = null;    // 当前选中排产单
@@ -677,21 +664,21 @@
     });
     if (checkedUnfinished.length > 0) {
       // 多选结存时只显示批量清除按钮
-      editAct.style.display = "none";
       delAct.style.display = "none";
+      adjustAct.style.display = "none";
       stateActs.innerHTML = '<button type="button" class="btn primary" onclick="event.stopPropagation();window.__ws.submit(\'roll\')">清除' +
         (checkedUnfinished.length > 1 ? "（" + checkedUnfinished.length + "条）" : "") + "</button>";
       return;
     }
     if (!it) {
-      editAct.style.display = "none";
       delAct.style.display = "none";
+      adjustAct.style.display = "none";
       stateActs.innerHTML = "";
       return;
     }
     var isBalance = !!it.balance && !it.cleared;
-    editAct.style.display = !isBalance && it.status === "待审核" ? "inline-flex" : "none";
     delAct.style.display = !isBalance && it.status === "不通过" ? "inline-flex" : "none";
+    adjustAct.style.display = !it.cleared && it.status !== "已清除" && it.status !== "滚存" ? "inline-flex" : "none";
     var h = "";
     if (isBalance) {
       h = '<button type="button" class="btn primary" onclick="event.stopPropagation();window.__ws.submit(\'roll\')">清除</button>';
@@ -823,12 +810,18 @@
     });
   });
 
-  /* 详情操作按钮（编辑/删除保持原有演示行为；审核/取消审核/滚存由状态按钮接管） */
+  /* 详情操作按钮（删除保持原有演示行为；审核/取消审核/滚存由状态按钮接管） */
   document.querySelectorAll("[data-act]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var act = btn.getAttribute("data-act");
-      if (act === "edit") toast("打开编辑表单（原型演示）");
-      else if (act === "new") return; /* 由 schedule-modals.js 打开新增排产工作台 */
+      if (act === "adjust") {
+        var current = activeNo ? (W.find(activeNo) || W.findHistory(activeNo)) : null;
+        if (!current) { toast("请先选择排产单"); return; }
+        if (window.WorkshopProductView && window.WorkshopProductView.openAdjustModal) {
+          window.WorkshopProductView.openAdjustModal(current, activeKey);
+        }
+      }
+      else if (act === "new") return; /* 由 schedule-workbench.js 打开新增排产工作台 */
       else if (act === "del") {
         var ok = window.confirm("删除确认：确定要删除这条排产记录吗？删除后不可恢复。");
         if (ok) toast("已删除该排产记录（原型演示）");
@@ -848,6 +841,12 @@
     renderDetail();
   }
   window.addEventListener("schedule-records-changed", function () { refreshFromWorkbench(true); });
+  document.addEventListener("ws-adjust-saved", function (e) {
+    renderCards();
+    renderDetail();
+    var count = e.detail && e.detail.count ? e.detail.count : 0;
+    toast(count ? "调产完成，已调整 " + count + " 道工序" : "调产完成");
+  });
   window.addEventListener("storage", function (e) {
     if (e.key === W.KEY || e.key === W.ORDER_KEY) refreshFromWorkbench(false);
   });
@@ -882,7 +881,7 @@
   }
 })();
 </script>
-  <script src="schedule-workbench.js?v=20261217-clean1"></script>
+  <script src="schedule-workbench.js?v=20261217-sched23"></script>
   <script>
     document.querySelector('[data-act="new"]').addEventListener("click", function () {
       ScheduleWorkbench.open({ source: "车间排产" });

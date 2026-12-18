@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { productionMetrics, dispatchMetrics, orderQty, uniqueSpecCount } from "../../domain/order-metrics.js";
-import { linkedScheduleTasks, scheduleTasksOf, filterProductionOrders, productionPartner, productionDueLabel, productionType, productionUnit, PRODUCTION_FACTORY, taskProducts, taskRemaining, taskFinishedGoods, taskScheduledQty, taskAdjustedQty, taskReplenishPending, taskCancelledQty, taskPendingDelivery, taskReturnedQty, taskReplenishRequired, taskReplenishedQty, taskReplenishUnreplenished } from "../../domain/schedule-tasks.js";
+import { linkedScheduleTasks, scheduleTasksOf, filterProductionOrders, productionPartner, productionDueLabel, productionType, productionUnit, PRODUCTION_FACTORY, taskProducts, taskRemaining, taskFinishedGoods, taskScheduledQty, taskAdjustedQty, taskReplenishPending, taskCancelledQty, taskPendingDelivery, taskReturnedQty, taskReturnRequiredQty, taskReplenishRequired, taskReplenishedQty, taskReplenishUnreplenished } from "../../domain/schedule-tasks.js";
+import { productionSheetData, returnProductsData, dispatchProductRows, completeProductIdentity } from "../../domain/production-modals.js";
 
 const order = {
   no: "20261200526120005",
@@ -74,6 +75,70 @@ test("退货补货数量优先使用行内字段，未补货扣除已补与不�
   assert.equal(taskReplenishRequired(explicit), 8);
   assert.equal(taskReplenishedQty(explicit), 3);
   assert.equal(taskReplenishUnreplenished(explicit), 4);
+});
+
+test("应退货数不小于已退货，并优先使用显式字段", () => {
+  const task = { no: "GX-1", returned: 5 };
+  assert.equal(taskReturnedQty(task), 5);
+  assert.ok(taskReturnRequiredQty(task) >= 5 && taskReturnRequiredQty(task) <= 8);
+  assert.equal(taskReturnRequiredQty({ returned: 5, returnRequired: 9 }), 9);
+  assert.equal(taskReturnRequiredQty({ returned: 5, shouldReturn: 3 }), 5);
+});
+
+test("生产单、退货处理弹窗能从派发任务与订单明细关联取数", () => {
+  const linkedOrder = {
+    ...order,
+    production: { status: "已派发", route: "process", dispatchedAt: "2026-12-17 10:00:00", dispatcher: "演示用户" },
+    rows: [
+      { code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米", qty: 230, due: "2026-12-10" },
+      { code: "PJ30002", name: "迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", qty: 240, due: "2026-12-12" }
+    ],
+    scheduleTasks: [
+      {
+        no: "GX-1", type: "委外排产", partner: "深圳市一佳珠宝有限公司", qty: 60, done: 10,
+        products: [{ code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米", qty: 60, done: 10, cancelled: 5, returned: 10 }]
+      },
+      { no: "WS-1", type: "内部排产", partner: "压光车间", qty: 130, done: 75 }
+    ]
+  };
+  const dispatchRows = dispatchProductRows(linkedOrder, null);
+  assert.equal(dispatchRows.length, 1);
+  assert.equal(dispatchRows[0].orderQty, 230);
+
+  const sheet = productionSheetData(linkedOrder, null, [{ code: "160128", weight: "2.6g", craft: "5GCNC" }]);
+  assert.equal(sheet.partner, "深圳市一佳珠宝有限公司");
+  assert.equal(sheet.qtyTotal, 60);
+  assert.equal(sheet.dispatchDate, "2026-12-17");
+  assert.equal(sheet.rows.length, 1);
+  assert.equal(sheet.rows[0].due, "2026-12-10");
+  assert.equal(sheet.rows[0].craft, "5GCNC");
+  assert.ok(sheet.rows[0].minWeight <= sheet.rows[0].avgWeight);
+  assert.ok(sheet.rows[0].avgWeight <= sheet.rows[0].maxWeight);
+  assert.ok(sheet.expectedGold > 0);
+
+  assert.deepEqual(completeProductIdentity({ code: "160128" }, [{ code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米" }]), {
+    code: "160128", name: "古法金圆满手镯", spec: "圈口:56毫米"
+  });
+  const onlyName = completeProductIdentity({ name: "古法金圆满手镯" });
+  assert.match(onlyName.code, /^P\d{5}$/);
+  assert.equal(onlyName.name, "古法金圆满手镯");
+  assert.equal(onlyName.spec, "无");
+  const onlySpec = completeProductIdentity({ spec: "宽:12.7毫米" });
+  assert.match(onlySpec.code, /^P\d{5}$/);
+  assert.ok(onlySpec.name.length > 0);
+  assert.equal(onlySpec.spec, "宽:12.7毫米");
+
+  const returnRows = returnProductsData(linkedOrder, null);
+  assert.equal(returnRows.length, 1);
+  assert.equal(returnRows[0].taskNo, "GX-1");
+  assert.equal(returnRows[0].partner, "深圳市一佳珠宝有限公司");
+  assert.equal(returnRows[0].qty, 60);
+  assert.equal(returnRows[0].done, 10);
+  assert.equal(returnRows[0].pending, 50);
+  assert.equal(returnRows[0].returned, 10);
+  assert.equal(returnRows[0].records.reduce((sum, row) => sum + row.needReplenish + row.noReplenish, 0), 10);
+  assert.equal(returnRows[0].records[0].reason, "扣不灵");
+  assert.equal(returnRows[0].records[1].reason, "已交完");
 });
 
 test("预交日期仅在关联排产与派发有多个日期时显示多预交日期", () => {

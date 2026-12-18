@@ -4,38 +4,38 @@
   "use strict";
 
   var batches = [
-    { dispatchNo: "GXPF202612040003", scheduleNo: "PC20261204001", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "张三", time: "2026-12-04", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 100, received: 0, returned: 0, replenish: 0, canceled: 0,
+    { dispatchNo: "FH202612040003", scheduleNo: "PC20261204001", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "张三", time: "2026-12-04", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 100, received: 0, returned: 0, replenish: 0, canceled: 0,
       schedules: [
         { scheduleNo: "PC20261204001-A", qty: 60, received: 0, returned: 0, replenish: 0, canceled: 0 },
         { scheduleNo: "PC20261204001-B", qty: 40, received: 0, returned: 0, replenish: 0, canceled: 0 }
       ] },
-    { dispatchNo: "GXPF202612040003", scheduleNo: "PC20261204008", code: "PJ30008", name: "古法金祥云手镯", spec: "圈口:58毫米", person: "张三", time: "2026-12-04", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 50, received: 10, returned: 1, replenish: 0, canceled: 0 },
-    { dispatchNo: "GXPF202612030009", scheduleNo: "PC20261203006", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "张三", time: "2026-12-03", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 120, received: 40, returned: 3, replenish: 1, canceled: 0 },
-    { dispatchNo: "GXPF202612030009", scheduleNo: "PC20261203007", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", person: "张三", time: "2026-12-03", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 60, received: 20, returned: 0, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202612040003", scheduleNo: "PC20261204008", code: "PJ30008", name: "古法金祥云手镯", spec: "圈口:58毫米", person: "张三", time: "2026-12-04", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 50, received: 10, returned: 1, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202612030009", scheduleNo: "PC20261203006", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "张三", time: "2026-12-03", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 120, received: 40, returned: 3, replenish: 1, canceled: 0 },
+    { dispatchNo: "FH202612030009", scheduleNo: "PC20261203007", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", person: "张三", time: "2026-12-03", contractor: "深圳市一佳珠宝有限公司", audit: "已审核", qty: 60, received: 20, returned: 0, replenish: 0, canceled: 0 },
 
-    { dispatchNo: "GXPF202612040001", scheduleNo: "PC20261204002", code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", person: "李四", time: "2026-12-04", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 100, received: 20, returned: 1, replenish: 0, canceled: 0 },
-    { dispatchNo: "GXPF202612030001", scheduleNo: "PC20261203001", code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", person: "李四", time: "2026-12-03", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 100, received: 100, returned: 4, replenish: 2, canceled: 0 },
+    { dispatchNo: "FH202612040001", scheduleNo: "PC20261204002", code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", person: "李四", time: "2026-12-04", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 100, received: 20, returned: 1, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202612030001", scheduleNo: "PC20261203001", code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", person: "李四", time: "2026-12-03", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 100, received: 100, returned: 4, replenish: 2, canceled: 0 },
 
-    { dispatchNo: "GXPF202612020008", scheduleNo: "PC20261202008", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "王五", time: "2026-12-02", contractor: "深圳市金宝盈珠宝首饰有限公司", audit: "已审核", qty: 80, received: 30, returned: 0, replenish: 0, canceled: 2 },
-    { dispatchNo: "GXPF202612010006", scheduleNo: "PC20261201006", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", person: "李四", time: "2026-12-01", contractor: "深圳市金壹佳珠宝有限公司", audit: "已审核", qty: 120, received: 120, returned: 2, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202612020008", scheduleNo: "PC20261202008", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", person: "王五", time: "2026-12-02", contractor: "深圳市金宝盈珠宝首饰有限公司", audit: "已审核", qty: 80, received: 30, returned: 0, replenish: 0, canceled: 2 },
+    { dispatchNo: "FH202612010006", scheduleNo: "PC20261201006", code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", person: "李四", time: "2026-12-01", contractor: "深圳市金壹佳珠宝有限公司", audit: "已审核", qty: 120, received: 120, returned: 2, replenish: 0, canceled: 0 },
 
-    { dispatchNo: "GXPF202612020001", scheduleNo: "PC20261202001", code: "PJ30004", name: "160128 古法金圆满手镯", spec: "圈口:56毫米", person: "王五", time: "2026-12-02", contractor: "深圳市盛世金珠宝有限公司", audit: "待审核", qty: 100, received: 0, returned: 0, replenish: 0, canceled: 0 },
-    { dispatchNo: "GXPF202611300002", scheduleNo: "PC20261130002", code: "PJ30005", name: "120066 黄金转运珠吊坠", spec: "直径:8毫米", person: "李四", time: "2026-11-30", contractor: "深圳市金壹佳珠宝有限公司", audit: "不通过", qty: 100, received: 100, returned: 8, replenish: 0, canceled: 0 },
-    { dispatchNo: "GXPF202611260012", scheduleNo: "PC20261126012", code: "PJ30006", name: "20261200526 黄金素圈戒指", spec: "圈口:17号", person: "张三", time: "2026-11-26", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 150, received: 60, returned: 2, replenish: 1, canceled: 1 },
-    { dispatchNo: "GXPF202611250002", scheduleNo: "PC20261125002", code: "PJ30007", name: "120042 3D硬金生肖吊坠", spec: "高度:18毫米", person: "王五", time: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司", audit: "已审核", qty: 90, received: 10, returned: 0, replenish: 0, canceled: 0 }
+    { dispatchNo: "FH202612020001", scheduleNo: "PC20261202001", code: "PJ30004", name: "160128 古法金圆满手镯", spec: "圈口:56毫米", person: "王五", time: "2026-12-02", contractor: "深圳市盛世金珠宝有限公司", audit: "待审核", qty: 100, received: 0, returned: 0, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202611300002", scheduleNo: "PC20261130002", code: "PJ30005", name: "120066 黄金转运珠吊坠", spec: "直径:8毫米", person: "李四", time: "2026-11-30", contractor: "深圳市金壹佳珠宝有限公司", audit: "不通过", qty: 100, received: 100, returned: 8, replenish: 0, canceled: 0 },
+    { dispatchNo: "FH202611260012", scheduleNo: "PC20261126012", code: "PJ30006", name: "20261200526 黄金素圈戒指", spec: "圈口:17号", person: "张三", time: "2026-11-26", contractor: "深圳市盛世金珠宝有限公司", audit: "已审核", qty: 150, received: 60, returned: 2, replenish: 1, canceled: 1 },
+    { dispatchNo: "FH202611250002", scheduleNo: "PC20261125002", code: "PJ30007", name: "120042 3D硬金生肖吊坠", spec: "高度:18毫米", person: "王五", time: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司", audit: "已审核", qty: 90, received: 10, returned: 0, replenish: 0, canceled: 0 }
   ];
 
   var DUE_TIMES = {
-    GXPF202612040003: "2026-12-12 18:00",
-    GXPF202612030009: "2026-12-10 18:00",
-    GXPF202612040001: "2026-12-14 18:00",
-    GXPF202612030001: "2026-12-08 18:00",
-    GXPF202612020008: "2026-12-09 18:00",
-    GXPF202612010006: "2026-12-08 18:00",
-    GXPF202612020001: "2026-12-12 18:00",
-    GXPF202611300002: "2026-12-05 18:00",
-    GXPF202611260012: "2026-12-03 18:00",
-    GXPF202611250002: "2026-12-02 18:00"
+    FH202612040003: "2026-12-12 18:00",
+    FH202612030009: "2026-12-10 18:00",
+    FH202612040001: "2026-12-14 18:00",
+    FH202612030001: "2026-12-08 18:00",
+    FH202612020008: "2026-12-09 18:00",
+    FH202612010006: "2026-12-08 18:00",
+    FH202612020001: "2026-12-12 18:00",
+    FH202611300002: "2026-12-05 18:00",
+    FH202611260012: "2026-12-03 18:00",
+    FH202611250002: "2026-12-02 18:00"
   };
 
   function dispatchTime(batch) {
@@ -138,8 +138,8 @@
     var outstanding = Math.max(qty - received, 0);
     var finished = group.finished != null ? number(group.finished) : Math.max(0, received - (seedOf(group.dispatchNo) % 6));
     if (qty > 0 && received >= qty) return { label: "已交清", tone: "green", outstanding: 0, finished: finished, rate: 100 };
-    if (received > 0) return { label: "部分交回", tone: "blue", outstanding: outstanding, finished: finished, rate: Math.min(100, Math.round(received * 100 / qty)) };
-    return { label: "未交回", tone: "orange", outstanding: outstanding, finished: finished, rate: 0 };
+    if (received > 0) return { label: "部分交货", tone: "blue", outstanding: outstanding, finished: finished, rate: Math.min(100, Math.round(received * 100 / qty)) };
+    return { label: "未交货", tone: "orange", outstanding: outstanding, finished: finished, rate: 0 };
   }
 
   function field(label, value, className) {
@@ -162,13 +162,13 @@
       '<div class="pd-task-panel pd-task-' + task.tone + '">' +
         '<div class="pd-task-numbers">' +
           '<div class="pd-task-number"><span>派发数</span><b>' + group.qty + "</b></div>" +
-          '<div class="pd-task-number"><span>未交回</span><b>' + task.outstanding + "</b></div>" +
-          '<div class="pd-task-number pd-task-received"><span>已交回</span><b>' + group.received + "</b></div>" +
+          '<div class="pd-task-number"><span>未交货</span><b>' + task.outstanding + "</b></div>" +
+          '<div class="pd-task-number pd-task-received"><span>已交货</span><b>' + group.received + "</b></div>" +
           '<div class="pd-task-number"><span>成品数</span><b>' + task.finished + "</b></div>" +
         "</div>" +
         '<div class="pd-task-progress-row">' +
           '<span class="pd-task-state">' + task.label + "</span>" +
-          '<div class="pd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + task.rate + '" aria-label="' + esc(task.label) + '，交回率"><i style="width:' + task.rate + '%"></i></div>' +
+          '<div class="pd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + task.rate + '" aria-label="' + esc(task.label) + '，交货率"><i style="width:' + task.rate + '%"></i></div>' +
         "</div>" +
       "</div>" +
       '<div class="pd-info-grid pd-meta-grid">' +
@@ -254,7 +254,7 @@
           var link = doc.createElement("link");
           link.id = "pd-parent-modal-style";
           link.rel = "stylesheet";
-          link.href = new URL("process-product-cards.css?v=20261217-clean1", document.baseURI).href;
+          link.href = new URL("process-product-cards.css?v=20261217-task10", document.baseURI).href;
           doc.head.appendChild(link);
         }
       }
@@ -293,16 +293,17 @@
     });
     var productCount = new Set(rows.map(function (r) { return r.code + "||" + r.spec; })).size;
     var scheduleCount = rows.length;
-    var heads = ["产品编码", "产品名称", "派发数", "已交回", "未交回", "产品图片", "规格", "加工商", "退货数", "补货数", "取消数", "派发时间", "预交时间"];
+    var heads = ["产品编码", "产品名称", "产品图片", "规格", "派发数", "已交货", "未交货", "退货数", "补货数", "取消数", "加工商", "派发时间", "预交时间"];
     var body = rows.map(function (r) {
       var qty = number(r.qty), received = number(r.received);
       return '<tr data-dispatch-no="' + esc(r.dispatchNo) + '">' +
         '<td><button type="button" class="pd-product-link" data-product-code="' + esc(r.code) + '" title="在新页签打开产品档案">' + esc(r.code) + "</button></td>" +
         "<td>" + esc(displayName(r.name)) + "</td>" +
-        '<td class="pd-num pd-qty-cell">' + qty + '</td><td class="pd-num pd-received-cell">' + received + '</td><td class="pd-num pd-outstanding">' + (qty - received) + '</td>' +
         '<td class="pd-image-cell">' + imageHtml(r.code, displayName(r.name)) + '</td>' +
-        "<td>" + esc(r.spec) + "</td><td>" + esc(r.contractor) + "</td>" +
+        "<td>" + esc(r.spec) + "</td>" +
+        '<td class="pd-num pd-qty-cell">' + qty + '</td><td class="pd-num pd-received-cell">' + received + '</td><td class="pd-num pd-outstanding">' + (qty - received) + '</td>' +
         '<td class="pd-num">' + number(r.returned) + '</td><td class="pd-num">' + number(r.replenish) + '</td><td class="pd-num">' + number(r.canceled) + "</td>" +
+        "<td>" + esc(r.contractor) + "</td>" +
         "<td>" + esc(r.dispatchTime) + "</td><td>" + esc(r.dueDate) + "</td></tr>";
     }).join("");
 
@@ -348,6 +349,110 @@
     if (!existing) return;
     activeBatchModal = null;
     releaseModal(existing);
+  }
+
+  /* 取消派发：写回批次/排产行取消数量与取消记录，详情页签同步刷新 */
+  function applyCancel(entries) {
+    var changed = 0;
+    (entries || []).forEach(function (en) {
+      var qty = number(en && en.qty);
+      if (!(qty > 0)) return;
+      batches.forEach(function (batch) {
+        if (String(batch.dispatchNo) !== String(en.dispatchNo)) return;
+        if (Array.isArray(batch.schedules) && batch.schedules.length) {
+          var schedule = batch.schedules.filter(function (s) {
+            return String(s.scheduleNo) === String(en.scheduleNo);
+          })[0];
+          if (!schedule) return;
+          schedule.canceled = number(schedule.canceled) + qty;
+          schedule.cancelRecords = Array.isArray(schedule.cancelRecords) ? schedule.cancelRecords : [];
+          schedule.cancelRecords.unshift({ qty: qty, reason: en.reason || "", remark: en.remark || "" });
+          batch.canceled = batch.schedules.reduce(function (sum, s) { return sum + number(s.canceled); }, 0);
+          batch.cancelRecords = Array.isArray(batch.cancelRecords) ? batch.cancelRecords : [];
+          batch.cancelRecords.push({ scheduleNo: en.scheduleNo, qty: qty, reason: en.reason || "", remark: en.remark || "" });
+          changed += qty;
+        } else {
+          if (en.scheduleNo && batch.scheduleNo && String(en.scheduleNo) !== String(batch.scheduleNo)) return;
+          batch.canceled = number(batch.canceled) + qty;
+          batch.cancelRecords = Array.isArray(batch.cancelRecords) ? batch.cancelRecords : [];
+          batch.cancelRecords.unshift({ qty: qty, reason: en.reason || "", remark: en.remark || "" });
+          changed += qty;
+        }
+      });
+    });
+    return changed;
+  }
+
+  /* 退货处理：与生产订单退货处理口径一致，只更新工序派发自身的批次/排产数据。 */
+  function applyReturn(items) {
+    var changed = 0;
+    (items || []).forEach(function (item) {
+      var inputRows = Array.isArray(item && item.rows) ? item.rows : [];
+      var returnRecords = inputRows.map(function (row) {
+        var need = Math.max(0, number(row.needReplenish));
+        var no = Math.max(0, number(row.noReplenish));
+        var received = Math.max(0, number(row.receivedReplenish));
+        var returned = Math.max(0, Number(row.returnedQty != null ? row.returnedQty : need + no) || 0);
+        return {
+          reason: String(row.reason || "").trim(),
+          needReplenish: need,
+          noReplenish: no,
+          receivedReplenish: received,
+          returnedQty: returned
+        };
+      }).filter(function (row) {
+        return row.reason || row.returnedQty || row.needReplenish || row.noReplenish;
+      });
+      if (!returnRecords.length) return;
+      var totalReturned = returnRecords.reduce(function (sum, row) { return sum + row.returnedQty; }, 0);
+      var totalNeed = returnRecords.reduce(function (sum, row) { return sum + row.needReplenish; }, 0);
+      var totalNo = returnRecords.reduce(function (sum, row) { return sum + row.noReplenish; }, 0);
+      var totalReceived = returnRecords.reduce(function (sum, row) { return sum + row.receivedReplenish; }, 0);
+      var totalUnreplenished = Math.max(0, totalNeed - totalReceived);
+      var patch = {
+        returned: totalReturned,
+        returnRequired: totalReturned,
+        replenishRequired: totalNeed,
+        replenished: totalReceived,
+        replenishedQty: totalReceived,
+        noReplenish: totalNo,
+        noReplenishQty: totalNo,
+        unreplenished: totalUnreplenished,
+        unreplenishedQty: totalUnreplenished,
+        returnRecords: returnRecords
+      };
+      batches.forEach(function (batch) {
+        if (String(batch.dispatchNo) !== String(item.dispatchNo)) return;
+        if (Array.isArray(batch.schedules) && batch.schedules.length) {
+          var schedule = batch.schedules.filter(function (s) {
+            return String(s.scheduleNo) === String(item.scheduleNo);
+          })[0];
+          if (!schedule) return;
+          Object.assign(schedule, patch);
+          var sumOf = function (key, fallback) {
+            return batch.schedules.reduce(function (sum, s) {
+              var value = s[key] != null ? number(s[key]) : (fallback ? fallback(s) : 0);
+              return sum + value;
+            }, 0);
+          };
+          batch.returned = sumOf("returned");
+          batch.returnRequired = sumOf("returnRequired", function (s) { return number(s.returned); });
+          batch.replenishRequired = sumOf("replenishRequired");
+          batch.replenished = sumOf("replenishedQty", function (s) { return number(s.replenished); });
+          batch.replenishedQty = batch.replenished;
+          batch.noReplenish = sumOf("noReplenishQty", function (s) { return number(s.noReplenish); });
+          batch.noReplenishQty = batch.noReplenish;
+          batch.unreplenished = sumOf("unreplenishedQty", function (s) { return number(s.unreplenished); });
+          batch.unreplenishedQty = batch.unreplenished;
+          changed += totalReturned;
+        } else {
+          if (item.scheduleNo && batch.scheduleNo && String(batch.scheduleNo) !== String(item.scheduleNo)) return;
+          Object.assign(batch, patch);
+          changed += totalReturned;
+        }
+      });
+    });
+    return changed;
   }
 
   function init() {
@@ -441,7 +546,7 @@
 
     updateCount();
     window.ProcessProductCards = {
-      groups: groups, batches: batches, openBatchModal: openBatchModal,
+      groups: groups, batches: batches, openBatchModal: openBatchModal, applyCancel: applyCancel, applyReturn: applyReturn,
       expandBatch: scheduleRows, imageHtml: imageHtml, displayName: displayName,
       productArchiveUrl: productArchiveUrl, openProductArchive: openProductArchive,
       mountModal: mountModal, releaseModal: releaseModal,

@@ -36,7 +36,7 @@ const risks = computed(() => {
     <input type="checkbox" class="ck" :checked="checked" @click.stop @change="emit('toggle-check', order.no)">
     <div class="pd-card-head">
       <div class="pd-code-line">
-        <span class="pd-label">系统单号: </span>
+        <span class="pd-label">生产订单号: </span>
         <span class="pd-code po-orderno" :title="order.no">{{ order.no }}</span>
       </div>
       <span class="pd-status" :class="`pd-status-${tone}`">{{ state }}</span>
@@ -52,7 +52,7 @@ const risks = computed(() => {
 
     <div class="pd-task-panel" :class="`pd-task-${tone}`">
       <div class="pd-task-numbers">
-        <div class="pd-task-number"><span>订单量</span><b>{{ metrics.total }}</b></div>
+        <div class="pd-task-number"><span>订单件数</span><b>{{ metrics.total }}</b></div>
         <div class="pd-task-number"><span>未安排</span><b>{{ metrics.pending }}</b></div>
         <div class="pd-task-number"><span>已安排</span><b>{{ metrics.scheduled }}</b></div>
         <div class="pd-task-number"><span>成品量</span><b>{{ metrics.finished }}</b></div>

@@ -22,7 +22,7 @@
       },
       {
         no: "20261200526120005", audit: "已审核", reorder: "未返单", delivery: "未完成",
-        customer: "安盛华集团", contact: "王五", date: "2026-12-04", due: "2026-12-06",
+        customer: "周大福珠宝", contact: "王五", date: "2026-12-04", due: "2026-12-06",
         creator: "王五", createTime: "2026-12-04 09:28:15", updater: "李四", updateTime: "2026-12-04 14:10:00",
         customerNo: "20261200526", lock: "未锁价", note: "已排产：车间 2 张 + 委外 2 张",
         stats: [470, 0, 470, 0, 470, 0, 0, 0],
@@ -87,6 +87,7 @@
 
   var LINKED_SCHEDULE_ORDER = {
     no: "20261200526120005",
+    customer: "周大福珠宝",
     due: "2026-12-06",
     note: "已排产：车间 2 张 + 委外 2 张",
     stats: [470, 0, 470, 0, 470, 0, 0, 0],
@@ -104,12 +105,12 @@
         products: [
           { code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "宽:12.7毫米", qty: 140, done: 60 }
         ] },
-      { no: "GXPF202612040003", type: "委外排产", partner: "深圳市一佳珠宝有限公司", qty: 100, done: 0, time: "2026-12-04", due: "2026-12-04",
+      { no: "FH202612040003", type: "委外排产", partner: "深圳市一佳珠宝有限公司", qty: 100, done: 0, time: "2026-12-04", due: "2026-12-04",
         products: [
           { code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", qty: 60, done: 0 },
           { code: "PJ30008", name: "古法金祥云手镯", spec: "圈口:58毫米", qty: 40, done: 0 }
         ] },
-      { no: "GXPF202612030001", type: "委外排产", partner: "深圳市金宝盈珠宝首饰有限公司", qty: 100, done: 40, time: "2026-12-03", due: "2026-12-06",
+      { no: "FH202612030001", type: "委外排产", partner: "深圳市金宝盈珠宝首饰有限公司", qty: 100, done: 40, time: "2026-12-03", due: "2026-12-06",
         products: [
           { code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", qty: 50, done: 20 },
           { code: "PJ30005", name: "120066 黄金转运珠吊坠", spec: "直径:8毫米", qty: 50, done: 20 }
@@ -123,8 +124,10 @@
     var total = (o.rows || []).reduce(function (a, r) { return a + (Number(r.qty) || 0); }, 0);
     var hasProducts = Array.isArray(o.scheduleTasks) && o.scheduleTasks.length === 4 &&
       o.scheduleTasks.every(function (task) { return Array.isArray(task.products) && task.products.length > 0; });
-    if (total === 470 && o.audit === "已审核" && hasProducts) return false;
+    if (total === 470 && o.audit === "已审核" && hasProducts &&
+      o.customer === LINKED_SCHEDULE_ORDER.customer && o.due === LINKED_SCHEDULE_ORDER.due) return false;
     o.audit = "已审核";
+    o.customer = LINKED_SCHEDULE_ORDER.customer;
     o.due = LINKED_SCHEDULE_ORDER.due;
     o.note = LINKED_SCHEDULE_ORDER.note;
     o.stats = LINKED_SCHEDULE_ORDER.stats.slice();

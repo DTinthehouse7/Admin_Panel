@@ -93,9 +93,9 @@
         '<option value="">请选择处理类型</option>' +
         BIZ_TYPES.map(function (t, i) { return '<option value="' + t + '">' + (i + 1) + ". " + t + "</option>"; }).join("") +
       "</select></label>" +
-      '<label class="f span4"><span>说明原因</span>' +
+      '<label class="f span4"><span><i>*</i>说明原因</span>' +
         '<div class="biz-reason-box">' +
-          '<textarea data-biz-reason rows="2" maxlength="120" placeholder="请输入说明原因（选填，最多120字）"></textarea>' +
+          '<textarea data-biz-reason rows="2" maxlength="120" placeholder="请输入说明原因（必填，最多120字）"></textarea>' +
           '<button type="button" class="btn sm" data-biz-reason-all>应用到全部</button>' +
         "</div>" +
       "</label></div>" +
@@ -206,7 +206,7 @@
         }).join("");
       blocks += '<div class="biz-order-block">' +
         '<div class="biz-base-bar"><div class="biz-group-info">' +
-          "<span><i>客户单号</i><b>" +
+          "<span><i>客户订单号</i><b>" +
             esc(window.protoCustomerNoOf ? window.protoCustomerNoOf(r) : (r.customerNo || r.no)) + "</b></span>" +
           "<span><i>客户名称</i><b>" + esc(r.customer || "—") + "</b></span>" +
           "<span><i>订单日期</i><b>" + esc(r.date || "—") + "</b></span>" +
@@ -305,7 +305,7 @@
         "<td>" + resultCell + "</td><td>" + noteCell + "</td></tr>";
     }).join("");
     var baseBar = '<div class="biz-base-bar"><div class="biz-group-info">' +
-      "<span><i>客户单号</i><b>" +
+      "<span><i>客户订单号</i><b>" +
         esc(window.protoCustomerNoOf ? window.protoCustomerNoOf(r) : (r.customerNo || r.no || "—")) + "</b></span>" +
       "<span><i>客户名称</i><b>" + esc(r.customer || "—") + "</b></span>" +
       "<span><i>订单日期</i><b>" + esc(r.date || "—") + "</b></span>" +
@@ -362,7 +362,7 @@
         "<td>" + esc(x.reason || payload.reason || "客户催单") + "</td><td>" + timeCell + "</td><td>" + noteCell + "</td></tr>";
     }).join("") : '<tr><td colspan="17"><div class="muted" style="padding:26px 0;text-align:center">暂无催单明细</div></td></tr>';
     var baseBar = '<div class="biz-base-bar"><div class="biz-group-info">' +
-      "<span><i>客户单号</i><b>" +
+      "<span><i>客户订单号</i><b>" +
         esc(window.protoCustomerNoOf ? window.protoCustomerNoOf(r) : (r.customerNo || r.no || "—")) + "</b></span>" +
       "<span><i>客户名称</i><b>" + esc(r.customer || "—") + "</b></span>" +
       "<span><i>订单日期</i><b>" + esc(r.date || "—") + "</b></span>" +
@@ -984,6 +984,16 @@
           if (window.protoToast) window.protoToast("业务处理组件未加载");
           return;
         }
+        var reasonEl = bizDlg.querySelector("[data-biz-reason]");
+        var bizReason = reasonEl ? reasonEl.value.trim() : "";
+        if (!bizReason) {
+          if (window.protoToast) window.protoToast("请填写说明原因");
+          if (reasonEl) {
+            reasonEl.focus();
+            reasonEl.scrollIntoView({ block: "center" });
+          }
+          return;
+        }
         /* 同一行填写了数量、日期或补货数量时，说明原因变为必填 */
         var missRow = "";
         Array.prototype.some.call(bizDlg.querySelectorAll("tr"), function (tr) {
@@ -1014,8 +1024,6 @@
         }
         var payloads = bizTargets.map(function (r, bi) { return bizPayload(type, bi, bizDlg); });
         if (!payloads.length) payloads.push({ type: type });
-        var reasonEl = bizDlg.querySelector("[data-biz-reason]");
-        var bizReason = reasonEl ? reasonEl.value.trim() : "";
         payloads.forEach(function (p) { p.reason = bizReason; });
         var failure = "";
         for (var ti = 0; ti < payloads.length; ti++) {

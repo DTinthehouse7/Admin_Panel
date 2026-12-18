@@ -5,32 +5,44 @@ import ProductImage from "../../components/product/ProductImage.vue";
 import { productUrl } from "../../core/router.js";
 import ScheduleTaskTables from "./ScheduleTaskTables.vue";
 import { num, stat, orderQty } from "../../domain/order-metrics.js";
-import { customerNoOf } from "../../domain/customer-order.js";
-import { deliveryRows, scheduleTasksOf, productionType, taskRemaining, taskFinishedGoods } from "../../domain/schedule-tasks.js";
+import {
+  deliveryRows, scheduleTasksOf, productionType, taskRemaining, taskFinishedGoods,
+  taskProducts, taskCancelledQty, taskReturnedQty, taskReplenishRequired, taskReplenishedQty,
+  taskReplenishUnreplenished, taskNoReplenishQty
+} from "../../domain/schedule-tasks.js";
 
 const props = defineProps({
   order: { type: Object, default: null },
   workshopData: { type: Object, default: null }
 });
-const emit = defineEmits(["audit", "cancel-audit", "cancel-dispatch"]);
+const emit = defineEmits(["audit", "cancel-audit", "production-sheet", "return-handle"]);
 
 const tab = ref("base");
 watch(() => props.order?.no, () => { tab.value = "base"; });
+defineExpose({ setTab: (id) => { tab.value = id; } });
 
 /* 详情页签（Tab）：只负责切换下方内容面板。 */
 const TABS = [
   ["base", "基本信息"], ["dispatch", "安排信息"], ["delivery", "交货信息"],
-  ["cancel", "取消信息"], ["return", "退货信息"], ["log", "操作日志"]
+  ["return", "退货信息"], ["log", "操作日志"]
 ];
 const total = computed(() => props.order ? orderQty(props.order) : 0);
 const dispatched = computed(() => props.order?.production?.status === "已派发");
 const tasks = computed(() => props.order ? scheduleTasksOf(props.order, props.workshopData) : []);
 const deliveryData = computed(() => deliveryRows(props.order));
+const hasDispatch = computed(() => tasks.value.some((task) => productionType(task) === "委外生产"));
+const visibleTabs = computed(() => TABS);
 const s0 = computed(() => stat(props.order, 0));
-const s1 = computed(() => stat(props.order, 1));
 const s5 = computed(() => stat(props.order, 5));
-const s6 = computed(() => stat(props.order, 6));
-const s7 = computed(() => stat(props.order, 7));
+
+function sumTaskMetric(list, fn) {
+  return (list || []).reduce((sum, task) => {
+    return sum + taskProducts(task).reduce((acc, product) => {
+      const row = { ...task, ...product, no: task.no, cancelled: product.cancelled };
+      return acc + fn(row);
+    }, 0);
+  }, 0);
+}
 
 function splitByShare(total, internal, external) {
   if (!total) return [0, 0];
@@ -58,14 +70,15 @@ const dispatchStatusStats = computed(() => {
   const externalGoods = sumGoods(externalTasks);
   const internalRemaining = sumRemaining(internalTasks);
   const externalRemaining = sumRemaining(externalTasks);
-  const cancelled = s1.value;
+  const cancelInternal = sumTaskMetric(internalTasks, taskCancelledQty);
+  const cancelExternal = sumTaskMetric(externalTasks, taskCancelledQty);
+  const cancelled = cancelInternal + cancelExternal;
   const unarranged = Math.max(0, total.value - scheduled - cancelled);
   const [unarrangedInternal, unarrangedExternal] = splitByShare(unarranged, internalScheduled, externalScheduled);
-  const [cancelInternal, cancelExternal] = splitByShare(cancelled, internalScheduled, externalScheduled);
   const over = s5.value;
   const [overInternal, overExternal] = splitByShare(over, internalScheduled, externalScheduled);
   return [
-    { label: "订单量", value: total.value },
+    { label: "订单件数", value: total.value },
     {
       label: "已安排", value: scheduled,
       subs: [{ label: "已排产", value: internalScheduled }, { label: "已派发", value: externalScheduled }]
@@ -80,33 +93,44 @@ const dispatchStatusStats = computed(() => {
     },
     {
       label: "已完成", value: internalDone + externalDone,
-      subs: [{ label: "排产已完成", value: internalDone }, { label: "派发已交货", value: externalDone }]
+      subs: [{ label: "排产成品数", value: internalDone }, { label: "派发成品数", value: externalDone }]
     },
     {
-      label: "总成品数", value: internalGoods + externalGoods,
+      label: "成品数", value: internalGoods + externalGoods,
       subs: [{ label: "排产成品数", value: internalGoods }, { label: "派发成品数", value: externalGoods }]
     },
     {
       label: "未完成", value: internalRemaining + externalRemaining,
       subs: [{ label: "排产未完成", value: internalRemaining }, { label: "派发未交货", value: externalRemaining }]
     },
-    {
-      label: "超交件数", value: over,
-      subs: [{ label: "排产超交", value: overInternal }, { label: "派发超交", value: overExternal }]
-    }
+    { label: "超交数", value: over }
   ];
 });
 
-const arrangeStatusStats = computed(() => dispatchStatusStats.value.filter((item) => item.label !== "超交件数"));
+const arrangeStatusStats = computed(() => {
+  const byLabel = new Map(dispatchStatusStats.value.map((item) => [item.label, item]));
+  const kept = ["订单件数", "已安排", "成品数"].map((label) => byLabel.get(label)).filter(Boolean);
+  const remaining = byLabel.get("未完成");
+  const done = remaining
+    ? {
+      label: "已交货", value: remaining.value,
+      subs: [
+        { label: "排产已交货", value: remaining.subs[0]?.value ?? 0 },
+        { label: "派发已交货", value: remaining.subs[1]?.value ?? 0 }
+      ]
+    }
+    : null;
+  return [...kept, done].filter(Boolean);
+});
 
 const deliveryStatusStats = computed(() => {
   const shipped = deliveryData.value.reduce((sum, row) => sum + num(row.shipped), 0);
-  const finished = dispatchStatusStats.value.find((item) => item.label === "总成品数");
-  const over = dispatchStatusStats.value.find((item) => item.label === "超交件数");
+  const finished = dispatchStatusStats.value.find((item) => item.label === "成品数");
+  const over = dispatchStatusStats.value.find((item) => item.label === "超交数");
   return [
-    { label: "订单量", value: total.value },
-    { label: "总已交数", value: shipped },
-    { label: "总未交数", value: Math.max(0, total.value - shipped) },
+    { label: "订单件数", value: total.value },
+    { label: "已交货", value: shipped },
+    { label: "未交货", value: Math.max(0, total.value - shipped) },
     finished,
     over
   ].filter(Boolean);
@@ -118,7 +142,8 @@ const cancelStatusStats = computed(() => {
   const arrangedSubs = arranged?.subs || [];
   const internalScheduled = num(arrangedSubs.find((sub) => sub.label === "已排产")?.value);
   const externalScheduled = num(arrangedSubs.find((sub) => sub.label === "已派发")?.value);
-  const cancelAfter = Math.max(0, s0.value - s1.value);
+  const cancelledTotal = num(cancelled?.value);
+  const cancelAfter = Math.max(0, s0.value - cancelledTotal);
   const [cancelAfterInternal, cancelAfterExternal] = splitByShare(cancelAfter, internalScheduled, externalScheduled);
   return [
     arranged,
@@ -135,39 +160,14 @@ const cancelStatusStats = computed(() => {
 });
 
 const returnStatusStats = computed(() => {
-  const arrangedSubs = dispatchStatusStats.value.find((item) => item.label === "已安排")?.subs || [];
-  const internalScheduled = num(arrangedSubs.find((sub) => sub.label === "已排产")?.value);
-  const externalScheduled = num(arrangedSubs.find((sub) => sub.label === "已派发")?.value);
-  const split = (value) => {
-    const [internal, external] = splitByShare(value, internalScheduled, externalScheduled);
-    return { internal, external };
-  };
-  const returned = split(s6.value);
-  const needReplenish = split(s6.value);
-  const replenished = split(0);
-  const unreplenished = split(s7.value);
-  const noReplenish = split(0);
+  const externalTasks = tasks.value.filter((task) => productionType(task) === "委外生产");
+  const totalOf = (fn) => sumTaskMetric(tasks.value, fn);
   return [
-    {
-      label: "退货数", value: s6.value,
-      subs: [{ label: "排产退货", value: returned.internal }, { label: "派发退货", value: returned.external }]
-    },
-    {
-      label: "需补货数", value: s6.value,
-      subs: [{ label: "排产需补货数", value: needReplenish.internal }, { label: "派发需补货数", value: needReplenish.external }]
-    },
-    {
-      label: "已补件数", value: 0,
-      subs: [{ label: "排产已补件数", value: replenished.internal }, { label: "派发已补件数", value: replenished.external }]
-    },
-    {
-      label: "未补件数", value: s7.value,
-      subs: [{ label: "排产未补件数", value: unreplenished.internal }, { label: "派发未补件数", value: unreplenished.external }]
-    },
-    {
-      label: "不补货", value: 0,
-      subs: [{ label: "排产不补货", value: noReplenish.internal }, { label: "派发不补货", value: noReplenish.external }]
-    }
+    { label: "退货数", value: sumTaskMetric(externalTasks, taskReturnedQty) },
+    { label: "需补货数", value: totalOf(taskReplenishRequired) },
+    { label: "已补货数", value: totalOf(taskReplenishedQty) },
+    { label: "未补货数", value: totalOf(taskReplenishUnreplenished) },
+    { label: "不补货", value: totalOf(taskNoReplenishQty) }
   ];
 });
 
@@ -183,32 +183,27 @@ const basicStatusStats = computed(() => {
     if (item && !map.has(item.label)) map.set(item.label, item);
   });
   return [
-    "订单量", "已安排", "未安排", "取消安排", "取消后数量",
-    "总已交数", "总未交数", "已完成", "总成品数", "未完成", "超交件数",
-    "退货数", "需补货数", "已补件数", "未补件数", "不补货"
+    "订单件数", "已交货", "未交货", "超交数", "退货数", "未补货数",
+    "已安排", "未安排", "已完成"
   ].map((label) => map.get(label)).filter(Boolean);
 });
 
 const basicRows = computed(() => {
-  const internalTasks = tasks.value.filter((task) => productionType(task) === "内部生产");
-  const externalTasks = tasks.value.filter((task) => productionType(task) === "委外生产");
+  const taskProductRows = tasks.value.flatMap((task) => taskProducts(task).map((product) => ({
+    ...task, ...product, no: task.no, cancelled: product.cancelled
+  })));
   return (props.order?.rows || []).map((row, index) => {
   const ordered = num(row.qty);
   const dispatchedQty = row.dispatchQty != null ? num(row.dispatchQty) : dispatched.value ? ordered : 0;
-  const cancelled = num(row.cancelled);
+  const relatedTaskCancel = taskProductRows
+    .filter((item) => String(item.code || "") === String(row.code || "")
+      && String(item.spec || "无").trim() === String(row.spec || "无").trim())
+    .reduce((sum, item) => sum + taskCancelledQty(item), 0);
+  const cancelled = Math.max(num(row.cancelled), relatedTaskCancel);
   const shipped = num(row.shipped);
   const unshipped = Math.max(0, ordered - shipped);
-  const arrangements = [internalTasks[index], externalTasks[index]]
-    .filter((task) => task && task.no)
-    .map((task) => ({
-      no: task.no,
-      kind: productionType(task) === "委外生产" ? "dispatch" : "workshop"
-    }));
   return {
     ...row,
-    customerNo: customerNoOf(props.order) || "/",
-    dispatchNo: row.dispatchNo || props.order.production?.dispatchNo || props.order.no,
-    arrangements,
     dispatchQty: dispatchedQty,
     unarrangedQty: Math.max(0, ordered - dispatchedQty - cancelled),
     cancelledQty: cancelled,
@@ -226,42 +221,25 @@ const basicRows = computed(() => {
   });
 });
 
-function arrangementUrl(item) {
-  const dispatch = item.kind === "dispatch";
-  const slug = dispatch ? "sys-process" : "workshop-schedule-list";
-  const param = dispatch ? "dispatchNo" : "scheduleNo";
-  const page = dispatch ? "sys-process.html" : "workshop-schedule-list.html";
-  try {
-    if (window.parent && window.parent !== window && window.parent.location) {
-      const u = new URL(window.parent.location.href);
-      u.searchParams.set("p", slug);
-      u.searchParams.delete("scheduleNo");
-      u.searchParams.delete("dispatchNo");
-      u.searchParams.set(param, item.no);
-      return u.pathname + u.search + u.hash;
-    }
-  } catch (e) { /* 跨域时退回当前文档路径 */ }
-  const base = location.pathname.replace(/\/pages\/[^/]*$/, "/");
-  return base + "pages/" + page + "?" + param + "=" + encodeURIComponent(item.no);
-}
-
-function openArrange(item) {
-  if (!item || !item.no) return;
-  window.open(arrangementUrl(item), "_blank", "noopener");
-}
-
 const actions = computed(() => {
   if (!props.order || !window.UiStandard) return [];
+  const extra = props.order.audit === "已审核"
+    ? [
+      { id: "productionSheet", label: "生产单", tone: "default", order: 25 },
+      ...(hasDispatch.value ? [{ id: "returnHandle", label: "退货处理", tone: "default", order: 50 }] : [])
+    ]
+    : [];
   return window.UiStandard.actionsFor(props.order.audit, {
     capabilities: { edit: false, del: false },
-    extra: dispatched.value ? [{ id: "cancelDispatch", label: "撤回派发", tone: "default", order: 60 }] : []
+    extra
   });
 });
 
 function act(id) {
   if (id === "audit") emit("audit");
   else if (id === "cancelAudit") emit("cancel-audit");
-  else if (id === "cancelDispatch") emit("cancel-dispatch");
+  else if (id === "productionSheet") emit("production-sheet");
+  else if (id === "returnHandle") emit("return-handle");
 }
 </script>
 
@@ -269,7 +247,7 @@ function act(id) {
   <div v-if="order" class="po-detail-inner">
     <!-- 页签栏（Tabs） -->
     <div class="tabs po-detail-tabs">
-      <button v-for="[id, label] in TABS" :key="id" type="button" class="tab"
+      <button v-for="[id, label] in visibleTabs" :key="id" type="button" class="tab"
               :class="{ on: tab === id }" @click="tab = id">{{ label }}</button>
       <div class="acts po-detail-actions">
         <button v-for="action in actions" :key="action.id" type="button" class="btn sm" @click="act(action.id)">
@@ -290,14 +268,14 @@ function act(id) {
         </div>
         <div class="info">
           <div v-for="field in [
-            ['系统单号', order.no], ['客户名称', order.customer], ['审核状态', order.audit],
+            ['生产订单号', order.no], ['客户名称', order.customer], ['审核状态', order.audit],
             ['订单来源', order.audit === '已审核' ? '客户订单审核通过' : '—'],
             ['发单日期', order.date], ['预计交货日期', order.due],
             ['发单对接人', order.contact || '—'], ['备注', order.note || '—'],
             ['创建人', order.creator || '—'], ['创建时间', order.createTime || '—'],
             ['更新人', order.updater || '—'], ['更新时间', order.updateTime || '—']
           ]" :key="field[0]">
-            <label>{{ field[0] }}</label><b :class="{ 'po-key-value': field[0] === '系统单号' }" :title="field[1]">{{ field[1] }}</b>
+            <label>{{ field[0] }}</label><b :class="{ 'po-key-value': field[0] === '生产订单号' }" :title="field[1]">{{ field[1] }}</b>
           </div>
         </div>
 
@@ -306,10 +284,9 @@ function act(id) {
 
         <div class="sec po-section-title po-sec-gap">订单明细</div>
         <div class="twrap">
-          <table style="min-width: 2250px">
+          <table style="min-width: 1930px">
             <thead><tr>
-              <th style="width:56px">序号</th><th style="width:130px">客户单号</th>
-              <th style="width:190px">安排单号</th><th style="width:110px">产品编码</th>
+              <th style="width:56px">序号</th><th style="width:110px">产品编码</th>
               <th>产品名称</th><th style="width:64px">产品图片</th>
               <th style="width:140px">规格信息</th><th style="width:130px">客户产品编码</th>
               <th style="width:90px">订单件数</th><th style="width:90px">已安排</th><th style="width:90px">未安排</th>
@@ -323,16 +300,6 @@ function act(id) {
             <tbody>
               <tr v-for="(row, index) in basicRows" :key="`${row.code}-${index}`">
                 <td>{{ index + 1 }}</td>
-                <td>{{ row.customerNo }}</td>
-                <td>
-                  <div v-if="row.arrangements.length" class="po-arrange-links">
-                    <button v-for="item in row.arrangements" :key="item.no" type="button"
-                            class="po-arrange-link"
-                            :title="item.kind === 'dispatch' ? '打开对应的工序派发记录' : '打开对应的车间排产记录'"
-                            @click="openArrange(item)">{{ item.no }}</button>
-                  </div>
-                  <template v-else>{{ row.dispatchNo }}</template>
-                </td>
                 <td><a v-if="row.code && row.code !== '-'" class="po-product-link" :href="productUrl(row.code)" target="_blank" rel="noopener">{{ row.code }}</a><template v-else>{{ row.code }}</template></td>
                 <td>{{ row.name }}</td>
                 <td class="order-img"><ProductImage :code="row.code" :name="row.name" /></td>
@@ -346,7 +313,7 @@ function act(id) {
                 <td>{{ row.deliveryStatus }}</td><td>{{ row.noReplenishQty }}</td>
                 <td>{{ row.dueDate }}</td>
               </tr>
-              <tr v-if="!basicRows.length"><td colspan="22"><div class="empty">暂无数据</div></td></tr>
+              <tr v-if="!basicRows.length"><td colspan="20"><div class="empty">暂无数据</div></td></tr>
             </tbody>
           </table>
         </div>
@@ -362,12 +329,6 @@ function act(id) {
         <div class="sec po-section-title po-sec-first">订单状态</div>
         <ProStatBar :items="deliveryStatusStats" />
         <ScheduleTaskTables mode="delivery" :order="order" :workshop-data="workshopData" />
-      </div>
-
-      <div v-show="tab === 'cancel'" class="pane on">
-        <div class="sec po-section-title po-sec-first">订单状态</div>
-        <ProStatBar :items="cancelStatusStats" />
-        <ScheduleTaskTables mode="cancel" :order="order" :workshop-data="workshopData" />
       </div>
 
       <div v-show="tab === 'return'" class="pane on">

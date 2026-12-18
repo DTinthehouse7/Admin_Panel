@@ -1,9 +1,10 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import ProductionCard from "./ProductionCard.vue";
 import ProductionDetail from "./ProductionDetail.vue";
-import ScheduleTasksModal from "./ScheduleTasksModal.vue";
 import AuditModal from "./AuditModal.vue";
+import ProductionSheetModal from "./ProductionSheetModal.vue";
+import ReturnHandleModal from "./ReturnHandleModal.vue";
 import { filterProductionOrders, readLocal } from "../../domain/schedule-tasks.js";
 import { useOrderRepository } from "../../storage/order-repository.js";
 
@@ -15,15 +16,15 @@ const auditFilter = ref("");
 const applied = ref({ keyword: "", audit: "" });
 const checked = ref(new Set());
 const workshopData = ref(readLocal("ws_sched_v1"));
-const taskOpen = ref(false);
-const taskOrderNo = ref(null);
+const detailRef = ref(null);
 const auditKind = ref(null);
+const sheetOpen = ref(false);
+const returnOpen = ref(false);
 const toastText = ref("");
 let toastTimer;
 
 const filteredOrders = computed(() => filterProductionOrders(orders.value, applied.value));
 const activeOrder = computed(() => orders.value.find((order) => order.no === activeNo.value) || filteredOrders.value[0] || null);
-const taskOrder = computed(() => orders.value.find((order) => order.no === taskOrderNo.value) || null);
 const allChecked = computed(() => filteredOrders.value.length > 0 && filteredOrders.value.every((order) => checked.value.has(order.no)));
 
 function toast(message) {
@@ -75,8 +76,7 @@ function toggleOne(no) {
 
 function openTasks(no) {
   activeNo.value = no;
-  taskOrderNo.value = no;
-  taskOpen.value = true;
+  nextTick(() => { detailRef.value?.setTab("dispatch"); });
 }
 
 function confirmAudit({ pass, opinion }) {
@@ -90,11 +90,19 @@ function confirmAudit({ pass, opinion }) {
   toast(kind === "cancelAudit" ? "已取消审核，订单变为不通过" : `审核${pass ? "通过" : "不通过"}完成`);
 }
 
-function cancelDispatch() {
+function updateSheetRow(item) {
   if (!activeOrder.value) return;
-  const result = repo.transition("cancelDispatch", activeOrder.value.no, { reason: "原型演示撤回" });
-  if (!result.ok) return toast(result.message);
+  repo.transition("updateProductionSheet", activeOrder.value.no, { item });
   refresh(activeOrder.value.no);
+}
+
+function submitReturnHandle(payload) {
+  if (!activeOrder.value) return;
+  const no = activeOrder.value.no;
+  const result = repo.transition("processReturn", no, payload);
+  if (!result.ok) return toast(result.message);
+  returnOpen.value = false;
+  refresh(no);
   toast(result.message);
 }
 
@@ -119,7 +127,7 @@ onBeforeUnmount(() => {
   <div class="page po-page">
     <div class="card po-filter-card">
       <div class="filters">
-        <label class="field"><span>系统单号</span><input v-model="keyword" placeholder="请输入系统单号" @keyup.enter="search"></label>
+        <label class="field"><span>生产订单号</span><input v-model="keyword" placeholder="请输入生产订单号" @keyup.enter="search"></label>
         <label class="field">
           <span>审核状态</span>
           <select v-model="auditFilter">
@@ -138,7 +146,6 @@ onBeforeUnmount(() => {
         <button type="button" class="btn primary" @click="search">搜索</button>
         <button type="button" class="btn" @click="reset">重置</button>
         <span class="grow" />
-        <button type="button" class="btn primary" @click="toast('新增生产订单')">＋ 新增</button>
         <button type="button" class="btn" @click="toast('批量审核')">批量审核</button>
         <button type="button" class="btn" @click="toast('导出')">导出</button>
       </div>
@@ -161,16 +168,20 @@ onBeforeUnmount(() => {
       </aside>
 
       <section class="card po-detail-panel" id="poDetail">
-        <ProductionDetail v-if="activeOrder" :order="activeOrder" :workshop-data="workshopData"
+        <ProductionDetail v-if="activeOrder" ref="detailRef" :order="activeOrder" :workshop-data="workshopData"
                           @audit="auditKind = 'audit'" @cancel-audit="auditKind = 'cancelAudit'"
-                          @cancel-dispatch="cancelDispatch" />
+                          @production-sheet="sheetOpen = true"
+                          @return-handle="returnOpen = true" />
         <div v-else class="empty">客户订单审核通过后，会在这里生成待派单记录</div>
       </section>
     </div>
 
-    <ScheduleTasksModal :open="taskOpen" :order="taskOrder" :workshop-data="workshopData" @close="taskOpen = false" />
     <AuditModal :open="auditKind !== null" :kind="auditKind || 'audit'"
                 @close="auditKind = null" @confirm="confirmAudit" />
+    <ProductionSheetModal :open="sheetOpen" :order="activeOrder" :workshop-data="workshopData"
+                          @close="sheetOpen = false" @update-row="updateSheetRow" @toast="toast" />
+    <ReturnHandleModal :open="returnOpen" :order="activeOrder" :workshop-data="workshopData"
+                       @close="returnOpen = false" @submit="submitReturnHandle" @toast="toast" />
     <div class="po-toast" :class="{ show: !!toastText }">{{ toastText }}</div>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN" data-page="sys-process" data-fill="1" data-custom="1"><head><meta charset="utf-8"><meta name="viewport" content="width=1680"><title>工序派发（系统截图）</title><link rel="stylesheet" href="ui-color-tokens.css">
 <link rel="stylesheet" href="sys-ui.css">
-<link rel="stylesheet" href="process-product-cards.css?v=20261217-clean1">
+<link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
 </head><body>
 <div class="page pd-page">
   <div class="card pd-filter-card">
@@ -36,8 +36,9 @@
           <button class="tab" data-pane="return">退货信息</button>
           <button class="tab" data-pane="log">操作日志</button>
           <button class="btn primary sm" style="margin-left:auto;margin-bottom:6px;" data-open-production-order>生产单</button>
-          <button class="btn sm" style="margin-bottom:6px;">⊗ 取消派发</button>
+          <button class="btn sm" style="margin-bottom:6px;" type="button" data-open-cancel-dispatch>⊗ 取消派发</button>
           <button class="btn sm" style="margin-bottom:6px;">⊗ 取消审核</button>
+          <button class="btn sm" style="margin-bottom:6px;display:none;" type="button" data-open-return-handle>退货处理</button>
         </div>
         <div class="pd-detail-body">
           <div class="pane on" data-pane="base" id="pd-basic-pane"></div>
@@ -50,12 +51,12 @@
     </section>
   </div>
 </div>
-<script src="schedule-workbench.js?v=20261217-clean1"></script>
+<script src="schedule-workbench.js?v=20261217-sched23"></script>
 <script src="outsource-workbench.js?v=20261214-outsource11"></script>
 <script src="sys-ui.js"></script>
 <script src="ui-standard.js"></script>
-<script src="process-product-cards.js?v=20261217-card1"></script>
-<script src="process-product-detail.js?v=20261217-sync1"></script>
+<script src="process-product-cards.js?v=20261217-task14"></script>
+<script src="process-product-detail.js?v=20261217-task12"></script>
 <script>
 (function () {
   var btn = document.querySelector("[data-open-production-order]");

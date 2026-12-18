@@ -42,7 +42,7 @@ function openAudit() {
            @click.stop @change.stop="emit('toggle-check', order.no)">
     <div class="pd-card-head">
       <div class="pd-code-line">
-        <span class="pd-label">客户单号: </span>
+        <span class="pd-label">客户订单号: </span>
         <span class="pd-code co-custno" :title="customerNo">{{ customerNo }}</span>
       </div>
       <span class="pd-status" :class="[`pd-status-${statusTone}`, { 'chip-action': clickableAudit }]"
@@ -55,7 +55,7 @@ function openAudit() {
       <b class="pd-value" :title="order.customer">{{ order.customer }}</b>
     </div>
     <div v-if="order.audit !== '待审核'" class="co-no-line">
-      <span class="pd-label">系统单号: </span>
+      <span class="pd-label">生产订单号: </span>
       <a class="co-sysno" :href="href" target="_blank" rel="noopener"
          title="在新页签打开生产订单列表" @click.stop>{{ sysNo }}</a>
     </div>

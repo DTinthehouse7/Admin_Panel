@@ -49,11 +49,12 @@ export default [
   { title: "生产管理", icon: "flow", children: [
     { title: "生产订单", slug: "sys-dispatch-order" },
     { title: "车间排产", slug: "workshop-schedule-list", aliases: ["workshop-schedule-history"] },
-    { title: "工序派发", slug: "sys-process" },
+    { title: "委外加工", slug: "sys-process" },
   ] },
   { title: "原型设计草稿", icon: "flow", children: [
     { title: "BOM展开", slug: "bom-expand" },
     { title: "旧车间排产", slug: "sys-workshop" },
+    { title: "UI视觉规范", slug: "ui-color-spec" },
   ] },
   { title: "财务结算", icon: "card", children: [
     { title: "年/月结算单" },
@@ -118,7 +119,6 @@ export default [
   ] },
   { title: "系统维护", icon: "globe", children: [
     { title: "状态与按钮规范", slug: "ui-standard-spec" },
-    { title: "UI视觉规范", slug: "ui-color-spec" },
     { title: "发邮件记录", slug: "mail-log" },
     { title: "发邮件记录（组件化）", slug: "sys-mail-log" },
     { title: "分享记录" },

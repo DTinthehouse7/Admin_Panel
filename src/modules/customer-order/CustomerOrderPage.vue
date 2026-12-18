@@ -5,8 +5,8 @@ import CustomerOrderDetail from "./CustomerOrderDetail.vue";
 import { normalizeCustomerOrder } from "../../domain/customer-order.js";
 
 const PAGE_SCRIPTS = [
-  "/pages/card-detail.js?v=20261217-clean1",
-  "/pages/customer-order-dialogs.js?v=20261215-co2a"
+  "/pages/card-detail.js?v=20261217-task12",
+  "/pages/customer-order-dialogs.js?v=20261217-task14"
 ];
 
 function loadOrders() {
@@ -185,7 +185,7 @@ onBeforeUnmount(() => {
 
     <div class="card toolbar">
       <div class="filters">
-        <label class="f"><span>客户单号</span><input v-model="keyword" placeholder="输入客户单号" @keyup.enter="search"></label>
+        <label class="f"><span>客户订单号</span><input v-model="keyword" placeholder="输入客户订单号" @keyup.enter="search"></label>
         <label class="f"><span>产品名称</span><input v-model="productName" placeholder="输入产品名称" @keyup.enter="search"></label>
         <label class="f">
           <span>订单日期</span>

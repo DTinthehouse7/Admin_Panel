@@ -412,9 +412,8 @@
   .btn.primary:disabled:hover { background: #2f76cc; border-color: #2f76cc; color: #fff; }
 </style>
   <link rel="stylesheet" href="ui-color-tokens.css">
-  <link rel="stylesheet" href="process-product-cards.css?v=20261217-clean1">
-  <link rel="stylesheet" href="workshop-product-view.css?v=20261217-clean1">
-  <link rel="stylesheet" href="schedule-modals.css">
+  <link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+  <link rel="stylesheet" href="workshop-product-view.css?v=20261217-task8">
 </head>
 <body class="ws-product-layout">
 <div class="page ws-page">
@@ -474,10 +473,6 @@
           <button type="button" class="dtab" data-panel="logs">操作日志</button>
         </div>
         <div class="dacts">
-          <button type="button" class="btn primary" id="editAct" style="display:none" data-act="edit">
-            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.4l2.8 2.8-7.6 7.6-3.4.6.6-3.4 7.6-7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-            编辑
-          </button>
           <span id="stateActs" style="display:inline-flex;gap:8px"></span>
           <button type="button" class="btn danger" id="delAct" style="display:none" data-act="del">
             <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -489,17 +484,8 @@
       <div class="panel on" data-panel="basic" id="wsBasicPane"><!-- 产品维度排产信息与工序明细 --></div>
 
       <div class="panel" data-panel="records">
-        <h3 class="sec">调产记录</h3>
-        <table class="rtable">
-          <thead>
-            <tr><th style="width:170px">调整时间</th><th style="width:110px">操作人</th><th>调整内容</th><th style="width:200px">备注</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>2026-12-02 10:24:18</td><td>张三</td><td>打砂车间实际排产 6 → 8</td><td>补充加急单</td></tr>
-            <tr><td>2026-12-01 16:08:05</td><td>张三</td><td>压光车间压丝工序 9 → 9</td><td>—</td></tr>
-            <tr><td>2026-11-30 09:12:44</td><td>李四</td><td>车花车间排产数 100 → 110</td><td>客户加量</td></tr>
-          </tbody>
-        </table>
+        <h3 class="sec">调产信息</h3>
+        <div class="ws-ar-list" id="adjustRecordsBody"></div>
       </div>
 
       <div class="panel" data-panel="logs">
@@ -549,8 +535,8 @@
 </div>
 
 <script src="ui-standard.js"></script>
-<script src="ws-schedule.js?v=20261215-link1"></script>
-<script src="workshop-product-view.js?v=20261217-card1"></script>
+<script src="ws-schedule.js?v=20261217-task3"></script>
+<script src="workshop-product-view.js?v=20261217-task8"></script>
 <script>
 (function () {
   var mode = document.documentElement.getAttribute("data-page") || "day";
@@ -580,7 +566,6 @@
   var dataCount = document.getElementById("dataCount");
   var checkAll = document.getElementById("checkAll");
   var stateActs = document.getElementById("stateActs");
-  var editAct = document.getElementById("editAct");
   var delAct = document.getElementById("delAct");
   var statusSel = document.getElementById("fStatus");
 
@@ -666,7 +651,6 @@
 
   /* ===== 详情区：按所选卡片状态渲染操作按钮（行内 onclick → window.__ws，与 dispatch-order-sync.js 同构） ===== */
   function renderStateActs() {
-    editAct.style.display = "none";
     delAct.style.display = "none";
     // 历史原单与已清除结存均为只读留痕。
     stateActs.innerHTML = "";
@@ -772,12 +756,11 @@
     });
   });
 
-  /* 详情操作按钮（编辑/删除保持原有演示行为；审核/取消审核/滚存由状态按钮接管） */
+  /* 详情操作按钮（删除保持原有演示行为；审核/取消审核/滚存由状态按钮接管） */
   document.querySelectorAll("[data-act]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var act = btn.getAttribute("data-act");
-      if (act === "edit") toast("打开编辑表单（原型演示）");
-      else if (act === "new") return; /* 由 schedule-modals.js 打开新增排产工作台 */
+      if (act === "new") return; /* 由 schedule-workbench.js 打开新增排产工作台 */
       else if (act === "del") {
         var ok = window.confirm("删除确认：确定要删除这条排产记录吗？删除后不可恢复。");
         if (ok) toast("已删除该排产记录（原型演示）");
@@ -821,7 +804,7 @@
   }
 })();
 </script>
-  <script src="schedule-workbench.js?v=20261217-clean1"></script>
+  <script src="schedule-workbench.js?v=20261217-sched23"></script>
   <script>
     document.querySelector('[data-act="new"]').addEventListener("click", function () {
       ScheduleWorkbench.open({ source: "车间排产" });

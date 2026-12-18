@@ -54,21 +54,21 @@ const actions = computed(() => {
 const basicFields = computed(() => {
   const order = props.order;
   const fields = [
-    ["客户单号", customerNoOf(order)],
+    ["客户订单号", customerNoOf(order)],
     ["审核状态", order.archived ? "归档" : order.audit],
     ["交货状态", order.delivery],
     ["客户名称", order.customer],
     ["发单对接人", order.contact || "—"],
     ["订单日期", order.date],
     ["预计交货日期", dueRangeOf(order)],
-    ["系统单号", sysNoOf(order, props.orders)],
+    ["生产订单号", sysNoOf(order, props.orders)],
     ["备注", order.note || ""],
     ["创建人", order.creator || "—"],
     ["创建时间", order.createTime || "—"],
     ["更新人", order.updater || "—"],
     ["更新时间", order.updateTime || "—"]
   ];
-  return fields.filter(([label]) => !(label === "系统单号" && order.audit === "待审核"));
+  return fields.filter(([label]) => !(label === "生产订单号" && order.audit === "待审核"));
 });
 
 const statusStats = computed(() => orderStatusStats(props.order));
@@ -152,7 +152,7 @@ function detailItems(log) {
     <h3 class="sec">订单信息</h3>
     <div class="info" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       <div v-for="[label, value] in basicFields" :key="label">
-        <label>{{ label }}</label><b :class="{ 'co-key-value': label === '系统单号' }" :title="value">{{ value }}</b>
+        <label>{{ label }}</label><b :class="{ 'co-key-value': label === '生产订单号' }" :title="value">{{ value }}</b>
       </div>
     </div>
 
@@ -213,7 +213,7 @@ function detailItems(log) {
     <h3 class="sec">交货出库<span class="subacts"><a class="link" @click="emit('toast', '自定义列（原型演示）')">自定义列</a></span></h3>
     <ProStatBar compact :items="[
       { key: 'total', label: '订单件数', value: deliveryTotal.total },
-      { key: 'shipped', label: '总交货件数', value: deliveryTotal.shipped },
+      { key: 'shipped', label: '交货件数', value: deliveryTotal.shipped },
       { key: 'outstanding', label: '未交件数', value: deliveryTotal.outstanding }
     ]">
       <template #value="{ item }">

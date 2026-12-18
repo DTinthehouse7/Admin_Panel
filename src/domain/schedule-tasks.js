@@ -69,22 +69,39 @@ export function scheduleTasksOf(order, workshopData) {
   if (!production) return [];
   const inside = production.route === "workshop";
   const shops = ["打钉车间", "执模车间", "压光车间"];
-  return (order.rows || []).map((row, index) => ({
-    type: inside ? "内部排产" : "委外排产",
-    source: inside ? "workshop" : "dispatch",
-    partner: inside ? shops[index % shops.length] : "深圳市金宝盈珠宝首饰有限公司",
-    qty: num(row.qty),
-    done: Math.min(num(row.qty), num(row.done)),
-    time: production.dispatchedAt || order.date,
-    due: row.due || order.due,
-    products: [{
-      code: row.code || "—",
-      name: row.name || "—",
-      spec: row.spec || "无",
+  return (order.rows || []).map((row, index) => {
+    const extra = rowExtra(row);
+    return {
+      type: inside ? "内部排产" : "委外排产",
+      source: inside ? "workshop" : "dispatch",
+      partner: inside ? shops[index % shops.length] : "深圳市金宝盈珠宝首饰有限公司",
       qty: num(row.qty),
-      done: Math.min(num(row.qty), num(row.done))
-    }]
-  }));
+      done: Math.min(num(row.qty), num(row.done)),
+      time: production.dispatchedAt || order.date,
+      due: row.due || order.due,
+      ...extra,
+      products: [{
+        code: row.code || "—",
+        name: row.name || "—",
+        spec: row.spec || "无",
+        qty: num(row.qty),
+        done: Math.min(num(row.qty), num(row.done)),
+        ...extra
+      }]
+    };
+  });
+}
+
+function rowExtra(row) {
+  const extra = {};
+  if (!row) return extra;
+  [
+    "cancelled", "cancelRecords", "returned", "returnRequired", "returnRecords",
+    "replenishRequired", "replenished", "replenishedQty", "noReplenish", "noReplenishQty", "unreplenishedQty"
+  ].forEach((key) => {
+    if (row[key] !== undefined) extra[key] = row[key];
+  });
+  return extra;
 }
 
 function isOutsourcedType(type) {
@@ -188,6 +205,9 @@ export function taskReplenishRequired(task) {
 export function taskReplenishedQty(task) {
   return num(task?.replenishedQty ?? task?.replenished ?? 0);
 }
+export function taskNoReplenishQty(task) {
+  return num(task?.noReplenishQty ?? task?.noReplenish ?? 0);
+}
 export function taskReplenishUnreplenished(task) {
   if (task?.unreplenishedQty != null || task?.unreplenished != null) {
     return num(task.unreplenishedQty ?? task.unreplenished);
@@ -205,6 +225,13 @@ export function taskPendingDelivery(task) {
 }
 export function taskReturnedQty(task) {
   return num(task?.returned ?? demoAmount(task, 11, 3));
+}
+
+/** 应退货数：应退回数量；无真实字段时按已退货数加演示待退数，且不小于已退货数。 */
+export function taskReturnRequiredQty(task) {
+  const returned = taskReturnedQty(task);
+  const explicit = task?.returnRequired ?? task?.shouldReturn;
+  return explicit != null ? Math.max(returned, num(explicit)) : returned + demoAmount(task, 17, 3);
 }
 
 export function taskSummary(tasks) {

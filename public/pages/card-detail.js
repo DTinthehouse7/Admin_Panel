@@ -91,44 +91,44 @@
 
     "process-dispatch": [
       {
-        no: "GXPF202612040003", person: "张三", date: "2026-12-04", contractor: "深圳市一佳珠宝有限公司",
+        no: "FH202612040003", person: "张三", date: "2026-12-04", contractor: "深圳市一佳珠宝有限公司",
         orderNo: "20261200526120005",
         stats: [100, 0, 100, 0, 0],
         rows: [{ code: "PJ30002", name: "270196迪士尼转运珠黄金吊坠", spec: "无", req: "", proc: "红蜡3D打印", procSeq: 1, qty: 100, returned: 0, due: "2026-12-04" }]
       },
       {
-        no: "GXPF202612040001", person: "李四", date: "2026-12-04", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202612040001", person: "李四", date: "2026-12-04", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 20, 80, 0, 0],
         rows: [{ code: "PJ30003", name: "120069 CNC车花喷星耳饰", spec: "宽:10.7毫米", req: "", proc: "车花", procSeq: 2, qty: 100, returned: 20, due: "2026-12-05" }]
       },
       {
-        no: "GXPF202612030001", person: "张三", date: "2026-12-03", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202612030001", person: "张三", date: "2026-12-03", contractor: "深圳市金宝盈珠宝首饰有限公司",
         orderNo: "20261200526120005",
         stats: [100, 40, 60, 0, 0],
         rows: [{ code: "PJ30004", name: "160128 古法金圆满手镯", spec: "圈口:56毫米", req: "", proc: "执模", procSeq: 1, qty: 100, returned: 40, due: "2026-12-06" }]
       },
       {
-        no: "GXPF202612020001", person: "王五", date: "2026-12-02", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202612020001", person: "王五", date: "2026-12-02", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 100, 0, 0, 0],
         rows: [{ code: "PJ30005", name: "120066 黄金转运珠吊坠", spec: "直径:8毫米", req: "", proc: "打钉", procSeq: 1, qty: 100, returned: 100, due: "2026-12-04" }]
       },
       {
-        no: "GXPF202612030002", person: "李四", date: "2026-11-30", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202612030002", person: "李四", date: "2026-11-30", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 30, 70, 0, 0],
         rows: [{ code: "PJ30006", name: "20261200526 黄金素圈戒指", spec: "圈口:17号", req: "", proc: "修蜡", procSeq: 1, qty: 100, returned: 30, due: "2026-12-07" }]
       },
       {
-        no: "GXPF202611260012", person: "王五", date: "2026-11-28", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202611260012", person: "王五", date: "2026-11-28", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 60, 40, 0, 0],
         rows: [{ code: "PJ30007", name: "120042 3D硬金生肖吊坠", spec: "高度:18毫米", req: "", proc: "打砂", procSeq: 1, qty: 100, returned: 60, due: "2026-12-08" }]
       },
       {
-        no: "GXPF202611250002", person: "张三", date: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202611250002", person: "张三", date: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 10, 90, 0, 0],
         rows: [{ code: "PJ30008", name: "120069 CNC车花耳饰", spec: "宽:10.7毫米", req: "", proc: "压光", procSeq: 3, qty: 100, returned: 10, due: "2026-12-09" }]
       },
       {
-        no: "GXPF202611250001", person: "李四", date: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司",
+        no: "FH202611250001", person: "李四", date: "2026-11-25", contractor: "深圳市金宝盈珠宝首饰有限公司",
         stats: [100, 80, 20, 0, 0],
         rows: [{ code: "PJ30009", name: "160128 古法金手镯", spec: "圈口:58毫米", req: "", proc: "电镀", procSeq: 4, qty: 100, returned: 80, due: "2026-12-10" }]
       }
@@ -433,8 +433,8 @@
       ["派发人", r.person], ["派发日期", r.date], ["关联生产订单", r.orderNo || "—"]
     ], 3) +
       '<h3 class="sec">派发明细<span class="subacts"><button type="button" class="btn primary sm" data-toast="全屏预览">全屏预览</button><a class="link" data-toast="自定义列">自定义列</a></span></h3>' +
-      stats([[s[0], "派发数量"], [s[1], "已交回"], [s[2], "未交货"], [s[3], "退货件数"], [s[4], "取消件数"]]) +
-      '<div class="twrap"><table style="min-width:1310px"><thead><tr><th style="width:56px">序号</th><th style="width:110px">产品编码</th><th>产品名称</th><th style="width:64px">产品图片</th><th style="width:130px">规格信息</th><th style="width:120px">生产要求</th><th style="width:110px">派发工序</th><th style="width:90px">工序序号</th><th style="width:95px">派发数量</th><th style="width:85px">已交回</th><th style="width:85px">待交回</th><th style="width:120px">预计交期</th></tr></thead><tbody>' +
+      stats([[s[0], "派发数量"], [s[1], "已交货"], [s[2], "未交货"], [s[3], "退货件数"], [s[4], "取消件数"]]) +
+      '<div class="twrap"><table style="min-width:1310px"><thead><tr><th style="width:56px">序号</th><th style="width:110px">产品编码</th><th>产品名称</th><th style="width:64px">产品图片</th><th style="width:130px">规格信息</th><th style="width:120px">生产要求</th><th style="width:110px">派发工序</th><th style="width:90px">工序序号</th><th style="width:95px">派发数量</th><th style="width:85px">已交货</th><th style="width:85px">待交货</th><th style="width:120px">预计交期</th></tr></thead><tbody>' +
       rows + "</tbody></table></div>";
     return head() + panels(basic);
   }
@@ -836,9 +836,9 @@
     if (page === "process-dispatch") {
       var outstanding = Math.max(0, total - returned);
       var returnRate = total > 0 ? Math.min(100, Math.round(returned * 100 / total)) : 0;
-      numbers = [["未交回", outstanding], ["派发数", total], ["已交回", returned, true], ["交回率", returnRate + "%"]];
+      numbers = [["未交货", outstanding], ["派发数", total], ["已交货", returned, true], ["交货率", returnRate + "%"]];
       rate = returnRate;
-      state = r.delivery || (outstanding === 0 ? "已交清" : "部分交回");
+      state = r.delivery || (outstanding === 0 ? "已交清" : "部分交货");
       meta = [["规格数", new Set((r.rows || []).map(function (x) { return x.spec || "无"; })).size + " 个"],
         ["派发人", r.person], ["派发日期", r.date]];
     } else if (page === "dispatch-order") {

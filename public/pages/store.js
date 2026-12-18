@@ -139,6 +139,43 @@
     return { ok: false, message: message };
   }
 
+  function toNum(value) {
+    var n = Number(value);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function sameSpec(a, b) {
+    return String(a || "无").trim() === String(b || "无").trim();
+  }
+
+  function findOrderRow(order, code, spec) {
+    var rows = Array.isArray(order && order.rows) ? order.rows : [];
+    return rows.filter(function (row) {
+      return String(row.code || "") === String(code || "") && sameSpec(row.spec, spec);
+    })[0] || rows.filter(function (row) {
+      return String(row.code || "") === String(code || "");
+    })[0] || null;
+  }
+
+  function findOrderTask(order, taskNo) {
+    if (!taskNo) return null;
+    var tasks = Array.isArray(order && order.scheduleTasks) ? order.scheduleTasks : [];
+    return tasks.filter(function (task) { return String(task.no || "") === String(taskNo); })[0] || null;
+  }
+
+  function findTaskProduct(products, code, spec) {
+    var list = Array.isArray(products) ? products : [];
+    return list.filter(function (item) {
+      return String(item.code || "") === String(code || "") && sameSpec(item.spec, spec);
+    })[0] || list.filter(function (item) {
+      return String(item.code || "") === String(code || "");
+    })[0] || null;
+  }
+
+  function assignFields(target, patch) {
+    Object.keys(patch).forEach(function (key) { target[key] = patch[key]; });
+  }
+
   /* 所有客户订单状态变更的唯一入口；非法流转直接拒绝 */
   function transition(action, no, payload) {
     payload = payload || {};
@@ -201,6 +238,147 @@
       addLog(order, label, from, from, (payload.reason || "") + "（" + routeName + "）");
       saveOrders(list);
       return { ok: true, order: order, message: "已撤回派发" };
+    } else if (action === "updateProductionSheet") {
+      var sheetItem = payload.item || {};
+      var sheetRow = findOrderRow(order, sheetItem.code, sheetItem.spec);
+      if (sheetRow) {
+        if (sheetItem.due) sheetRow.due = String(sheetItem.due).slice(0, 10);
+        if (sheetItem.remark != null) sheetRow.remark = String(sheetItem.remark);
+      }
+      var sheetTask = findOrderTask(order, sheetItem.taskNo);
+      if (sheetTask) {
+        var sheetProducts = Array.isArray(sheetTask.products) ? sheetTask.products : [];
+        var sheetProduct = sheetProducts.length ? findTaskProduct(sheetProducts, sheetItem.code, sheetItem.spec) : null;
+        if (sheetProduct) {
+          if (sheetItem.due) sheetProduct.due = String(sheetItem.due).slice(0, 10);
+          if (sheetItem.remark != null) sheetProduct.remark = String(sheetItem.remark);
+        } else if (!sheetProducts.length && sheetItem.due) {
+          sheetTask.due = String(sheetItem.due).slice(0, 10);
+        }
+      }
+      addLog(order, "修改生产单", from, from, "更新交货日期/备注");
+      saveOrders(list);
+      return { ok: true, order: order, message: "生产单已更新" };
+    } else if (action === "cancelDispatchBatch") {
+      var cancelItems = Array.isArray(payload.items) ? payload.items : [];
+      var cancelTotal = 0;
+      cancelItems.forEach(function (item) {
+        var qty = toNum(item.qty);
+        if (qty <= 0) return;
+        cancelTotal += qty;
+        var record = {
+          taskNo: item.taskNo || "",
+          qty: qty,
+          reason: String(item.reason || "").trim(),
+          remark: String(item.remark || "").trim(),
+          time: timestamp()
+        };
+        var targetRow = findOrderRow(order, item.code, item.spec);
+        if (targetRow) {
+          targetRow.cancelled = Math.max(
+            toNum(targetRow.cancelled) + qty,
+            Number(item.cancelledTotal) || 0
+          );
+          if (!Array.isArray(targetRow.cancelRecords)) targetRow.cancelRecords = [];
+          targetRow.cancelRecords.push(record);
+        }
+        var task = findOrderTask(order, item.taskNo);
+        if (task) {
+          var products = Array.isArray(task.products) ? task.products : [];
+          var product = products.length ? findTaskProduct(products, item.code, item.spec) : null;
+          if (product) {
+            product.cancelled = item.cancelledTotal != null
+              ? Math.max(0, Number(item.cancelledTotal) || 0)
+              : toNum(product.cancelled) + qty;
+            if (!Array.isArray(product.cancelRecords)) product.cancelRecords = [];
+            product.cancelRecords.push(record);
+            task.cancelled = products.reduce(function (sum, p) {
+              return sum + toNum(p.cancelled);
+            }, 0);
+          } else if (!products.length) {
+            task.cancelled = toNum(task.cancelled) + qty;
+          }
+        }
+      });
+      if (!cancelTotal) return fail("请填写需要取消的数量");
+      if (!Array.isArray(order.stats)) order.stats = [];
+      order.stats[1] = toNum(order.stats[1]) + cancelTotal;
+      addLog(order, "取消派发", from, from, "取消 " + cancelTotal + " 件");
+      saveOrders(list);
+      return { ok: true, order: order, message: "已取消派发 " + cancelTotal + " 件" };
+    } else if (action === "processReturn") {
+      var returnItems = Array.isArray(payload.items) && payload.items.length
+        ? payload.items
+        : (payload.item ? [payload.item] : []);
+      if (!returnItems.length) return fail("请填写退货数量");
+      var returnTotalAll = 0;
+      returnItems.forEach(function (returnItem) {
+        var inputRows = Array.isArray(returnItem.rows) ? returnItem.rows : [];
+        var returnRecords = inputRows.map(function (row) {
+          var need = Math.max(0, Number(row.needReplenish) || 0);
+          var no = Math.max(0, Number(row.noReplenish) || 0);
+          var received = Math.max(0, Number(row.receivedReplenish) || 0);
+          var returned = Math.max(0, Number(row.returnedQty != null ? row.returnedQty : need + no) || 0);
+          return {
+            reason: String(row.reason || "").trim(),
+            needReplenish: need,
+            noReplenish: no,
+            receivedReplenish: received,
+            returnedQty: returned
+          };
+        }).filter(function (row) {
+          return row.reason || row.returnedQty || row.needReplenish || row.noReplenish;
+        });
+        if (!returnRecords.length) return;
+        var totalReturned = returnRecords.reduce(function (sum, row) { return sum + row.returnedQty; }, 0);
+        var totalNeed = returnRecords.reduce(function (sum, row) { return sum + row.needReplenish; }, 0);
+        var totalNo = returnRecords.reduce(function (sum, row) { return sum + row.noReplenish; }, 0);
+        var totalReceived = returnRecords.reduce(function (sum, row) { return sum + row.receivedReplenish; }, 0);
+        var totalUnreplenished = Math.max(0, totalNeed - totalReceived);
+        var returnPatch = {
+          returned: totalReturned,
+          returnRequired: totalReturned,
+          replenishRequired: totalNeed,
+          replenished: totalReceived,
+          replenishedQty: totalReceived,
+          noReplenish: totalNo,
+          noReplenishQty: totalNo,
+          unreplenished: totalUnreplenished,
+          unreplenishedQty: totalUnreplenished,
+          returnRecords: returnRecords
+        };
+        returnTotalAll += totalReturned;
+        var returnRow = findOrderRow(order, returnItem.code, returnItem.spec);
+        if (returnRow) assignFields(returnRow, returnPatch);
+        var returnTask = findOrderTask(order, returnItem.taskNo);
+        if (returnTask) {
+          var taskProducts = Array.isArray(returnTask.products) ? returnTask.products : [];
+          var returnProduct = taskProducts.length ? findTaskProduct(taskProducts, returnItem.code, returnItem.spec) : null;
+          if (returnProduct) assignFields(returnProduct, returnPatch);
+          else if (!taskProducts.length) assignFields(returnTask, returnPatch);
+          if (taskProducts.length) {
+            var aggregateReturn = function (field) {
+              return taskProducts.reduce(function (sum, item) { return sum + toNum(item[field]); }, 0);
+            };
+            returnTask.returned = aggregateReturn("returned");
+            returnTask.returnRequired = aggregateReturn("returnRequired");
+            returnTask.replenishRequired = aggregateReturn("replenishRequired");
+            returnTask.replenished = aggregateReturn("replenishedQty");
+            returnTask.replenishedQty = returnTask.replenished;
+            returnTask.noReplenish = aggregateReturn("noReplenishQty");
+            returnTask.noReplenishQty = returnTask.noReplenish;
+            returnTask.unreplenished = aggregateReturn("unreplenishedQty");
+            returnTask.unreplenishedQty = returnTask.unreplenished;
+          }
+        }
+      });
+      if (!Array.isArray(order.stats)) order.stats = [];
+      var orderRows = Array.isArray(order.rows) ? order.rows : [];
+      order.stats[6] = orderRows.reduce(function (sum, row) { return sum + toNum(row.returned); }, 0);
+      order.stats[7] = orderRows.reduce(function (sum, row) { return sum + toNum(row.unreplenishedQty); }, 0);
+      addLog(order, "退货处理", from, from, "登记退货 " + returnTotalAll + " 件");
+      saveOrders(list);
+      return { ok: true, order: order, message: "退货处理已提交" };
     } else {
       return fail("不支持的状态操作");
     }

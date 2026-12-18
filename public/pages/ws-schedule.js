@@ -217,7 +217,11 @@
         total: num(p.total),
         done: num(p.done),
         due: due,
-        operations: p.operations || []
+        customer: uniq(matching.map(function (row) { return row.customer; }).filter(Boolean)).join("、"),
+        operations: p.operations || [],
+        materials: (p.materials || []).map(function (m) {
+          return { name: m.name, code: m.code, gold: m.gold, operations: m.operations || [] };
+        })
       };
     });
     var total = num(r.totalQty) || products.reduce(function (sum, p) { return sum + p.total; }, 0);
@@ -363,6 +367,53 @@
     it.status = "不通过";
     persist();
     return { ok: true, status: it.status };
+  }
+
+  /* ---------- 调产：按产品工序调整排产数量，并记录调产记录与操作日志 ---------- */
+  function adjustOperations(no, changes) {
+    var it = find(no) || findHistory(no);
+    if (!it) return { ok: false, message: "未找到可调产的排产单" };
+    var list = Array.isArray(changes) ? changes : [];
+    var valid = list.filter(function (c) {
+      return c && c.productKey && c.opSeq != null && isFinite(Number(c.qty)) && Number(c.qty) >= 0;
+    });
+    if (!valid.length) return { ok: false, message: "未检测到需要保存的调产数量" };
+    it.opAdjust = it.opAdjust || {};
+    it.adjustRecords = Array.isArray(it.adjustRecords) ? it.adjustRecords : [];
+    it.logs = Array.isArray(it.logs) ? it.logs : [];
+    var time = nowText();
+    var person = it.person || "张三";
+    var groups = [];
+    var changed = 0;
+    valid.forEach(function (c) {
+      var from = num(c.from);
+      var to = Math.max(0, Math.round(Number(c.qty)));
+      if (to === from) return;
+      changed += 1;
+      it.opAdjust[c.productKey + "||" + c.opSeq] = to;
+      var target = (c.workshop || "") + (c.opName || "");
+      var group = null;
+      groups.forEach(function (g) { if (g.productKey === c.productKey) group = g; });
+      if (!group) {
+        group = {
+          time: time, person: person, department: c.department || "质量组",
+          authorizer: c.authorizer || person, authorizerDept: c.authorizerDept || "质量组",
+          productKey: c.productKey, productCode: c.code || "", productName: c.name || "",
+          spec: c.spec || "无", items: []
+        };
+        groups.push(group);
+      }
+      group.items.push({
+        workshop: c.workshop || "", opName: c.opName || "",
+        from: from, to: to, diff: to - from, reason: c.reason || "排产不准确"
+      });
+      it.logs.unshift({ time: time, action: "调产", from: "排产数 " + from, to: "排产数 " + to, opinion: target || "—" });
+    });
+    if (!changed) return { ok: false, message: "未修改排产数量" };
+    groups.slice().reverse().forEach(function (g) { it.adjustRecords.unshift(g); });
+    it.updateTime = time;
+    persist();
+    return { ok: true, count: changed };
   }
 
   /* ---------- 每日流转与按品规结存 ---------- */
@@ -873,6 +924,7 @@
     findHistory: findHistory,
     audit: audit,
     cancelAudit: cancelAudit,
+    adjustOperations: adjustOperations,
     settlePastDue: settlePastDue,
     migrateLegacy: migrateLegacy,
     generateBalances: generateBalances,

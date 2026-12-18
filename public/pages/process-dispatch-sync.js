@@ -39,9 +39,9 @@
       image: window.RecordCard.productImage(first.code, first.name),
       status: "待派发",
       tone: "orange",
-      no: "GXPF-" + o.no,
+      no: "FH-" + o.no,
       noLabel: "派发单号: ",
-      numbers: [["未交回", outstanding], ["派发数", total], ["已交回", returned, true], ["交回率", rate + "%"]],
+      numbers: [["未交货", outstanding], ["派发数", total], ["已交货", returned, true], ["交货率", rate + "%"]],
       state: outstanding === 0 ? "已交清" : "待派发",
       rate: rate,
       meta: [
@@ -75,7 +75,7 @@
       '<div class="panel on" data-panel="basic">' +
       '<h3 class="sec">派发信息<span class="subacts"><span style="font-size:12px;color:#f08a24">来源：客户订单已派发到工序</span></span></h3>' +
       '<div class="info" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + [
-        ["派发单号", "GXPF-" + o.no], ["派发状态", "待审核"], ["派发时间", o.production.dispatchedAt],
+        ["派发单号", "FH-" + o.no], ["派发状态", "待审核"], ["派发时间", o.production.dispatchedAt],
         ["客户名称", o.customer], ["派发件数", total], ["预计交期", o.due]
       ].map(function (f) {
         return '<div><label>' + f[0] + '</label><b>' + esc(f[1]) + "</b></div>";
@@ -83,8 +83,8 @@
       '<h3 class="sec">待派发明细</h3>' +
       '<div class="stats compact">' +
       '<div class="stat"><b>' + total + '</b><span>派发数量</span></div>' +
-      '<div class="stat"><b>0</b><span>已交回</span></div>' +
-      '<div class="stat"><b>' + total + '</b><span>待交回</span></div>' +
+      '<div class="stat"><b>0</b><span>已交货</span></div>' +
+      '<div class="stat"><b>' + total + '</b><span>待交货</span></div>' +
       "</div>" +
       '<div class="twrap"><table><thead><tr><th style="width:60px">序号</th><th style="width:120px">产品编码</th><th>产品名称</th>' +
       '<th style="width:64px">产品图片</th>' +

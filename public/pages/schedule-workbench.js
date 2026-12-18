@@ -32,7 +32,7 @@
       dateLabel: "排产日期",
       workshopLabel: "派发车间",
       workshopMode: "workshop",
-      dateLocked: true,
+      dateLocked: false,
       listName: "车间排产列表",
       partyLabel: "客户",
       partyField: "customer",
@@ -86,6 +86,14 @@
     { name: "字印", workshop: "字印组" }
   ];
 
+  var PROCESS_WORKSHOP = {
+    "硬金打砂": "打砂车间",
+    "喷砂": "打砂车间",
+    "硬压": "执模车间",
+    "字印": "字印车间",
+    "编绳": "编绳车间"
+  };
+
   function workshopOptionsHtml(op, includeRope) {
     var workshop = isWorkshopSchedule() ? workshopName(op.workshop) : op.workshop;
     var options = isWorkshopSchedule()
@@ -100,16 +108,16 @@
   }
 
   var MATERIAL_TEMPLATE = [
-    { name: "紫色编绳", code: "PJ3040003", gold: 3 },
-    { name: "叶子（有珐琅）", code: "270197", gold: 0 },
-    { name: "叶子（无珐琅）", code: "270197", gold: 3 },
-    { name: "叶子（蜡件）", code: "270197", gold: 4 },
-    { name: "礼品（有珐琅）", code: "270197", gold: 0 },
-    { name: "礼品（无珐琅）", code: "270197", gold: 0 },
-    { name: "礼品（蜡件）", code: "270197", gold: 0 },
-    { name: "270197米妮（有珐琅）", code: "270197", gold: 0 },
-    { name: "270197米妮（无珐琅）", code: "270197", gold: 0 },
-    { name: "270197米妮（蜡件）", code: "270197", gold: 0 }
+    { name: "紫色编绳", code: "PJ3040003", gold: 3, process: "编绳", workshop: "编绳车间", workshopGroup: "编绳组" },
+    { name: "叶子（有珐琅）", code: "270197", gold: 0, process: "珐琅", workshop: "镶嵌车间", workshopGroup: "镶嵌组" },
+    { name: "叶子（无珐琅）", code: "270197", gold: 3, process: "执模", workshop: "执模车间", workshopGroup: "执模三组" },
+    { name: "叶子（蜡件）", code: "270197", gold: 4, process: "蜡件", workshop: "蜡件车间", workshopGroup: "蜡件组" },
+    { name: "礼品（有珐琅）", code: "270197", gold: 0, process: "珐琅", workshop: "镶嵌车间", workshopGroup: "镶嵌组" },
+    { name: "礼品（无珐琅）", code: "270197", gold: 0, process: "执模", workshop: "执模车间", workshopGroup: "执模三组" },
+    { name: "礼品（蜡件）", code: "270197", gold: 0, process: "蜡件", workshop: "蜡件车间", workshopGroup: "蜡件组" },
+    { name: "270197米妮（有珐琅）", code: "270197", gold: 0, process: "珐琅", workshop: "镶嵌车间", workshopGroup: "镶嵌组" },
+    { name: "270197米妮（无珐琅）", code: "270197", gold: 0, process: "执模", workshop: "执模车间", workshopGroup: "执模三组" },
+    { name: "270197米妮（蜡件）", code: "270197", gold: 0, process: "蜡件", workshop: "蜡件车间", workshopGroup: "蜡件组" }
   ];
   var OP_STOCK_TEMPLATE = [100, 50, 80, 120];
 
@@ -227,7 +235,7 @@
     risk: "all",
     query: { name: "", code: "", no: "", spec: "", from: "", to: "", category: "", party: "" },
     orders: [],
-    selected: {},
+    selectedByView: { order: {}, product: {}, customer: {} },
     analysisCleared: false,
     collapsed: {},
     picker: null,
@@ -271,10 +279,19 @@
   }
   state.orders = loadOrders();
 
+  /* 按订单 / 按产品 / 按客户三个列表各自记录勾选状态。 */
+  function selectionMap() {
+    if (!state.selectedByView[state.view]) state.selectedByView[state.view] = {};
+    return state.selectedByView[state.view];
+  }
+  function selectedFor(no) { return !!selectionMap()[no]; }
+  function clearOrderSelections(no) {
+    Object.keys(state.selectedByView).forEach(function (key) { delete state.selectedByView[key][no]; });
+  }
   /* 默认选中原稿中的前四笔：20 + 100 + 500 + 200 = 820 件 */
   if (!win.localStorage.getItem(ORDER_KEY)) {
     ["8888888800001", "8888888800002", "8888888800003", "8888888800004"].forEach(function (no) {
-      state.selected[no] = true;
+      state.selectedByView.order[no] = true;
     });
   }
 
@@ -287,7 +304,7 @@
   }
   /* 委外场景使用“派发”表述，车间排产保持“排产”。 */
   function verb() { return scenario.partyField === "processor" ? "派发" : "排产"; }
-  function selectedOrders() { return state.orders.filter(function (o) { return state.selected[o.no] && orderPending(o) > 0; }); }
+  function selectedOrders() { return state.orders.filter(function (o) { return selectedFor(o.no) && orderPending(o) > 0; }); }
   function selectedQty() { return sum(selectedOrders(), orderPending); }
 
   function filteredOrders() {
@@ -319,7 +336,7 @@
   }
 
   function orderCard(o) {
-    var on = !!state.selected[o.no];
+    var on = selectedFor(o.no);
     var specs = o.specs.filter(function (s) { return s.qty - num(s.scheduled) > 0; });
     var visibleSpecs = specs.slice(0, 3);
     var more = specs.length > 3 ? '<span class="sw-spec">+' + (specs.length - 3) + "</span>" : "";
@@ -335,6 +352,26 @@
       '</div></div>' +
       '<div class="sw-order-foot"><span>交期 ' + esc(o.due) + '</span>' + riskHtml(o) +
       '<span class="sw-total">合计 ' + num(orderQty(o)) + ' 件</span></div></article>';
+  }
+
+  /* 当前视图（按订单/按产品/按客户）下的卡片列表：每张卡对应一组订单号。 */
+  function cardGroups(orders) {
+    if (state.view === "order") {
+      return orders.filter(function (o) { return orderPending(o) > 0; }).map(function (o) { return { ids: [o.no] }; });
+    }
+    var groups = {};
+    var list = [];
+    orders.forEach(function (o) {
+      var keys = state.view === "product"
+        ? uniq(o.specs.filter(function (s) { return s.qty - num(s.scheduled) > 0; }).map(function (s) { return s.spec; }))
+          .map(function (spec) { return o.code + "|" + o.productName + "|" + spec; })
+        : [partyOf(o)];
+      keys.forEach(function (key) {
+        if (!groups[key]) { groups[key] = { ids: [] }; list.push(groups[key]); }
+        if (groups[key].ids.indexOf(o.no) < 0) groups[key].ids.push(o.no);
+      });
+    });
+    return list;
   }
 
   function groupedCards(orders) {
@@ -366,7 +403,7 @@
     });
 
     return list.map(function (g) {
-      var on = g.ids.length > 0 && g.ids.every(function (no) { return state.selected[no]; });
+      var on = g.ids.length > 0 && g.ids.every(function (no) { return selectedFor(no); });
       var title = state.view === "customer" ? g.name : g.name;
       var sub = state.view === "customer"
         ? g.ids.length + " 笔订单 · 最早交期 " + g.due
@@ -500,6 +537,13 @@
     return avg * num(r.s.qty);
   }
 
+  function productionImageHtml(r) {
+    if (r.o.image) {
+      return '<span class="po-thumb"><img src="' + esc(r.o.image) + '" alt="' + esc(r.o.productName || "") + '产品图片" loading="lazy"></span>';
+    }
+    return '<span class="po-thumb po-thumb-missing" data-image-label="暂无图片" title="暂无产品图片">暂无图片</span>';
+  }
+
   function productionRowHtml(r, index) {
     var qty = num(r.s.qty);
     var avg = num(r.s.avgWeight == null ? r.o.avgWeight : r.s.avgWeight);
@@ -507,6 +551,7 @@
       '<td class="sw-no-cell">' + index + "</td>" +
       '<td><div class="sw-product-cell"><span class="sw-mini-thumb">' + goldIcon() + "</span><span>" + esc(r.o.productName) + "</span></div></td>" +
       "<td>" + esc(r.o.code) + "</td>" +
+      '<td class="po-image-cell">' + productionImageHtml(r) + "</td>" +
       '<td><span class="sw-spec">' + esc(r.s.spec) + "</span></td>" +
       '<td class="sw-num">' + qty + "</td>" +
       "<td>" + num(r.o.weightFrom).toFixed(2) + " - " + num(r.o.weightTo).toFixed(2) + " g</td>" +
@@ -536,7 +581,7 @@
       "<span>共预计用金(克)：<b>" + gold.toFixed(2) + "</b></span>" +
       "<span>制单人：<b>" + esc(maker || "—") + "</b></span>" +
       "<span>制单日：<b>" + today() + "</b></span></div>";
-    var head = "<tr><th>序号</th><th>产品名称</th><th>产品编码</th><th>规格</th>" +
+    var head = "<tr><th>序号</th><th>产品名称</th><th>产品编码</th><th>产品图片</th><th>规格</th>" +
       '<th class="sw-num">订单数(件)</th><th>克重范围</th><th class="sw-num">均重</th><th>成色标准</th>' +
       '<th class="sw-num">预计用金(克)</th><th>产品工艺</th><th>订单号</th><th>交货日期</th>' +
       "<th>生产要求</th><th>字印内容</th><th>备注</th><th>合作方式</th></tr>";
@@ -561,7 +606,7 @@
     if (!order.specs.length) {
       state.orders = state.orders.filter(function (o) { return o !== order; });
     }
-    if (!orderPending(order)) delete state.selected[order.no];
+    if (!orderPending(order)) clearOrderSelections(order.no);
     persistOrders();
     renderFull();
     toast("已删除该行任务");
@@ -679,6 +724,15 @@
     }
     var selected = selectedOrders();
     var qty = selectedQty();
+    var checkAllBtn = root.querySelector('[data-role="check-all"]');
+    if (checkAllBtn) {
+      var cards = cardGroups(orders);
+      var selectedCards = cards.filter(function (g) {
+        return g.ids.length > 0 && g.ids.every(function (no) { return selectedFor(no); });
+      }).length;
+      checkAllBtn.textContent = selectedCards > 0 ? "全选（" + selectedCards + "）" : "全选";
+      checkAllBtn.classList.toggle("on", cards.length > 0 && selectedCards === cards.length);
+    }
     var analysis = root.querySelector("[data-role=analysis]");
     if (analysis) analysis.innerHTML = analysisHtml(selected);
 
@@ -790,8 +844,9 @@
     var qty = Math.round(num(product.total));
     product.operations = PROCESS_TEMPLATE.map(function (p, i) {
       return {
-        name: p.name, workshop: p.workshop, qty: qty,
-        stock: OP_STOCK_TEMPLATE[i] || 0, spec: product.spec,
+        name: p.name,
+        workshop: isWorkshopSchedule() ? (PROCESS_WORKSHOP[p.name] || workshopName(p.workshop)) : p.workshop,
+        qty: qty, stock: OP_STOCK_TEMPLATE[i] || 0, spec: product.spec,
         status: "已指派"
       };
     });
@@ -846,12 +901,11 @@
   }
 
   function materialOperations(product, qty) {
-    /* 原稿未提供各配件的完整 BOM 工艺；仅用紫色编绳示例承载配件工序结构。 */
     return MATERIAL_TEMPLATE.map(function (m, mi) {
-      var operations = mi === 0 ? [{
-        name: "编绳", workshop: "编绳组", qty: qty, stock: 0,
-        spec: "通用", status: "已指派"
-      }] : [];
+      var operations = [{
+        name: m.process, workshop: isWorkshopSchedule() ? m.workshop : m.workshopGroup,
+        qty: qty, stock: 0, spec: "通用", status: "已指派"
+      }];
       return {
         id: "material:" + product.key + ":" + mi,
         type: "part", typeLabel: "配件",
@@ -885,7 +939,7 @@
     var hasChildren = node.children && node.children.length;
     var key = attr(node.id);
     var gold = num(node.gold) > 0
-      ? '<span class="sw-bom-gold">' + (node.type === "part" ? "预用金 " : node.type === "spec" ? "小计预用金：" : "总预用金：") + num(node.gold) + " 克</span>"
+      ? '<span class="sw-bom-gold">' + (node.type === "part" ? "预用金 " : node.type === "spec" ? "小计预用金：" : "总预用金：") + '<span class="sw-gold-num">' + num(node.gold) + "</span> 克</span>"
       : "";
     var name = node.type === "spec"
       ? '<span class="sw-bom-spec">规格 ' + esc(node.spec || node.name) + "</span>"
@@ -946,14 +1000,32 @@
       '<div class="sw-bom-tree" data-role="bom-tree">' + bomTreeHtml() + "</div></section></section>";
   }
 
-  function taskStatsHtml() {
+  /* 工序统计分子按各产品当前「实际排产」输入汇总；按车间模式下取同步后的工序数量。 */
+  function processActualQty(oi, useDom) {
+    var total = 0;
+    state.draft.products.forEach(function (p, pi) {
+      if (!p.generated || !p.operations[oi]) return;
+      var op = p.operations[oi];
+      if (useDom && p.taskMode !== "workshop" && root) {
+        var input = root.querySelector('[data-op-qty="' + pi + "|" + oi + '"]');
+        if (input && !input.disabled) {
+          total += num(input.value);
+          return;
+        }
+      }
+      total += num(op.qty);
+    });
+    return total;
+  }
+
+  function taskStatsHtml(useDom) {
     return PROCESS_TEMPLATE.map(function (t, oi) {
       var ops = [];
       state.draft.products.forEach(function (p) {
         if (p.generated && p.operations[oi]) ops.push(p.operations[oi]);
       });
-      var actual = sum(ops, function (op) { return op.qty; });
-      var total = sum(state.draft.products.filter(function (p) { return p.generated && p.operations[oi]; }), function (p) { return p.total; });
+      var actual = processActualQty(oi, useDom);
+      var total = sum(state.draft.products, function (p) { return p.pending; });
       var assigned = ops.length && ops.every(function (op) { return !!op.workshop; });
       return '<div class="sw-task-stat"><span class="sw-task-stat-index">工序 ' + (oi + 1) + '</span><i></i>' +
         '<div class="sw-task-stat-name">' + esc(t.name) + '</div><div class="sw-task-stat-progress"><b>' +
@@ -975,9 +1047,9 @@
   }
 
   function workshopGroupKey(op) {
-    return isWorkshopSchedule()
-      ? (workshopName(op.workshop) || "未指派车间")
-      : (String(op.workshop || "").trim() || "未指派");
+    if (!isWorkshopSchedule()) return String(op.workshop || "").trim() || "未指派";
+    var matched = PROCESS_WORKSHOP[String((op && op.name) || "").trim()];
+    return matched || workshopName(op.workshop) || "未指派车间";
   }
 
   function groupedOperations(operations) {
@@ -998,58 +1070,94 @@
     });
   }
 
-  function syncProductWorkshopOps(p) {
-    if (!p) return;
-    syncWorkshopOps(p, null);
-    (p.materials || []).forEach(function (m, mi) {
-      if (m.operations && m.operations.length) syncWorkshopOps(p, mi);
-    });
-  }
-
   function operationRowHtml(p, pi, op, oi, mi, locked) {
     var qtyAttr = mi == null ? "data-op-qty" : "data-material-op-qty";
     var key = pi + "|" + oi + (mi == null ? "" : "|" + mi);
     return "<tr><td><div class='sw-op-cell'><span class='sw-op-index'>" + pad(oi + 1) + "</span>" +
       '<span class="sw-op-name">' + esc(op.name) + "</span>" + workshopSelectHtml(op, pi, oi, mi) + "</div></td>" +
       "<td>" + esc(op.spec || p.spec) + '</td><td>' + Math.round(num(op.stock)) + "</td>" +
-      '<td><input class="sw-op-qty-input' + (locked ? " is-locked" : "") + '" type="number" min="0" step="1" value="' + Math.round(num(op.qty)) + '" ' +
+      '<td class="sw-qty-cell"><input class="sw-op-qty-input' + (locked ? " is-locked" : "") + '" type="number" min="0" step="1" value="' + Math.round(num(op.qty)) + '" ' +
       qtyAttr + '="' + key + '"' + (locked ? ' disabled title="跟随车间实际' + verb() + '量"' : '') +
       ' aria-label="' + esc(op.name) + '实际' + verb() + '量"></td>' +
-      '<td><span class="sw-op-total" data-role="op-total">' + Math.round(num(op.qty)) + '</span>' +
-      '<span class="sw-assigned">' + (op.workshop ? "已指派" : "未指派") + "</span></td></tr>";
+      '<td><span class="sw-op-total" data-role="op-total">' + Math.round(num(op.qty)) + "</span></td></tr>";
+  }
+
+  function workshopOpTotalHtml(op) {
+    return '<td><span class="sw-op-total" data-role="op-total">' + Math.round(num(op.qty)) + "</span></td>";
   }
 
   function operationRowsHtml(p, pi, operations, mi, mode) {
-    if (mode !== "workshop") {
-      return operations.map(function (op, oi) { return operationRowHtml(p, pi, op, oi, mi); }).join("");
+    if (!isWorkshopSchedule()) {
+      if (mode !== "workshop") {
+        return operations.map(function (op, oi) { return operationRowHtml(p, pi, op, oi, mi); }).join("");
+      }
+      var tableKey = pi + "|" + (mi == null ? "" : mi);
+      return groupedOperations(operations).map(function (group, gi) {
+        var qty = Math.round(num(group.items[0].op.qty));
+        return '<tr class="sw-workshop-group"><td colspan="3">' + esc(group.key) + "<span>" + group.items.length + " 道工序</span></td>" +
+          '<td class="sw-qty-cell"><input class="sw-op-qty-input sw-workshop-qty-input" type="number" min="0" step="1" value="' + qty +
+          '" data-workshop-qty="' + tableKey + "|" + gi + '" aria-label="' + esc(group.key) + "实际" + verb() + '量"></td>' +
+          "<td></td></tr>" +
+          group.items.map(function (item) { return operationRowHtml(p, pi, item.op, item.oi, mi, true); }).join("");
+      }).join("");
     }
-    var tableKey = pi + "|" + (mi == null ? "" : mi);
+    var wTableKey = pi + "|" + (mi == null ? "" : mi);
+    var qtyAttr = mi == null ? "data-op-qty" : "data-material-op-qty";
     return groupedOperations(operations).map(function (group, gi) {
+      var span = group.items.length;
+      var workshopCell = '<td class="sw-workshop-cell" rowspan="' + span + '">' +
+        '<span class="sw-workshop-name">' + esc(group.key) + "</span></td>";
       var qty = Math.round(num(group.items[0].op.qty));
-      return '<tr class="sw-workshop-group"><td colspan="3">' + esc(group.key) + "<span>" + group.items.length + " 道工序</span></td>" +
-        '<td><input class="sw-op-qty-input sw-workshop-qty-input" type="number" min="0" step="1" value="' + qty +
-        '" data-workshop-qty="' + tableKey + "|" + gi + '" aria-label="' + esc(group.key) + "实际" + verb() + '量"></td>' +
-        "<td></td></tr>" +
-        group.items.map(function (item) { return operationRowHtml(p, pi, item.op, item.oi, mi, true); }).join("");
+      var rowKey = wTableKey + "|" + gi;
+      var workshopQtyCell = mode === "workshop"
+        ? '<td class="sw-workshop-qty-cell" rowspan="' + span + '">' +
+          '<input class="sw-op-qty-input sw-workshop-qty-input" type="number" min="0" step="1" value="' + qty +
+          '" data-workshop-qty="' + rowKey + '" aria-label="' + esc(group.key) + "实际" + verb() + '量"></td>'
+        : "";
+      return group.items.map(function (item, ii) {
+        var op = item.op;
+        var oi = item.oi;
+        var key = pi + "|" + oi + (mi == null ? "" : "|" + mi);
+        return '<tr data-workshop-row="' + rowKey + '">' +
+          (ii === 0 ? workshopCell : "") +
+          "<td><div class='sw-op-cell'><span class='sw-op-index'>" + pad(oi + 1) + "</span>" +
+          '<span class="sw-op-name">' + esc(op.name) + "</span></div></td>" +
+          "<td>" + esc(op.spec || p.spec) + "</td><td>" + Math.round(num(op.stock)) + "</td>" +
+          (mode === "workshop"
+            ? (ii === 0 ? workshopQtyCell : "")
+            : '<td class="sw-qty-cell"><input class="sw-op-qty-input" type="number" min="0" step="1" value="' + Math.round(num(op.qty)) +
+              '" ' + qtyAttr + '="' + key + '" aria-label="' + esc(op.name) + "实际" + verb() + '量"></td>') +
+          workshopOpTotalHtml(op) + "</tr>";
+      }).join("");
     }).join("");
   }
 
-  function taskModeHtml(p, pi) {
-    var mode = p.taskMode === "workshop" ? "workshop" : "process";
-    var name = "sw-task-mode-" + pi;
-    return '<span class="sw-task-mode" role="radiogroup" aria-label="工序排列方式">' +
-      '<label><input type="radio" name="' + name + '" value="workshop" data-task-mode="' + pi + '"' + (mode === "workshop" ? " checked" : "") + '><span>按车间</span></label>' +
-      '<label><input type="radio" name="' + name + '" value="process" data-task-mode="' + pi + '"' + (mode === "process" ? " checked" : "") + '><span>按工序</span></label>' +
-      "</span>";
+  function taskModeSelectHtml(p, pi, mi) {
+    var owner = mi == null ? p : (p.materials && p.materials[mi]) || {};
+    var mode = owner.taskMode === "workshop" ? "workshop" : "process";
+    var key = pi + (mi == null ? "" : ":" + mi);
+    return '<select class="sw-task-mode-select" data-task-mode="' + key + '" aria-label="实际' + verb() + '方式" title="按工序：每道工序单独填写；按车间：同车间工序合并填写">' +
+      '<option value="process"' + (mode === "process" ? " selected" : "") + ">按工序</option>" +
+      '<option value="workshop"' + (mode === "workshop" ? " selected" : "") + ">按车间</option>" +
+      "</select>";
   }
 
   function taskTableHtml(p, pi, operations, mi) {
     if (!operations || !operations.length) return "";
-    var mode = p.taskMode === "workshop" ? "workshop" : "process";
-    return '<table class="sw-task-table"><colgroup><col style="width:36%"><col style="width:15%">' +
-      '<col style="width:13%"><col style="width:17%"><col style="width:19%"></colgroup>' +
-      "<thead><tr><th>" + (mi == null ? '<div class="sw-task-th"><span>工序</span>' + taskModeHtml(p, pi) + "</div>" : "工序") +
-      "</th><th>规格</th><th>库存数</th><th>实际" + verb() + "</th><th>总产量</th></tr></thead><tbody>" +
+    var owner = mi == null ? p : (p.materials && p.materials[mi]) || {};
+    var mode = owner.taskMode === "workshop" ? "workshop" : "process";
+    var tableClass = "sw-task-table sw-has-mode";
+    var qtyHead = '<th class="sw-task-qty-th">' + taskModeSelectHtml(p, pi, mi) +
+      "<span>实际" + verb() + "</span></th>";
+    if (isWorkshopSchedule()) {
+      return '<table class="' + tableClass + '"><colgroup><col style="width:10%"><col style="width:19%"><col style="width:12%">' +
+        '<col style="width:9%"><col style="width:28%"><col style="width:22%"></colgroup>' +
+        "<thead><tr><th>车间</th><th>工序</th><th>规格</th><th>库存数</th>" + qtyHead + "<th>总产量</th></tr></thead><tbody>" +
+        operationRowsHtml(p, pi, operations, mi, mode) + "</tbody></table>";
+    }
+    return '<table class="' + tableClass + '"><colgroup><col style="width:26%"><col style="width:12%">' +
+      '<col style="width:10%"><col style="width:28%"><col style="width:24%"></colgroup>' +
+      "<thead><tr><th>工序</th><th>规格</th><th>库存数</th>" + qtyHead + "<th>总产量</th></tr></thead><tbody>" +
       operationRowsHtml(p, pi, operations, mi, mode) + "</tbody></table>";
   }
 
@@ -1074,7 +1182,7 @@
         materialWithOps.map(function (x) {
           return '<div class="sw-material-task-head"><span class="sw-bom-type part">配件</span>' +
             "<strong>" + esc(x.material.name) + '</strong><span class="sw-bom-code">' + esc(x.material.code) + "</span>" +
-            "<span>" + (x.material.gold ? "预用金 " + x.material.gold + " 克 · " : "") + x.material.operations.length + " 道工序</span></div>" +
+            "<span>" + (x.material.gold ? '预用金 <span class="sw-gold-num">' + esc(x.material.gold) + "</span> 克 · " : "") + '<span class="sw-gold-num">' + x.material.operations.length + "</span> 道工序</span></div>" +
             taskTableHtml(p, pi, x.material.operations, x.mi);
         }).join("") + "</div></article>";
     }).join("");
@@ -1215,10 +1323,11 @@
   function toggleGroup(ids, force) {
     var list = String(ids || "").split(",").filter(Boolean);
     if (!list.length) return;
-    var on = force == null ? !list.every(function (no) { return state.selected[no]; }) : force;
+    var map = selectionMap();
+    var on = force == null ? !list.every(function (no) { return map[no]; }) : force;
     list.forEach(function (no) {
       var o = state.orders.filter(function (x) { return x.no === no; })[0];
-      if (o && orderPending(o) > 0) state.selected[no] = on;
+      if (o && orderPending(o) > 0) map[no] = on;
     });
     state.analysisCleared = false;
     renderFull();
@@ -1325,7 +1434,10 @@
       for (var j = 0; j < allOperations.length; j++) {
         if (num(allOperations[j].qty) <= 0) { toast("每道工序的实际排产量必须大于 0", true); return; }
         if (!allOperations[j].workshop) { toast("请为每道工序选择" + workshopFieldLabel(), true); return; }
-        if (isWorkshopSchedule()) allOperations[j].workshop = workshopName(allOperations[j].workshop) || allOperations[j].workshop;
+        if (isWorkshopSchedule()) {
+          allOperations[j].workshop = PROCESS_WORKSHOP[allOperations[j].name] ||
+            workshopName(allOperations[j].workshop) || allOperations[j].workshop;
+        }
       }
     }
     var total = draftTotal();
@@ -1386,6 +1498,12 @@
       if (s) s.scheduled = num(s.scheduled) + num(r.qty);
     });
     persistOrders();
+    if (isWorkshopSchedule()) {
+      /* 车间排产提交后直接回到列表页，不再展示成功提示页。 */
+      closeSub();
+      closeAll();
+      return;
+    }
     confirmedRecord = record;
     renderSub();
   }
@@ -1423,6 +1541,7 @@
     var viewBtn = e.target.closest("[data-view]");
     if (viewBtn) {
       state.view = viewBtn.getAttribute("data-view");
+      state.analysisCleared = false;
       renderFull();
       return;
     }
@@ -1483,12 +1602,34 @@
     } else if (action === "close-picker") closePicker();
     else if (action === "pick-party") pickParty(actionEl.getAttribute("data-party"));
     else if (action === "clear-selection") {
-      state.selected = {};
+      state.selectedByView[state.view] = {};
       state.analysisCleared = true;
       renderFull();
       toast("已清空选项");
     }
-    else if (action === "delete-selection") { state.selected = {}; renderFull(); toast("已移除本次勾选"); }
+    else if (action === "check-all") {
+      var allMap = selectionMap();
+      filteredOrders().forEach(function (o) {
+        if (orderPending(o) > 0) allMap[o.no] = true;
+      });
+      state.analysisCleared = false;
+      renderFull();
+    }
+    else if (action === "check-none") {
+      state.selectedByView[state.view] = {};
+      state.analysisCleared = false;
+      renderFull();
+    }
+    else if (action === "check-invert") {
+      var invertMap = selectionMap();
+      cardGroups(filteredOrders()).forEach(function (g) {
+        var on = g.ids.length > 0 && g.ids.every(function (no) { return invertMap[no]; });
+        g.ids.forEach(function (no) { invertMap[no] = !on; });
+      });
+      state.analysisCleared = false;
+      renderFull();
+    }
+    else if (action === "delete-selection") { state.selectedByView[state.view] = {}; renderFull(); toast("已移除本次勾选"); }
     else if (action === "open-sub") openSub();
     else if (action === "toggle-group") {
       var customer = actionEl.getAttribute("data-customer");
@@ -1596,17 +1737,13 @@
       if (wGroup) {
         var wQty = num(el.value);
         wGroup.items.forEach(function (item) { item.op.qty = wQty; });
-        var wRow = el.closest("tr");
-        var nextRow = wRow && wRow.nextElementSibling;
-        while (nextRow && !nextRow.classList.contains("sw-workshop-group")) {
-          var nextInput = nextRow.querySelector("[data-op-qty], [data-material-op-qty]");
-          if (nextInput) nextInput.value = Math.round(wQty);
-          var nextTotal = nextRow.querySelector('[data-role="op-total"]');
+        var wRowKey = wParts[0] + "|" + wParts[1] + "|" + wParts[2];
+        root.querySelectorAll('[data-workshop-row="' + wRowKey + '"]').forEach(function (rowEl) {
+          var nextTotal = rowEl.querySelector('[data-role="op-total"]');
           if (nextTotal) nextTotal.textContent = Math.round(wQty);
-          nextRow = nextRow.nextElementSibling;
-        }
+        });
         var wStats = root.querySelector('[data-role="task-stats"]');
-        if (wStats) wStats.innerHTML = taskStatsHtml();
+        if (wStats) wStats.innerHTML = taskStatsHtml(true);
       }
       return;
     }
@@ -1620,7 +1757,7 @@
         var totalEl = row && row.querySelector('[data-role="op-total"]');
         if (totalEl) totalEl.textContent = Math.round(operation.qty);
         var stats = root.querySelector('[data-role="task-stats"]');
-        if (stats) stats.innerHTML = taskStatsHtml();
+        if (stats) stats.innerHTML = taskStatsHtml(true);
       }
       return;
     }
@@ -1673,23 +1810,28 @@
     }
     if (el.matches("[data-view]")) return;
     if (el.matches('[data-role="schedule-date"]')) {
-      if (isWorkshopSchedule()) {
+      if (scenario.dateLocked) {
         state.scheduleDate = today();
         el.value = state.scheduleDate;
-        toast("今日排产的新增日期固定为今天，历史日期不能补录为今日数据");
+        toast("今日排产仅支持当天新增");
         return;
       }
       state.scheduleDate = el.value || today();
       var other = root.querySelectorAll('[data-role="schedule-date"]');
       other.forEach(function (x) { if (x !== el) x.value = state.scheduleDate; });
     } else if (el.matches("[data-task-mode]")) {
-      var modeProduct = state.draft && state.draft.products[Number(el.getAttribute("data-task-mode"))];
+      var modeParts = el.getAttribute("data-task-mode").split(":");
+      var modeProduct = state.draft && state.draft.products[Number(modeParts[0])];
       if (modeProduct) {
-        modeProduct.taskMode = el.value === "workshop" ? "workshop" : "process";
-        if (modeProduct.taskMode === "workshop") syncProductWorkshopOps(modeProduct);
-        renderTaskScroll();
-        var modeStats = root.querySelector('[data-role="task-stats"]');
-        if (modeStats) modeStats.innerHTML = taskStatsHtml();
+        var modeMi = modeParts.length > 1 ? Number(modeParts[1]) : null;
+        var modeOwner = modeMi == null ? modeProduct : (modeProduct.materials && modeProduct.materials[modeMi]);
+        if (modeOwner) {
+          modeOwner.taskMode = el.value === "workshop" ? "workshop" : "process";
+          if (modeOwner.taskMode === "workshop") syncWorkshopOps(modeProduct, modeMi);
+          renderTaskScroll();
+          var modeStats = root.querySelector('[data-role="task-stats"]');
+          if (modeStats) modeStats.innerHTML = taskStatsHtml();
+        }
       }
     } else if (el.matches("[data-op-workshop]")) {
       var parts = el.getAttribute("data-op-workshop").split("|");
@@ -1708,7 +1850,7 @@
       var material = materialProduct && materialProduct.materials && materialProduct.materials[Number(mp[2])];
       var materialOp = material && material.operations[Number(mp[1])];
       if (materialOp) materialOp.workshop = el.value;
-      if (materialProduct && materialProduct.taskMode === "workshop") {
+      if (material && material.taskMode === "workshop") {
         syncWorkshopOps(materialProduct, Number(mp[2]));
         renderTaskScroll();
       }
@@ -1749,15 +1891,21 @@
             "</div></div>" +
           '<select data-query="category" class="sw-category" aria-label="产品分类"><option value="">产品分类</option><option>手链</option><option>吊坠</option><option>配件</option></select>' +
           '<select data-query="party" class="sw-party-select" aria-label="加工商" hidden><option value="">加工商</option></select>' +
-          '<div class="sw-filter-actions"><button type="button" class="sw-icon-btn sw-refresh" data-action="reset" title="重置">' + icon("refresh") + "</button>" +
-          '<button type="button" class="sw-btn sw-btn-dark" data-action="query">' + icon("search") + "查询</button></div>" +
+          '<div class="sw-filter-actions"><button type="button" class="sw-btn" data-action="reset">重置</button>' +
+          '<button type="button" class="sw-btn sw-btn-primary" data-action="query">' + icon("search") + "搜索</button></div>" +
         "</div></header>" +
       '<main class="sw-workspace">' +
         '<section class="sw-panel sw-order-panel"><div class="sw-panel-head"><h2 data-role="order-panel-title">待排产</h2><div class="sw-stat-tabs">' +
           '<button type="button" class="sw-stat on" data-risk="all">合计 <b data-count="all">0</b> 笔</button>' +
           '<button type="button" class="sw-stat warn" data-risk="urgent"><span class="dot"></span>临期 <b data-count="urgent">0</b> 笔</button>' +
           '<button type="button" class="sw-stat danger" data-risk="overdue"><span class="dot"></span>逾期 <b data-count="overdue">0</b> 笔</button>' +
-        "</div></div><div class=\"sw-panel-body\" data-role=\"order-list\"></div></section>" +
+        "</div></div>" +
+        '<div class="sw-list-tools" data-role="check-tools">' +
+          '<button type="button" class="sw-btn sw-btn-sm" data-action="check-all" data-role="check-all">全选</button>' +
+          '<button type="button" class="sw-btn sw-btn-sm" data-action="check-none">全取消</button>' +
+          '<button type="button" class="sw-btn sw-btn-sm" data-action="check-invert">反选</button>' +
+        "</div>" +
+        '<div class=\"sw-panel-body\" data-role=\"order-list\"></div></section>' +
         '<section class="sw-panel"><div class="sw-panel-head sw-analysis-head"><h2 data-role="analysis-title">排产分析</h2>' +
           '<button type="button" class="sw-btn sw-btn-sm" data-action="clear-selection">清空选项</button></div>' +
           '<div class="sw-analysis-scroll" data-role="analysis"></div></section>' +
@@ -1775,7 +1923,7 @@
       var link = doc.createElement("link");
       link.id = "schedule-workbench-css";
       link.rel = "stylesheet";
-      link.href = new URL("schedule-workbench.css?v=20261217-clean1", SCRIPT_BASE).href;
+      link.href = new URL("schedule-workbench.css?v=20261217-sched16", SCRIPT_BASE).href;
       doc.head.appendChild(link);
     }
   }
@@ -1894,11 +2042,6 @@
 
     root.querySelectorAll('[data-role="schedule-date"]').forEach(function (input) {
       input.value = state.scheduleDate;
-      if (isWorkshopSchedule()) {
-        input.readOnly = true;
-        input.setAttribute("aria-readonly", "true");
-        input.title = "今日排产仅支持当天新增";
-      }
     });
     /* 点击统一在 document 捕获阶段代理，兼容组件挂到顶层文档后的 iframe 入口；
        这里不再向 root 额外绑定，避免一次点击执行两次。 */
@@ -1919,10 +2062,10 @@
     options = opts || {};
     mount();
     root.setAttribute("data-scenario", scenario.id);
-    if (scenario.dateLocked) {
-      state.scheduleDate = today();
-    } else if (options.scheduleDate) {
+    if (options.scheduleDate) {
       state.scheduleDate = options.scheduleDate;
+    } else if (scenario.dateLocked || scenario.id === "schedule") {
+      state.scheduleDate = today();
     }
     state.orders = loadOrders();
     state.analysisCleared = false;

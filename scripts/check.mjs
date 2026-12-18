@@ -183,14 +183,20 @@ for (const [asset, versions] of versionSpecs) {
 const ownPublicAssets = fs.readdirSync(PAGES).filter((name) => /\.(js|css)$/.test(name));
 const referenceCorpus = new Map();
 for (const fp of allFiles.filter((f) => /\.(html|js|css)$/.test(f))) {
-  referenceCorpus.set(fp, fs.readFileSync(fp, "utf8"));
+  const text = fs.readFileSync(fp, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  referenceCorpus.set(fp, text);
 }
 for (const fp of [
   path.join(ROOT, "index.html"),
   path.join(ROOT, "server.js"),
   ...walkFiles(path.join(ROOT, "src"), []).filter((f) => /\.(js|vue|css)$/.test(f))
 ]) {
-  if (fs.existsSync(fp)) referenceCorpus.set(fp, fs.readFileSync(fp, "utf8"));
+  if (fs.existsSync(fp)) {
+    const text = fs.readFileSync(fp, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    referenceCorpus.set(fp, text);
+  }
 }
 for (const name of ownPublicAssets) {
   const target = path.join(PAGES, name);

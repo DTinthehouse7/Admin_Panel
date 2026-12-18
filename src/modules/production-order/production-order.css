@@ -252,6 +252,8 @@ html, body { height: 100%; overflow: hidden; }
 .dlg-sec:first-child { margin-top: 0; }
 .dlg-sec::before { content: ""; width: 4px; height: 14px; border-radius: 1px; background: #2f76cc; }
 .dlg-sec .subacts { margin-left: auto; font-weight: 400; }
+.dlg-sec .po-sec-summary { color: var(--ui-text, #2B3036); font-weight: 400; }
+.dlg-sec .po-sec-num { color: var(--ui-orange, #F06824); font-weight: 600; font-variant-numeric: tabular-nums; }
 .po-task-base {
   display: flex;
   flex-wrap: wrap;
@@ -280,6 +282,9 @@ html, body { height: 100%; overflow: hidden; }
   border-bottom: 1px solid #e5eaf2;
 }
 .po-task-table td { height: 38px; padding: 4px 10px; border-bottom: 1px solid #eef1f5; color: #465367; }
+.po-task-table.po-task-align { table-layout: fixed; }
+.po-task-align th, .po-task-align td { overflow: hidden; text-overflow: ellipsis; }
+.po-task-align .po-task-spacer { border-bottom-color: transparent; }
 .po-task-table tbody tr:last-child td { border-bottom: none; }
 .po-task-table tbody tr:hover td { background: #f8fbff; }
 .po-task-empty-cell { text-align: center; padding: 18px 0; }
@@ -654,3 +659,123 @@ body {
 .po-metric-preview-detail > div { display: flex; align-items: baseline; gap: 6px; }
 .po-metric-preview-detail i { font-style: normal; font-size: 12px; color: var(--ui-text-3, #848C95); }
 .po-metric-preview-detail b { font-size: 12.5px; color: var(--ui-text, #2B3036); font-weight: 600; }
+
+/* 生产单 / 退货处理弹窗 */
+.po-sheet-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.po-sheet-title { margin: 8px 0 10px; text-align: center; font-size: 18px; font-weight: 600; color: var(--ui-text, #2B3036); }
+.po-sheet-meta {
+  display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 10px;
+  padding: 10px 14px; border-radius: 6px; background: #F7F9FC;
+  color: var(--ui-text, #2B3036); font-size: 12px;
+}
+.po-sheet-meta i { font-style: normal; color: var(--ui-text-2, #6C747F); }
+.po-sheet-meta b { font-weight: 600; }
+.po-sheet-wrap, .po-return-wrap { max-height: 62vh; overflow: auto; }
+.po-sheet-table { min-width: 1640px; }
+.po-sheet-table td { white-space: nowrap; }
+.po-sheet-table td.order-img .order-thumb { width: 42px; height: 42px; }
+.po-sheet-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.po-sheet-ellipsis { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.po-sheet-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.po-sheet-date, .po-sheet-remark {
+  height: 28px; border: 1px solid var(--ui-border, #E6E9EC); border-radius: 4px;
+  padding: 0 6px; color: var(--ui-text, #2B3036); background: #fff; font-size: 12px;
+}
+.po-sheet-date { width: 124px; }
+.po-sheet-remark { width: 130px; }
+
+.po-grid-input, .po-grid-select {
+  height: 28px; min-width: 0; border: 1px solid var(--ui-border, #E6E9EC); border-radius: 4px;
+  padding: 0 7px; color: var(--ui-text, #2B3036); background: #fff; font-size: 12px;
+}
+.po-grid-input { width: 84px; }
+.po-grid-select { width: 108px; }
+.po-grid-input:disabled, .po-grid-select:disabled { background: #F5F6F8; color: #A8ADB5; cursor: not-allowed; }
+.po-empty-cell { padding: 28px 0 !important; text-align: center; color: var(--ui-text-2, #6C747F); }
+
+.po-return-table { min-width: 1420px; }
+.po-return-table th, .po-return-table td { vertical-align: middle; }
+.po-return-base-row td {
+  padding: 10px 14px; background: #F7F9FB; border-bottom: 1px solid #E5E8EE;
+  color: #2B3036; text-align: left; white-space: nowrap;
+}
+.po-return-base-row span { display: inline-flex; align-items: baseline; gap: 5px; margin-right: 36px; }
+.po-return-base-row span:last-child { margin-right: 0; }
+.po-return-base-row i { font-style: normal; color: #8A909C; }
+.po-return-base-row b { color: #25364D; font-weight: 600; }
+.po-return-base-row .po-return-base-title { font-weight: 600; color: #2B3036; }
+.po-return-table .po-return-cell { padding-left: 6px; padding-right: 6px; text-align: center; }
+.po-return-table td.order-img .order-thumb { width: 38px; height: 38px; }
+.po-return-required-field { display: inline-flex; align-items: center; gap: 4px; }
+.po-return-star { color: #E0453A; font-weight: 600; line-height: 1; }
+.po-return-reason { width: 118px; }
+.po-return-input { width: 96px; text-align: center; }
+.po-return-input::placeholder { color: #B3B8C2; }
+.po-return-count { color: #C58A12; font-weight: 600; font-variant-numeric: tabular-nums; }
+.po-link-btn { border: 0; background: transparent; color: var(--ui-blue, #038CD4); font-size: 12px; cursor: pointer; }
+.po-return-del {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; padding: 0; border: 0; background: transparent;
+  color: #E5483B; cursor: pointer;
+}
+.po-return-del:hover { color: #C7352A; }
+.po-return-del svg { width: 16px; height: 16px; }
+.po-return-add-row td { height: 38px; padding: 4px 0 8px; border-bottom: 1px solid #EEF1F5; text-align: center; }
+.po-return-add {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 0; background: transparent; color: #2B3036;
+  font-size: 12.5px; cursor: pointer; padding: 4px 8px;
+}
+.po-return-add span { font-size: 15px; line-height: 1; }
+.po-return-add:hover { color: var(--ui-blue, #038CD4); }
+.po-return-empty { padding: 40px 0; }
+
+/* 生产单：发邮件 / 分享文件弹窗 */
+.po-mail { display: flex; flex-direction: column; gap: 12px; }
+.po-mail-fields { display: grid; gap: 9px; }
+.po-mail-row { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: var(--ui-text, #2B3036); }
+.po-mail-row > label { flex: 0 0 78px; text-align: right; line-height: 32px; color: var(--ui-text-2, #6C747F); }
+.po-mail-row > input {
+  flex: 0 1 680px; min-width: 0; height: 32px; border: 1px solid var(--ui-border, #D9DDE3);
+  border-radius: 3px; padding: 0 9px; font-size: 12px; color: var(--ui-text, #2B3036); background: #fff;
+}
+.po-mail-sender { line-height: 32px; color: var(--ui-text, #2B3036); }
+.po-mail-attach-row > label { line-height: 44px; }
+.po-mail-attachment { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.po-mail-file-icon { width: 32px; height: 38px; flex: 0 0 auto; display: block; }
+.po-mail-file-icon svg { width: 100%; height: 100%; display: block; }
+.po-mail-file-info { display: grid; gap: 2px; }
+.po-mail-file-name { font-size: 12px; color: var(--ui-text, #2B3036); }
+.po-mail-file-name button { border: 0; background: transparent; color: #D9363E; cursor: pointer; padding: 0 2px; font-size: 13px; }
+.po-mail-file-size { font-size: 11px; color: #D9363E; }
+.po-mail-editor { border: 1px solid var(--ui-border, #D9DDE3); border-radius: 2px; background: #fff; }
+.po-mail-toolbar {
+  display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 12px;
+  border-bottom: 1px solid var(--ui-border, #D9DDE3); background: #fff;
+}
+.po-mail-toolbar button {
+  width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 3px; background: transparent; color: #3f4a59; font-size: 12px; cursor: pointer;
+}
+.po-mail-toolbar button:hover { background: #F1F5FA; color: var(--ui-blue, #038CD4); }
+.po-mail-toolbar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.po-mail-size { height: 26px; border: 0; background: transparent; color: #3f4a59; font-size: 12px; cursor: pointer; outline: none; }
+.po-mail-sep { width: 1px; height: 20px; background: #E1E5EA; margin: 0 9px; flex: none; }
+.po-mail-body { min-height: 320px; max-height: 44vh; overflow: auto; padding: 14px 12px 18px; outline: none; font-size: 12px; color: #2B3036; }
+.po-mail-body h2 { margin: 6px 0 12px; text-align: center; font-size: 18px; font-weight: 600; color: #2B3036; }
+.po-mail-body .po-mail-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 10px; color: #2B3036; }
+.po-mail-body table.po-mail-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.po-mail-body table.po-mail-table th, .po-mail-body table.po-mail-table td {
+  border: 1px solid #D9DDE3; padding: 5px 3px; text-align: center; font-size: 10px;
+  word-break: break-all; color: #2B3036;
+}
+.po-mail-body table.po-mail-table th { background: #F7F9FC; font-weight: 600; }
+
+.po-share { padding: 4px 10px 10px; }
+.po-share ol { margin: 0; padding-left: 18px; display: grid; gap: 10px; color: #5C6677; font-size: 12px; line-height: 1.45; }
+.po-share-download { border: 0; background: transparent; color: #2F76CC; cursor: pointer; padding: 0 4px; font-size: 12px; }
+.po-share-actions { display: flex; gap: 18px; justify-content: center; width: 100%; }
+.btn.po-share-wechat { background: #5AC46F; border-color: #5AC46F; color: #fff; min-width: 105px; }
+.btn.po-share-wechat:hover { background: #4CB661; border-color: #4CB661; }
+.btn.po-share-dingtalk { background: #2F80ED; border-color: #2F80ED; color: #fff; min-width: 105px; }
+.btn.po-share-dingtalk:hover { background: #2672D8; border-color: #2672D8; }
