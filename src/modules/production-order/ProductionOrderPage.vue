@@ -5,6 +5,8 @@ import ProductionDetail from "./ProductionDetail.vue";
 import AuditModal from "./AuditModal.vue";
 import ProductionSheetModal from "./ProductionSheetModal.vue";
 import ReturnHandleModal from "./ReturnHandleModal.vue";
+import DocDrawer from "../../components/feedback/DocDrawer.vue";
+import productionOrderDoc from "./production-order-doc.json";
 import { filterProductionOrders, readLocal } from "../../domain/schedule-tasks.js";
 import { useOrderRepository } from "../../storage/order-repository.js";
 
@@ -20,6 +22,7 @@ const detailRef = ref(null);
 const auditKind = ref(null);
 const sheetOpen = ref(false);
 const returnOpen = ref(false);
+const docOpen = ref(false);
 const toastText = ref("");
 let toastTimer;
 
@@ -148,6 +151,7 @@ onBeforeUnmount(() => {
         <span class="grow" />
         <button type="button" class="btn" @click="toast('批量审核')">批量审核</button>
         <button type="button" class="btn" @click="toast('导出')">导出</button>
+        <button type="button" class="btn" @click="docOpen = true">说明文档</button>
       </div>
     </div>
 
@@ -182,6 +186,7 @@ onBeforeUnmount(() => {
                           @close="sheetOpen = false" @update-row="updateSheetRow" @toast="toast" />
     <ReturnHandleModal :open="returnOpen" :order="activeOrder" :workshop-data="workshopData"
                        @close="returnOpen = false" @submit="submitReturnHandle" @toast="toast" />
+    <DocDrawer :open="docOpen" :doc="productionOrderDoc" @close="docOpen = false" />
     <div class="po-toast" :class="{ show: !!toastText }">{{ toastText }}</div>
   </div>
 </template>
