@@ -1,0 +1,816 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-page="history" data-custom="1">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>历史排产</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1717px;
+    background: #f0f2f5;
+    color: #333;
+    font: 13px/1.5 "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; }
+  a { text-decoration: none; }
+  .ic { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
+
+  /* 顶部 */
+  .topbar {
+    height: 46px;
+    background: #f2f2f2;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+  }
+  .back { color: #555; font-size: 13px; }
+  .back:hover { color: #2f76cc; }
+
+  /* 页面页签 */
+  .ptabs {
+    display: flex;
+    align-items: flex-end;
+    height: 43px;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 1px solid #e5e8ee;
+  }
+  .ptab {
+    position: relative;
+    height: 42px;
+    line-height: 42px;
+    margin-right: 28px;
+    color: #555;
+    font-size: 14px;
+  }
+  .ptab:hover { color: #2f76cc; }
+  .ptab.on { color: #2f76cc; font-weight: 600; }
+  .ptab.on::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: #2f76cc;
+  }
+
+  .card { background: #fff; border: 1px solid #e5e8ee; border-radius: 2px; }
+
+  /* 查询区 */
+  .toolbar { margin: 12px 16px 0; }
+  .filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 14px 16px;
+  }
+  .f { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .f > span { color: #555; }
+  .f input, .f select {
+    width: 120px;
+    height: 32px;
+    border: 1px solid #dcdfe6;
+    border-radius: 2px;
+    padding: 0 10px;
+    color: #333;
+    background: #fff;
+    font: inherit;
+    outline: none;
+  }
+  .f input:focus, .f select:focus { border-color: #2f76cc; }
+  .f input::placeholder { color: #b3b8c2; }
+  .f select { color: #b3b8c2; }
+  .datebox { position: relative; width: 141px; }
+  .datebox input { width: 100%; padding-right: 26px; }
+  .datebox .x {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    line-height: 15px;
+    border: 0;
+    border-radius: 50%;
+    background: #4a4a4a;
+    color: #fff;
+    font-size: 10px;
+    padding: 0;
+  }
+  .date-sep { color: #9096a2; padding: 0 2px; }
+  .grow { flex: 1 1 auto; }
+
+  .btn {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid #dcdfe6;
+    border-radius: 2px;
+    background: #fff;
+    color: #555;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: #b9c5d8; color: #2f76cc; }
+  .btn.primary { background: #2f76cc; border-color: #2f76cc; color: #fff; }
+  .btn.primary:hover { background: #2a6aba; color: #fff; }
+  .btn.danger { background: #d9363e; border-color: #d9363e; color: #fff; }
+  .btn.danger:hover { background: #c22c34; color: #fff; }
+
+  /* 列表统计行 */
+  .listbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 40px;
+    padding: 0 16px;
+    border-top: 1px solid #eef0f4;
+    color: #666;
+  }
+  .listbar .chk { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .listbar .pager { margin-left: 4px; }
+  .listbar .seltext b { color: #2f76cc; font-weight: 600; }
+  .link { color: #2f76cc; font-size: 13px; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+
+  /* 主区域 */
+  .main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px 0;
+  }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 470px;
+    flex: 0 0 470px;
+  }
+  .card-item {
+    position: relative;
+    padding: 10px 12px 10px 34px;
+    background: #fff;
+    border: 1px solid #e3e7ee;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .card-item:hover { border-color: #b9cdf0; }
+  .card-item.on {
+    border-color: #2f76cc;
+    box-shadow: inset 0 0 0 1px #2f76cc;
+    background: #fbfdff;
+  }
+  .card-item .ck { position: absolute; left: 10px; top: 13px; }
+  .ci-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .ci-no { font-size: 14px; font-weight: 600; color: #333; letter-spacing: .2px; }
+  .chip {
+    flex: none;
+    height: 19px;
+    line-height: 19px;
+    padding: 0 7px;
+    border-radius: 2px;
+    color: #fff;
+    font-size: 11px;
+  }
+  .chip.green { background: #20a97a; }
+  .chip.purple { background: #9b59b6; }
+  .chip.orange { background: #f08a24; }
+  .chip.red { background: #d9363e; }
+  .chip.blue { background: #2f76cc; }
+  .ci-row {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #8a909c;
+    line-height: 1.95;
+    white-space: nowrap;
+  }
+  .ci-row .blue { color: #2f76cc; }
+
+  /* 右侧详情 */
+  .detail { flex: 1 1 auto; min-width: 0; }
+  .dhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px 0;
+    border-bottom: 1px solid #e5e8ee;
+  }
+  .dtabs { display: flex; align-self: flex-end; }
+  .dtab {
+    height: 36px;
+    padding: 0 20px;
+    margin-right: -1px;
+    border: 1px solid #e5e8ee;
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+    background: #fff;
+    color: #555;
+  }
+  .dtab:hover { color: #2f76cc; }
+  .dtab.on {
+    background: #2f76cc;
+    border-color: #2f76cc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .dacts { display: flex; gap: 8px; padding-bottom: 6px; }
+
+  .panel { display: none; padding: 14px 18px 18px; }
+  .panel.on { display: block; }
+  .sec {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+  .sec::before {
+    content: "";
+    width: 4px;
+    height: 15px;
+    border-radius: 1px;
+    background: #2f76cc;
+  }
+  .info { display: flex; gap: 80px; padding: 0 6px 8px; }
+  .info label { color: #8a909c; margin-right: 12px; }
+  .info b { font-weight: 400; color: #333; }
+
+  .seg { display: flex; margin-bottom: 14px; }
+  .seg button {
+    height: 30px;
+    padding: 0 28px;
+    border: 1px solid #cfd8e6;
+    border-radius: 0;
+    background: #fff;
+    color: #555;
+  }
+  .seg button:first-child { border-radius: 2px 0 0 2px; }
+  .seg button:last-child { margin-left: -1px; border-radius: 0 2px 2px 0; }
+  .seg button.on { background: #2f76cc; border-color: #2f76cc; color: #fff; }
+
+  .summary { display: flex; align-items: flex-start; gap: 30px; margin-bottom: 14px; }
+  .wscards { display: flex; gap: 10px; }
+  .ws {
+    width: 104px;
+    height: 58px;
+    border: 1px solid #e3e7ee;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .ws span { font-size: 12px; color: #6b7280; }
+  .ws b { font-size: 18px; font-weight: 600; color: #333; }
+
+  .ratios { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+  .rrow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; }
+  .rrow .rlabel { width: 60px; }
+  .lv {
+    font-style: normal;
+    color: #fff;
+    font-size: 11px;
+    line-height: 17px;
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+  .lv.red { background: #f0553d; }
+  .lv.orange { background: #f5a623; }
+  .lv.green { background: #39b54a; }
+  .rrow b { margin-right: 10px; font-weight: 400; color: #333; }
+
+  /* 明细表格 */
+  .twrap { overflow-x: auto; border: 1px solid #e5e8ee; border-radius: 2px; }
+  table { width: 100%; min-width: 1080px; border-collapse: collapse; }
+  th {
+    height: 38px;
+    padding: 0 12px;
+    background: #f7f8fa;
+    border-right: 1px solid #eef0f4;
+    border-bottom: 1px solid #e5e8ee;
+    color: #555;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    padding: 8px 12px;
+    border-right: 1px solid #eef0f4;
+    border-bottom: 1px solid #eef0f4;
+    color: #333;
+    vertical-align: middle;
+  }
+  th:last-child, td:last-child { border-right: 0; }
+  tr.product td { height: 58px; }
+  .exp { display: inline-block; width: 12px; margin-right: 8px; color: #999; cursor: pointer; }
+  .thumb {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 2px;
+    background: #b79a6b;
+    color: #fdf6e9;
+    font-size: 9px;
+    line-height: 1.15;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .thumb b { font-size: 12px; font-weight: 600; }
+  td.proc { position: relative; overflow: hidden; font-weight: 600; }
+  td.proc.group { background: #fcfcfd; }
+  .ribbon {
+    position: absolute;
+    right: -26px;
+    top: 50%;
+    width: 78px;
+    height: 18px;
+    background: #2f76cc;
+    color: #fff;
+    font-size: 10px;
+    line-height: 18px;
+    text-align: center;
+    transform: translateY(-50%) rotate(-45deg);
+    pointer-events: none;
+  }
+
+  /* 调产记录 / 操作日志 */
+  .rtable { width: 100%; border-collapse: collapse; }
+  .rtable th, .rtable td { border: 1px solid #eef0f4; }
+  .logs { padding: 2px 6px; }
+  .log { position: relative; padding: 0 0 16px 20px; border-left: 1px solid #e5e8ee; margin-left: 5px; }
+  .log:last-child { border-left-color: transparent; }
+  .log::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2f76cc;
+  }
+  .log .t { color: #8a909c; font-size: 12px; }
+  .log .c { color: #333; margin-top: 2px; }
+
+  /* 轻提示 */
+  #__toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    z-index: 99;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(35, 37, 63, .92);
+    color: #fff;
+    font-size: 12.5px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  #__toast.show { opacity: 1; }
+
+  /* 弹窗（与 sys-dispatch-order.html 同构；角标 .chip 复用本页样式） */
+  .dlg-mask { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, .45); }
+  .dlg-mask.open { display: flex; }
+  .dlg { width: 460px; max-width: 94vw; max-height: 88vh; background: #fff; border-radius: 3px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); display: flex; flex-direction: column; }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #e5e8ee; font-size: 14px; font-weight: 600; }
+  .dlg-close { border: 0; background: transparent; color: #8a909c; font-size: 20px; line-height: 1; cursor: pointer; }
+  .dlg-body { padding: 16px; overflow: auto; }
+  .dlg-foot { display: flex; justify-content: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #e5e8ee; }
+  .quick-radio { display: flex; gap: 28px; justify-content: center; padding: 8px 0 16px; font-size: 13px; }
+  .quick-radio label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .dlg textarea { width: 100%; min-height: 72px; padding: 8px; border: 1px solid #d9dee6; border-radius: 2px; font: inherit; color: #333; resize: vertical; }
+  .dlg-sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; font-size: 13.5px; font-weight: 600; }
+  .dlg-sec::before { content: ""; width: 4px; height: 14px; border-radius: 1px; background: #2f76cc; }
+  .dlg-sec:first-child { margin-top: 2px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:disabled:hover { border-color: #dcdfe6; color: #555; }
+  .btn.primary:disabled:hover { background: #2f76cc; border-color: #2f76cc; color: #fff; }
+</style>
+  <link rel="stylesheet" href="ui-color-tokens.css">
+  <link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+  <link rel="stylesheet" href="workshop-product-view.css?v=20261217-task8">
+</head>
+<body class="ws-product-layout">
+<div class="page ws-page">
+
+  <div class="ptabs">
+    <a class="ptab" data-tab="day" href="workshop-schedule-list.html">今日排产</a>
+    <a class="ptab" data-tab="history" href="workshop-schedule-history.html">历史排产</a>
+  </div>
+
+  <div class="card toolbar ws-filter-card">
+    <div class="filters">
+      <label class="f"><span>产品名称</span><input id="fProductName" type="text" placeholder="请输入"></label>
+      <label class="f"><span>产品编码</span><input id="fProductCode" type="text" placeholder="请输入"></label>
+      <label class="f"><span>生产车间</span>
+        <select id="fWorkshop"><option value="">请选择</option><option>打砂</option><option>喷砂</option><option>执模</option><option>压光</option><option>车花</option><option>字印</option></select>
+      </label>
+      <label class="f"><span>状态</span>
+        <select id="fStatus"><option value="">请选择</option><option>待审核</option><option>已审核</option><option>不通过</option><option>未完成</option><option>已完成</option><option>已清除</option></select>
+      </label>
+      <label class="f"><span>排产日期</span>
+        <span class="datebox">
+          <input type="text" placeholder="请选择开始时间">
+          <button type="button" class="x" aria-label="清空">×</button>
+        </span>
+        <span class="date-sep">~</span>
+        <span class="datebox">
+          <input type="text" placeholder="请选择结束时间">
+          <button type="button" class="x" aria-label="清空">×</button>
+        </span>
+      </label>
+      <button type="button" class="btn primary" id="btnSearch">
+        <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        搜索
+      </button>
+      <button type="button" class="btn" id="btnReset">重置</button>
+      <span class="grow"></span>
+      <button type="button" class="btn primary" data-act="new">＋ 新增排产</button>
+    </div>
+
+    <div class="listbar">
+      <label class="chk"><input type="checkbox" id="checkAll"><span id="dataCount">共6条数据</span></label>
+      <span class="pager">1/1</span>
+      <span class="seltext">已选：<b id="selCount">0</b></span>
+      <a class="link" id="clearSel">清空选项</a>
+      <a class="link" id="comboQuery">组合查询</a>
+    </div>
+  </div>
+
+  <div class="main ws-workspace">
+    <div class="cards ws-cards" id="cards"><!-- 产品卡片由 workshop-product-view.js 渲染 --></div>
+
+    <div class="detail card ws-detail-card">
+      <div class="dhead">
+        <div class="dtabs">
+          <button type="button" class="dtab on" data-panel="basic">基本信息</button>
+          <button type="button" class="dtab" data-panel="records">调产记录</button>
+          <button type="button" class="dtab" data-panel="logs">操作日志</button>
+        </div>
+        <div class="dacts">
+          <span id="stateActs" style="display:inline-flex;gap:8px"></span>
+          <button type="button" class="btn danger" id="delAct" style="display:none" data-act="del">
+            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            删除
+          </button>
+        </div>
+      </div>
+
+      <div class="panel on" data-panel="basic" id="wsBasicPane"><!-- 产品维度排产信息与工序明细 --></div>
+
+      <div class="panel" data-panel="records">
+        <h3 class="sec">调产信息</h3>
+        <div class="ws-ar-list" id="adjustRecordsBody"></div>
+      </div>
+
+      <div class="panel" data-panel="logs">
+        <h3 class="sec">操作日志</h3>
+        <div class="logs">
+          <div class="log"><div class="t">2026-12-02 10:24:18 · 操作人：张三</div><div class="c">编辑排产单 PC202612010008</div></div>
+          <div class="log"><div class="t">2026-12-01 16:08:05 · 操作人：张三</div><div class="c">审核通过</div></div>
+          <div class="log"><div class="t">2026-11-30 09:12:44 · 操作人：李四</div><div class="c">新增排产单</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 审核弹窗：与 sys-dispatch-order.html #dlg-audit 同构，走 window.__ws -->
+<div class="dlg-mask" id="dlg-audit">
+  <div class="dlg">
+    <div class="dlg-head"><span>审核提示</span><button type="button" class="dlg-close" onclick="window.__ws.close()">×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">审核结果</div>
+      <div class="quick-radio">
+        <label><input type="radio" name="wsAuditResult" value="pass" checked>通过</label>
+        <label><input type="radio" name="wsAuditResult" value="reject">不通过</label>
+      </div>
+      <div class="dlg-sec">审核处理</div>
+      <textarea placeholder="请输入不通过原因（选填）"></textarea>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" onclick="window.__ws.close()">关闭</button>
+      <button type="button" class="btn primary" onclick="window.__ws.submit('audit')">确定</button>
+    </div>
+  </div>
+</div>
+<!-- 取消审核确认弹窗：文案确认，关闭/确定 -->
+<div class="dlg-mask" id="dlg-cancel-audit">
+  <div class="dlg">
+    <div class="dlg-head"><span>取消审核提示</span><button type="button" class="dlg-close" onclick="window.__ws.close()">×</button></div>
+    <div class="dlg-body">
+      <div class="dlg-sec">确认操作</div>
+      <div style="font-size:13px;color:#555;padding:2px 0 8px">确认取消审核？取消后状态变为不通过。</div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" onclick="window.__ws.close()">关闭</button>
+      <button type="button" class="btn primary" onclick="window.__ws.submit('cancelAudit')">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="ui-standard.js"></script>
+<script src="ws-schedule.js?v=20261217-task3"></script>
+<script src="workshop-product-view.js?v=20261217-task8"></script>
+<script>
+(function () {
+  var mode = document.documentElement.getAttribute("data-page") || "day";
+  document.querySelectorAll(".ptab").forEach(function (a) {
+    a.classList.toggle("on", a.getAttribute("data-tab") === mode);
+  });
+
+  var W = window.WsSchedule;
+  W.migrateLegacy();
+
+  var toastEl = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.id = "__toast";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastEl.__timer);
+    toastEl.__timer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  /* ===== 卡片渲染（数据来自 ws-schedule.js，localStorage: ws_sched_v1） ===== */
+  var cardsWrap = document.getElementById("cards");
+  var selCount = document.getElementById("selCount");
+  var dataCount = document.getElementById("dataCount");
+  var checkAll = document.getElementById("checkAll");
+  var stateActs = document.getElementById("stateActs");
+  var delAct = document.getElementById("delAct");
+  var statusSel = document.getElementById("fStatus");
+
+  var activeNo = null;    // 当前选中排产单
+  var activeKey = null;   // 当前选中产品卡片（同单多产品时独立联动）
+  var filterName = "";
+  var filterCode = "";
+  var filterWorkshop = "";
+  var checkedNos = [];    // 勾选编号（仅 未完成 可勾选）
+  var filterStatus = "";  // 状态筛选
+
+  function visibleItems() {
+    var filters = { name: filterName, code: filterCode, workshop: filterWorkshop };
+    return W.history().filter(function (it) {
+      return window.WorkshopProductView.matchesHistoryStatus(it, filterStatus) && window.WorkshopProductView.matches(it, filters);
+    }).slice().sort(function (a, b) {
+        var byDate = String(b.date || "").localeCompare(String(a.date || ""));
+        return byDate || String(b.no || "").localeCompare(String(a.no || ""));
+      });
+  }
+
+  function syncSel() {
+    // 历史页只读，不提供勾选或清除。
+    checkedNos = [];
+    Array.prototype.forEach.call(cardsWrap.querySelectorAll(".ck"), function (box) {
+      box.checked = false;
+      box.disabled = true;
+    });
+    selCount.textContent = checkedNos.length;
+    renderStateActs();
+    var boxes = Array.prototype.slice.call(cardsWrap.querySelectorAll(".ck")).filter(function (b) { return !b.disabled; });
+    checkAll.checked = boxes.length > 0 && boxes.every(function (b) { return b.checked; });
+  }
+
+  function bindCards() {
+    Array.prototype.forEach.call(cardsWrap.querySelectorAll(".pd-product-card"), function (c) {
+      var no = c.getAttribute("data-no");
+      c.addEventListener("click", function (e) {
+        if (e.target.classList.contains("ck") || e.target.closest("[data-ws-product-code]")) return;
+        activeNo = no;
+        activeKey = c.getAttribute("data-card-key");
+        Array.prototype.forEach.call(cardsWrap.querySelectorAll(".pd-product-card"), function (x) {
+          x.classList.toggle("on", x === c);
+        });
+        renderDetail();
+      });
+      var ck = c.querySelector(".ck");
+      if (ck && !ck.disabled) {
+        ck.addEventListener("change", function () {
+          var i = checkedNos.indexOf(no);
+          if (ck.checked && i < 0) checkedNos.push(no);
+          if (!ck.checked && i >= 0) checkedNos.splice(i, 1);
+          syncSel();
+        });
+      }
+    });
+  }
+
+  function renderCards() {
+    var items = visibleItems();
+    var cardCount = 0;
+    cardsWrap.innerHTML = items.map(function (it) {
+      var html = window.WorkshopProductView.cardHtml(it, { history: true, checked: checkedNos.indexOf(it.no) >= 0 });
+      cardCount += (html.match(/class="pd-product-card/g) || []).length;
+      return html;
+    }).join("");
+    dataCount.textContent = "共" + cardCount + "组产品 / " + items.length + "张排产单";
+    bindCards();
+    if (!items.some(function (x) { return x.no === activeNo; })) {
+      activeNo = items.length ? items[0].no : null;
+      activeKey = null;
+    }
+    if (activeNo) {
+      var current = W.findHistory(activeNo);
+      if (current && (!activeKey || !window.WorkshopProductView.hasKey(current, activeKey))) {
+        activeKey = window.WorkshopProductView.firstKey(current);
+      }
+      var on = activeKey ? cardsWrap.querySelector('[data-card-key="' + CSS.escape(activeKey) + '"]') : null;
+      if (on) on.classList.add("on");
+    }
+    syncSel();
+  }
+
+  /* ===== 详情区：按所选卡片状态渲染操作按钮（行内 onclick → window.__ws，与 dispatch-order-sync.js 同构） ===== */
+  function renderStateActs() {
+    delAct.style.display = "none";
+    // 历史原单与已清除结存均为只读留痕。
+    stateActs.innerHTML = "";
+  }
+
+  function renderDetail() {
+    var it = activeNo ? W.findHistory(activeNo) : null;
+    if (it) {
+      if (!activeKey || !window.WorkshopProductView.hasKey(it, activeKey)) activeKey = window.WorkshopProductView.firstKey(it);
+    }
+    window.WorkshopProductView.render(it, activeKey, { history: true });
+    renderStateActs();
+  }
+
+  /* ===== 弹窗控制：window.__ws = {open, close, submit} ===== */
+  function closeAll() {
+    Array.prototype.forEach.call(document.querySelectorAll(".dlg-mask"), function (m) { m.classList.remove("open"); });
+  }
+  function openDlg(id) {
+    closeAll();
+    var m = document.getElementById(id);
+    if (!m) return;
+    // 打开时重置：默认「通过」+ 清空意见
+    var pass = m.querySelector('input[name="wsAuditResult"][value="pass"]');
+    if (pass) pass.checked = true;
+    var ta = m.querySelector("textarea");
+    if (ta) ta.value = "";
+    m.classList.add("open");
+  }
+  function submit(kind) {
+    if (!activeNo) { toast("请先在左侧选择排产单"); return; }
+    if (kind === "roll") {
+      toast("历史记录仅用于追溯；请在今日排产中清除有效结存");
+    }
+  }
+  window.__ws = { open: openDlg, close: closeAll, submit: submit };
+
+  // 遮罩点击关闭（仅点遮罩本身，点弹窗内不关闭）+ ESC 关闭 —— 与样板一致
+  Array.prototype.forEach.call(document.querySelectorAll(".dlg-mask"), function (m) {
+    m.addEventListener("click", function (e) { if (e.target === m) closeAll(); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
+
+  /* ===== 状态筛选 ===== */
+  document.getElementById("btnSearch").addEventListener("click", function () {
+    filterStatus = statusSel.value || "";
+    filterName = document.getElementById("fProductName").value.trim().toLowerCase();
+    filterCode = document.getElementById("fProductCode").value.trim().toLowerCase();
+    filterWorkshop = document.getElementById("fWorkshop").value;
+    var firstVisible = visibleItems()[0];
+    if (firstVisible && (!activeNo || !visibleItems().some(function (x) { return x.no === activeNo; }))) {
+      activeNo = firstVisible.no;
+      activeKey = window.WorkshopProductView.firstKey(firstVisible);
+    }
+    renderCards();
+    renderDetail();
+    toast("查询完成");
+  });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    document.querySelectorAll(".filters input").forEach(function (i) { i.value = ""; });
+    document.querySelectorAll(".filters select").forEach(function (s) { s.selectedIndex = 0; });
+    filterStatus = "";
+    filterName = filterCode = filterWorkshop = "";
+    renderCards();
+    renderDetail();
+    toast("已重置查询条件");
+  });
+  document.querySelectorAll(".datebox .x").forEach(function (b) {
+    b.addEventListener("click", function () { b.parentNode.querySelector("input").value = ""; });
+  });
+
+  /* ===== 列表统计区 ===== */
+  checkAll.addEventListener("change", function () {
+    Array.prototype.forEach.call(cardsWrap.querySelectorAll(".pd-product-card"), function (c) {
+      var ck = c.querySelector(".ck");
+      if (!ck || ck.disabled) return;
+      ck.checked = checkAll.checked;
+      var no = c.getAttribute("data-no");
+      var i = checkedNos.indexOf(no);
+      if (checkAll.checked && i < 0 && checkedNos.indexOf(no) < 0) checkedNos.push(no);
+      if (!checkAll.checked && i >= 0) checkedNos.splice(i, 1);
+    });
+    syncSel();
+  });
+  document.getElementById("clearSel").addEventListener("click", function () {
+    checkedNos = [];
+    Array.prototype.forEach.call(cardsWrap.querySelectorAll(".ck"), function (b) { b.checked = false; });
+    checkAll.checked = false;
+    syncSel();
+    toast("已清空选项");
+  });
+  document.getElementById("comboQuery").addEventListener("click", function () {
+    toast("打开组合查询面板（原型演示）");
+  });
+
+  /* 详情页签 */
+  document.querySelectorAll(".dtab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".dtab").forEach(function (x) { x.classList.toggle("on", x === btn); });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.classList.toggle("on", p.getAttribute("data-panel") === btn.getAttribute("data-panel"));
+      });
+    });
+  });
+
+  /* 详情操作按钮（删除保持原有演示行为；审核/取消审核/滚存由状态按钮接管） */
+  document.querySelectorAll("[data-act]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var act = btn.getAttribute("data-act");
+      if (act === "new") return; /* 由 schedule-workbench.js 打开新增排产工作台 */
+      else if (act === "del") {
+        var ok = window.confirm("删除确认：确定要删除这条排产记录吗？删除后不可恢复。");
+        if (ok) toast("已删除该排产记录（原型演示）");
+      }
+    });
+  });
+
+  /* 排产工作台确认后实时刷新；跨窗口 localStorage 变更也同步 */
+  function refreshFromWorkbench(selectNew) {
+    W.reload();
+    if (selectNew && mode === "day") {
+      var added = W.today().filter(function (x) { return x.workbench; })
+        .sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); })[0];
+      if (added) activeNo = added.no;
+    }
+    renderCards();
+    renderDetail();
+  }
+  window.addEventListener("schedule-records-changed", function () { refreshFromWorkbench(true); });
+  window.addEventListener("storage", function (e) {
+    if (e.key === W.KEY) refreshFromWorkbench(false);
+  });
+
+  /* 初始渲染：默认选中第一张产品卡片；携带排产单号时定位到对应记录 */
+  var wantedNo = new URLSearchParams(location.search).get("no");
+  var first = visibleItems()[0];
+  activeNo = first ? first.no : null;
+  activeKey = first ? window.WorkshopProductView.firstKey(first) : null;
+  if (wantedNo) {
+    var target = visibleItems().filter(function (it) { return it.no === wantedNo; })[0];
+    if (target) {
+      activeNo = target.no;
+      activeKey = window.WorkshopProductView.firstKey(target);
+    }
+  }
+  renderCards();
+  renderDetail();
+  if (activeKey) {
+    var activeCard = cardsWrap.querySelector('[data-card-key="' + CSS.escape(activeKey) + '"]');
+    if (activeCard) activeCard.scrollIntoView({ block: "nearest" });
+  }
+})();
+</script>
+  <script src="schedule-workbench.js?v=20261217-sched23"></script>
+  <script>
+    document.querySelector('[data-act="new"]').addEventListener("click", function () {
+      ScheduleWorkbench.open({ source: "车间排产" });
+    });
+  </script>
+  <!-- 产品卡片由数据动态渲染，旧版静态文字编辑抽屉不再适用于本页 -->
+
+</body>
+</html>

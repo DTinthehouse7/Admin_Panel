@@ -3,115 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>客户订单</title>
-<link rel="stylesheet" href="process-product-cards.css?v=20261214-task2">
-<link rel="stylesheet" href="order-proto.css?v=20261215-pv2">
-<link rel="stylesheet" href="record-card.css?v=20261214-cust1">
-<link rel="stylesheet" href="proto-ui.css">
-<script>window.__WS_SERVER_DATE__="2026-12-16";</script></head>
+<link rel="stylesheet" href="/pages/ui-color-tokens.css">
+<link rel="stylesheet" href="/pages/process-product-cards.css?v=20261217-task10">
+<link rel="stylesheet" href="/pages/order-proto.css?v=20261215-pv2">
+<link rel="stylesheet" href="/pages/record-card.css?v=20261217-clean1">
+<link rel="stylesheet" href="/pages/proto-ui.css?v=20261215-co2a">
+</head>
 <body>
-<div class="ptabs">
-  <div class="ptab on">客户订单</div>
-  <div class="ptab">订单查询</div>
-</div>
-
-<div class="card toolbar">
-  <div class="filters">
-    <label class="f"><span>客户单号</span><input type="text" placeholder="输入客户单号"></label>
-    <label class="f"><span>产品名称</span><input type="text" placeholder="输入产品名称"></label>
-    <label class="f"><span>订单日期</span>
-      <span class="datebox"><input type="text" placeholder="请选择开始时间"><button type="button" class="x">×</button></span>
-      <span class="date-sep">~</span>
-      <span class="datebox"><input type="text" placeholder="请选择结束时间"><button type="button" class="x">×</button></span>
-    </label>
-    <button type="button" class="btn primary" id="btnSearch">搜索</button>
-    <button type="button" class="btn" id="btnReset">重置</button>
-    <span class="grow"></span>
-    <button type="button" class="btn primary" data-dialog="new">＋ 新增</button>
-    <button type="button" class="btn" id="btnBatchAuditOrders" data-dialog="audit">批量审核</button>
-    <button type="button" class="btn" data-dialog="import">导入</button>
-    <button type="button" class="btn" data-toast="导出">导出</button>
-  </div>
-  <div class="listbar">
-    <label class="chk"><input type="checkbox" id="checkAll"><span>全选</span></label>
-    <span>共3763条数据</span>
-    <span>1/89</span>
-    <span class="seltext">已选：<b id="selCount">0</b></span>
-    <a class="link" id="clearSel">清空选项</a>
-  </div>
-</div>
-
-<div class="main">
-  <div class="cards" id="cards">
-    <div class="card-item on">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">PJ3000105261200009</span><span class="chip green">已审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-08">交货日期：2026-12-08</span>
-        <span class="ci-f" title="订单件数：500">订单件数：500</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-    <div class="card-item">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">160128A0526120007</span><span class="chip green">已审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-06">交货日期：2026-12-06</span>
-        <span class="ci-f" title="订单件数：500">订单件数：500</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-    <div class="card-item">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">120069A0526120006</span><span class="chip green">已审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-05">交货日期：2026-12-05</span>
-        <span class="ci-f" title="订单件数：500">订单件数：500</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-    <div class="card-item">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">20261200526120005</span><span class="chip blue">待审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-09">交货日期：2026-12-09</span>
-        <span class="ci-f" title="订单件数：11">订单件数：11</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-    <div class="card-item">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">1200660526120004</span><span class="chip green">已审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-04">订单日期：2026-12-04</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-07">交货日期：2026-12-07</span>
-        <span class="ci-f" title="订单件数：100">订单件数：100</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-    <div class="card-item">
-      <input type="checkbox" class="ck">
-      <div class="ci-head"><span class="ci-no">1200420526120003</span><span class="chip green">已审核</span></div>
-      <div class="ci-grid">
-        <span class="ci-f" title="订单日期：2026-12-02">订单日期：2026-12-02</span>
-        <span class="ci-f" title="客户名称：安盛华集团">客户名称：安盛华集团</span>
-        <span class="ci-f" title="交货日期：2026-12-05">交货日期：2026-12-05</span>
-        <span class="ci-f" title="订单件数：100">订单件数：100</span>
-      </div>
-      <span class="warn">▲</span>
-    </div>
-  </div>
-
-  <div class="detail card" id="detail"></div>
-</div>
+<div id="app"></div>
 
 <div class="dlg-mask" id="dlg-audit">
   <div class="dlg">
@@ -302,13 +201,11 @@
   </div>
 </div>
 
-<script src="ui-standard.js"></script>
-<script src="store.js?v=20261214-cust2"></script>
-<script src="proto-ui.js"></script>
-<script src="order-proto.js?v=20261214-cust1"></script>
-<script src="record-card.js?v=20261214-cust1"></script>
-<script src="order-seed.js?v=20261215-vue1"></script>
-<script src="card-detail.js?v=20261215-vue1"></script>
-<script src="customer-order-dialogs.js?v=20261215-pv1"></script>
+<script src="/pages/ui-standard.js"></script>
+<script src="/pages/store.js?v=20261217-clean1"></script>
+<script src="/pages/proto-ui.js"></script>
+<script src="/pages/record-card.js?v=20261217-clean1"></script>
+<script src="/pages/order-seed.js?v=20261217-task12"></script>
+<script type="module" src="/src/entries/customer-order.js"></script>
 </body>
 </html>

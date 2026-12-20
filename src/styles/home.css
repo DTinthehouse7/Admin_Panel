@@ -1,0 +1,52 @@
+/* ---------- 首页面板 ---------- */
+.home-panel {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: #f5f6fa;
+  padding: 26px 30px 40px;
+  display: none;
+}
+.home-panel.show { display: block; }
+.home-head { margin-bottom: 20px; }
+.home-head h1 { margin: 0 0 6px; font-size: 22px; color: var(--text-main); }
+.home-head p { margin: 0; color: #8a90a8; font-size: 13px; }
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.home-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 10px rgba(35,37,63,.06);
+  border: 1px solid #eceef6;
+}
+.home-card h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-card .count { font-size: 12px; color: #9aa0b8; font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: #f1f4fb;
+  color: #4a5670;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+}
+.chip:hover { background: var(--accent); color: #fff; }
+.chip.done { background: #e8f3ff; color: var(--accent); }
+.chip.done:hover { background: var(--accent); color: #fff; }
+.chip.muted { background: #f6f7fa; color: #b0b6c8; cursor: default; }
+.chip.muted:hover { background: #f6f7fa; color: #b0b6c8; }
+.chip .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: middle; opacity: .7; }

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN" data-page="sys-process" data-fill="1" data-custom="1"><head><meta charset="utf-8"><meta name="viewport" content="width=1680"><title>工序派发（系统截图）</title><link rel="stylesheet" href="ui-color-tokens.css">
+<link rel="stylesheet" href="sys-ui.css">
+<link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+</head><body>
+<div class="page pd-page">
+  <div class="card pd-filter-card">
+    <div class="filters">
+      <div class="field"><span>派发单号</span><input placeholder="请输入派发单号"></div>
+      <div class="field"><span>审核状态</span><select><option>请选择</option></select></div>
+      <div class="field"><span>派发日期</span><input placeholder="请选择开始时间"><span class="muted">--</span><input placeholder="请选择结束时间"></div>
+      <span class="link">扩展搜索 ⌄</span>
+      <button class="btn primary">搜索</button>
+      <button class="btn">重置</button>
+      <div class="grow"></div>
+      <button class="btn primary" type="button" data-open-workbench="outsource">+ 新增</button>
+      <button class="btn">批量审核</button>
+    </div>
+  </div>
+
+  <div class="pd-workspace">
+    <aside id="process-product-panel">
+      <div class="pd-list-toolbar">
+        <label class="pd-select-all-label"><input type="checkbox" class="pd-select-all">全选</label>
+        <span class="muted">共 <span id="pdTotalCount">9</span> 组，已选 <b class="blue" id="selCount">0</b> 组</span>
+        <span class="link" id="pd-clear-selection">清空选项</span>
+      </div>
+      <div class="pd-product-list" id="process-product-cards" role="listbox" aria-label="产品卡片列表"></div>
+    </aside>
+
+    <section class="pd-detail-col">
+      <div class="card pd-detail-card">
+        <div class="tabs pd-detail-tabs">
+          <button class="tab on" data-pane="base">基本信息</button>
+          <button class="tab" data-pane="delivery">交货信息</button>
+          <button class="tab" data-pane="cancel">取消信息</button>
+          <button class="tab" data-pane="return">退货信息</button>
+          <button class="tab" data-pane="log">操作日志</button>
+          <button class="btn primary sm" style="margin-left:auto;margin-bottom:6px;" data-open-production-order>生产单</button>
+          <button class="btn sm" style="margin-bottom:6px;" type="button" data-open-cancel-dispatch>⊗ 取消派发</button>
+          <button class="btn sm" style="margin-bottom:6px;">⊗ 取消审核</button>
+          <button class="btn sm" style="margin-bottom:6px;display:none;" type="button" data-open-return-handle>退货处理</button>
+        </div>
+        <div class="pd-detail-body">
+          <div class="pane on" data-pane="base" id="pd-basic-pane"></div>
+          <div class="pane" data-pane="delivery" id="pd-delivery-pane"></div>
+          <div class="pane" data-pane="cancel" id="pd-cancel-pane"></div>
+          <div class="pane" data-pane="return" id="pd-return-pane"></div>
+          <div class="pane" data-pane="log"><div class="empty">暂无数据（原型演示）</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="schedule-workbench.js?v=20261217-sched23"></script>
+<script src="outsource-workbench.js?v=20261214-outsource11"></script>
+<script src="sys-ui.js"></script>
+<script src="ui-standard.js"></script>
+<script src="process-product-cards.js?v=20261217-task14"></script>
+<script src="process-product-detail.js?v=20261217-task12"></script>
+<script>
+(function () {
+  var btn = document.querySelector("[data-open-production-order]");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    if (window.OutsourceWorkbench && window.OutsourceWorkbench.openAnalysis) {
+      window.OutsourceWorkbench.openAnalysis();
+    }
+  });
+})();
+</script></body></html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="process-dispatch" data-fill="1" data-custom="1">
+<head>
+<meta charset="utf-8">
+<title>工序派发</title>
+<link rel="stylesheet" href="order-proto.css">
+<link rel="stylesheet" href="record-card.css?v=20261217-clean1">
+<link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+<style>
+/* 全屏「工序派发」新增弹层（按系统截图还原） */
+.fs-mask { position: fixed; inset: 0; z-index: 60; background: #fff; display: none; flex-direction: column; }
+.fs-mask.open { display: flex; }
+.fs-bar { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #eef1f5; }
+.fs-bar .fs-x { font-size: 18px; color: #1f2329; cursor: pointer; background: none; border: none; }
+.fs-bar .fs-t { font-size: 16px; font-weight: 600; color: #1f2329; }
+.fs-bar .fs-close { margin-left: auto; font-size: 13px; color: #1f2329; cursor: pointer; background: none; border: none; }
+.fs-filters { display: flex; align-items: center; gap: 14px; padding: 14px 18px; flex-wrap: wrap; }
+.fs-filters .lab { font-size: 13px; color: #4b5362; }
+.fs-filters input, .fs-filters select { height: 32px; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 10px; font-size: 13px; color: #1f2329; background: #fff; outline: none; }
+.fs-filters input { width: 150px; }
+.fs-filters select { min-width: 130px; }
+.fs-filters .btn.green { background: #1d9d5a; color: #fff; border-color: #1d9d5a; }
+.fs-band { background: #dfe3fb; color: #1f2329; text-align: center; font-size: 13px; padding: 8px 0; margin: 0 18px; }
+.fs-body { flex: 1; min-height: 0; overflow: auto; padding: 0 18px 18px; }
+.fs-table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+.fs-table th { background: #f6f8fb; color: #1f2329; font-weight: 500; padding: 8px 6px; border: 1px solid #eef1f5; text-align: center; }
+.fs-table td { border: 1px solid #eef1f5; padding: 8px 6px; text-align: center; color: #1f2329; vertical-align: middle; overflow: hidden; }
+.fs-table td.vd { background: #fafbfd; }
+.fs-vname { color: #1d66ff; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-vsub { color: #4b5362; font-size: 12px; margin-top: 4px; line-height: 1.6; }
+.fs-blue { color: #1d66ff; }
+.fs-orange { color: #f08a24; }
+.fs-green { color: #1d9d5a; }
+.fs-act { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; background: #2f76cc; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+.fs-act svg { width: 11px; height: 11px; fill: #fff; }
+.fs-circle { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #1d66ff; border-radius: 50%; color: #1d66ff; font-size: 11px; }
+.fs-spec { display: inline-block; border: 1px solid #f0c48a; background: #fffaf2; color: #1f2329; border-radius: 3px; padding: 2px 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-spec.none { border-color: #f0c48a; color: #f08a24; background: #fff; }
+.fs-inp { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; height: 28px; border: 1px solid #dcdfe6; border-radius: 3px; text-align: center; font-size: 12.5px; outline: none; }
+.fs-date { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #dcdfe6; border-radius: 3px; padding: 0 6px; height: 28px; font-size: 12.5px; color: #1f2329; }
+.fs-date svg { width: 13px; height: 13px; fill: #8a909c; flex: none; }
+.fs-link { color: #1d66ff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="toptabs">
+  <span class="toptab home">首页</span>
+  <span class="toptab">客户订单 ×</span>
+  <span class="toptab">派发订单 ×</span>
+  <span class="toptab">车间排产 ×</span>
+  <span class="toptab on">工序派发 ×</span>
+</div>
+
+<div class="ptabs">
+  <div class="ptab on">工序派发</div>
+  <div class="ptab">派发查询</div>
+</div>
+
+<div class="card toolbar">
+  <div class="filters">
+    <label class="f"><span>派发单号</span><input type="text" placeholder="输入派发单号"></label>
+    <label class="f"><span>派发状态</span>
+      <select><option value="">请选择</option><option>已审核</option><option>待审核</option><option>已驳回</option></select>
+    </label>
+    <label class="f"><span>排产日期</span>
+      <span class="datebox"><input type="text" placeholder="请选择开始时间"><button type="button" class="x">×</button></span>
+      <span class="date-sep">~</span>
+      <span class="datebox"><input type="text" placeholder="请选择结束时间"><button type="button" class="x">×</button></span>
+    </label>
+    <button type="button" class="btn primary" id="btnSearch">搜索</button>
+    <button type="button" class="btn" id="btnReset">重置</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" onclick="window.__fsOpen()">＋ 新增</button>
+    <button type="button" class="btn" data-toast="批量审核">批量审核</button>
+  </div>
+  <div class="listbar">
+    <label class="chk"><input type="checkbox" id="checkAll"><span>全选</span></label>
+    <span>共349条数据</span>
+    <span>1/18</span>
+    <span class="seltext">已选：<b id="selCount">0</b></span>
+    <a class="link" id="clearSel">清空选项</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="cards" id="cards">
+    <div class="card-item on">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202612040003</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-04">派发日期：2026-12-04</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市一佳珠宝有限公司">加工商：深圳市一佳珠宝有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202612040001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-04">派发日期：2026-12-04</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202612030001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-03">派发日期：2026-12-03</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202612020001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-02">派发日期：2026-12-02</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202612030002</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-11-30">派发日期：2026-11-30</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202611260012</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-11-28">派发日期：2026-11-28</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202611250002</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-11-25">派发日期：2026-11-25</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">FH202611250001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-11-25">派发日期：2026-11-25</span>
+        <span class="ci-f" title="预交日期：2026-12-04(0天)">预交日期：2026-12-04(0天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+  </div>
+
+  <div class="detail card" id="detail"></div>
+</div>
+
+<!-- 全屏「工序派发」新增弹层：按系统截图还原为真实 HTML -->
+<div class="fs-mask" id="fs-dispatch">
+  <div class="fs-bar">
+    <button type="button" class="fs-x" onclick="window.__fsClose()">✕</button>
+    <span class="fs-t">工序派发</span>
+    <button type="button" class="fs-close" onclick="window.__fsClose()">关闭</button>
+  </div>
+  <div class="fs-filters">
+    <span class="lab">产品信息</span><input placeholder="请输入产品信息">
+    <span class="lab">可派筛选</span><select><option>未选择</option><option>全部可派</option><option>仅可派</option></select>
+    <span class="lab">加工工序</span><select><option>已选 9/9 项</option></select>
+    <span class="lab">加工商</span><select><option>已选 10/10 项</option></select>
+    <button type="button" class="btn primary">🔍 搜索</button>
+    <button type="button" class="btn green">确定派发</button>
+    <button type="button" class="btn primary">重置</button>
+  </div>
+  <div class="fs-band">派发工序</div>
+  <div class="fs-body">
+    <table class="fs-table">
+      <thead><tr>
+        <th style="width:44px">序号</th><th style="width:150px">加工商</th><th style="width:52px">更换</th>
+        <th style="width:92px">产品编码</th><th>产品名称</th><th style="width:70px">字印</th><th style="width:150px">规格信息</th>
+        <th style="width:100px">生产要求</th><th style="width:118px">派发工序</th><th style="width:80px">委外类型</th><th style="width:64px">工序序号</th>
+        <th style="width:64px">待交货</th><th style="width:68px">计划可派</th><th style="width:68px">实际可派</th>
+        <th style="width:80px">派发数量</th><th style="width:96px">未完成订单件数</th><th style="width:118px">预计到貨日期</th><th style="width:52px">天数</th>
+      </tr></thead>
+      <tbody id="fsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* 打开弹层时隐藏外壳顶栏/面包屑/侧栏，让弹层铺满整个窗口；关闭时恢复 */
+  function chrome(hide) {
+    try {
+      if (window.parent === window) return;
+      var d = window.parent.document;
+      [".sidebar", ".topbar", ".crumb"].forEach(function (s) {
+        var el = d.querySelector(s);
+        if (el) el.style.display = hide ? "none" : "";
+      });
+      var ct = d.getElementById("content");
+      if (ct) ct.style.padding = hide ? "0" : "";
+      try { window.parent.dispatchEvent(new Event("resize")); } catch (e) {}
+    } catch (e) {}
+  }
+  window.__fsOpen = function () {
+    document.getElementById("fs-dispatch").classList.add("open");
+    chrome(true);
+  };
+  window.__fsClose = function () {
+    document.getElementById("fs-dispatch").classList.remove("open");
+    chrome(false);
+  };
+  var ACT = '<span class="fs-act"><svg viewBox="0 0 24 24"><path d="M3 3v8h8V3H3zm10 0v8h8V3h-8zM3 13v8h8v-8H3zm10 0v8h8v-8h-8z"/></svg></span>';
+  var CAL = '<span class="fs-date"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>2026-12-05</span>';
+  var groups = [
+    { name: "深圳市兄弟铸造珠宝有限公司", sub: ["实际可派: 0件", "派发件数: 0件"], rows: [
+      ["PJ1030018", "纹路扣", null, "倒模", 0, 0, 0, 27],
+      ["120071", "CNC车花啤模葫芦吊坠", null, "红蜡3D打印", 10, 0, 0, 300],
+      ["130142", "CNC车花蕾丝元宝吊坠", "面宽: 3.0毫米 * 圈口: 6#", "委外半成品", 182, 0, 0, 312],
+      ["120065", "CNC车花方形糖豆吊坠", "长度: 7.6毫米 * 宽度: 2.15毫米", "委外半成品", 93, 0, 0, 100],
+      ["120068", "CNC车花啤模四叶草吊坠", "长度: 7.6毫米 * 宽度: 2.15毫米", "委外半成品", 358, 0, 0, 730],
+      ["120070", "CNC车花啤模爱心吊坠", null, "委外半成品", 90, 0, 0, 100],
+      ["130141", "CNC车花细网X秘密吊坠", "面宽: 3.0毫米 * 圈口: 6# * 长", "委外半成品", 0, 0, 0, 50]
+    ]},
+    { name: "深圳市盛世珠宝有限公司", sub: ["实际可派: 100件", "派发件数: 0件"], rows: [
+      ["120069", "CNC车花啤模星星吊坠", null, "委外半成品", 312, 0, 0, 286],
+      ["120042", "CNC车花方形糖吊坠", null, "委外半成品", 100, 0, 0, 100],
+      ["120069", "CNC车花啤模星星吊坠", "宽度: 10.7毫米 * 长度: 15.32毫", "委外半成品", 60, 0, 0, 91],
+      ["PJ30001", "270196迪士尼圣诞吊坠", null, "电铸", 250, 0, 100, 499],
+      ["PJ1010049", "270197礼品（有珐琅）", null, "珐琅", 0, 0, 0, 100],
+      ["PJ1010050", "270197妮米（有珐琅）", null, "珐琅", 0, 0, 0, 100]
+    ]}
+  ];
+  var no = 0, html = "";
+  groups.forEach(function (g) {
+    g.rows.forEach(function (r, i) {
+      no++;
+      html += "<tr><td>" + no + "</td>";
+      if (i === 0) {
+        html += '<td class="vd" rowspan="' + g.rows.length + '"><div class="fs-vname">' + g.name + "</div>" +
+          '<div class="fs-vsub">' + g.sub.join("<br>") + "</div></td>";
+      }
+      html += '<td><span class="fs-link">更换</span></td>' +
+        '<td class="fs-blue">' + r[0] + "</td>" +
+        "<td>" + r[1] + ACT + "</td>" +
+        "<td></td>" +
+        "<td>" + (r[2] ? '<span class="fs-spec">' + r[2] + "</span>" : '<span class="fs-spec none">无</span>') + "</td>" +
+        '<td><input class="fs-inp"></td>' +
+        "<td>" + r[3] + ACT + "</td>" +
+        "<td>" + (no <= 8 ? "全委外" : "部分委外") + "</td>" +
+        '<td><span class="fs-circle">1</span></td>' +
+        '<td class="fs-orange">' + r[4] + '</td><td class="fs-blue">' + r[5] + '</td><td class="fs-green">' + r[6] + "</td>" +
+        '<td><input class="fs-inp" value="0"></td>' +
+        "<td>" + r[7] + "</td>" +
+        "<td>" + CAL + "</td>" +
+        "<td>0</td></tr>";
+    });
+  });
+  document.getElementById("fsBody").innerHTML = html;
+})();
+</script>
+<script src="store.js"></script>
+<script src="record-card.js?v=20261217-clean1"></script>
+<script src="process-dispatch-sync.js?v=20261217-task12"></script>
+<script src="order-proto.js"></script>
+<script src="order-seed.js?v=20261217-task12"></script>
+<script src="card-detail.js?v=20261217-task12"></script>
+</body>
+</html>

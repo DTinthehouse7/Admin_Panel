@@ -1,0 +1,228 @@
+/* 客户订单 Vue 主从页：沿用 order-proto.css / process-product-cards.css 的视觉基线。 */
+html[data-page="customer-order"],
+html[data-page="customer-order"] body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html[data-page="customer-order"] #app {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.co-page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.co-page > .main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.co-page > .main > .cards {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.co-page > .main > .detail {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.co-page .detail > .dhead {
+  flex: 0 0 auto;
+}
+
+.co-page .detail > .panel.on {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.co-page .co-card {
+  position: relative;
+}
+
+.co-page .co-card > .ck {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  width: 13px;
+  height: 13px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.co-page .co-card .pd-status.chip-action {
+  cursor: pointer;
+}
+
+.co-page .co-card .co-pending {
+  cursor: pointer;
+}
+
+.co-page .dtab,
+.co-page .link,
+.co-page .stat-link {
+  cursor: pointer;
+}
+
+.co-page .info b {
+  min-width: 0;
+}
+
+#__toast {
+  position: fixed;
+  left: 50%;
+  top: 56px;
+  z-index: 12000;
+  max-width: min(720px, calc(100vw - 48px));
+  padding: 9px 18px;
+  border-radius: 4px;
+  background: rgba(31, 42, 56, 0.92);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#__toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ===== UI 色卡规范同步（客户订单） ===== */
+html[data-page="customer-order"] body {
+  background: var(--ui-surface-muted, #F1F3F5);
+  color: var(--ui-text, #2B3036);
+}
+html[data-page="customer-order"] .card { border-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .ptab { color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] .ptab:hover { color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .ptab.on { color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .ptab.on::after { background: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .f > span { color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] .f input,
+html[data-page="customer-order"] .f select { border-color: var(--ui-border-strong, #D4D9DF); color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .f input:focus,
+html[data-page="customer-order"] .f select:focus { border-color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] input[type="checkbox"],
+html[data-page="customer-order"] input[type="radio"] { accent-color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .btn { border-color: var(--ui-border-strong, #D4D9DF); color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] .btn:hover { border-color: var(--ui-blue, #038CD4); color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .btn.primary { background: var(--ui-blue, #038CD4); border-color: var(--ui-blue, #038CD4); color: #FFFFFF; }
+html[data-page="customer-order"] .btn.primary:hover { background: #0279B8; border-color: #0279B8; color: #FFFFFF; }
+html[data-page="customer-order"] .btn.danger { background: var(--ui-red, #ED1D21); border-color: var(--ui-red, #ED1D21); color: #FFFFFF; }
+html[data-page="customer-order"] .btn.danger:hover { background: #C91519; border-color: #C91519; color: #FFFFFF; }
+html[data-page="customer-order"] .link,
+html[data-page="customer-order"] .blue,
+html[data-page="customer-order"] .listbar .seltext b { color: var(--ui-link, #0569A8); }
+html[data-page="customer-order"] .muted { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .listbar { border-top-color: var(--ui-border, #E6E9EC); color: var(--ui-text-2, #6C747F); }
+
+/* 客户订单卡片 */
+html[data-page="customer-order"] .co-card { background: #FFFFFF; border-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .co-card:hover { border-color: #B9DDF2; }
+html[data-page="customer-order"] .co-card.on {
+  background: var(--ui-blue-soft, #E6F3FB);
+  border-color: #B9DDF2;
+  box-shadow: inset 3px 0 0 var(--ui-blue, #038CD4);
+}
+html[data-page="customer-order"] .co-card .pd-code,
+html[data-page="customer-order"] .co-card .co-custno { color: var(--ui-orange, #F06824); }
+html[data-page="customer-order"] .co-card .pd-name-line .pd-value { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .co-card .co-no-line .pd-value { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .co-card .co-sysno { color: var(--ui-link, #0569A8); }
+html[data-page="customer-order"] .co-card .co-sysno:hover { color: #04578C; text-decoration: underline; }
+html[data-page="customer-order"] .co-card .co-pending { color: var(--ui-orange, #F06824); }
+html[data-page="customer-order"] .co-card .co-biz-row { border-top-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .co-card .co-biz-row:hover .co-biz-label { color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .co-card .co-biz-label { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .co-card .co-biz-tag {
+  border-color: #CBE3F4;
+  background: var(--ui-blue-soft, #E6F3FB);
+  color: var(--ui-blue-text, #0569A8);
+}
+html[data-page="customer-order"] .co-card .pd-status.chip-action:hover { filter: brightness(.98); }
+
+/* 详情页签、区块标题与信息区 */
+html[data-page="customer-order"] .dhead { border-bottom-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .dtab { border-color: var(--ui-border, #E6E9EC); color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] .dtab:hover { color: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .dtab.on { background: var(--ui-blue, #038CD4); border-color: var(--ui-blue, #038CD4); color: #FFFFFF; }
+html[data-page="customer-order"] .sec { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .sec::before,
+html[data-page="customer-order"] .dlg-sec::before,
+html[data-page="customer-order"] .pc-sec::before { background: var(--ui-blue, #038CD4); }
+html[data-page="customer-order"] .info label { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .info b { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .co-key-value { color: var(--ui-orange, #F06824) !important; font-weight: 600; }
+
+/* 订单状态统计 */
+html[data-page="customer-order"] .stats { display: flex; gap: 8px; border: 0; border-radius: 0; overflow: visible; }
+html[data-page="customer-order"] .stat {
+  flex: 1 1 0; min-width: 0; padding: 8px 10px 9px;
+  border: 1px solid var(--ui-border, #E6E9EC); border-radius: 2px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+}
+html[data-page="customer-order"] .stat:last-child { border-right: 1px solid var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .stats.compact .stat { flex: 0 0 118px; }
+html[data-page="customer-order"] .stat b { color: var(--ui-n800, #2B3036); font-variant-numeric: tabular-nums; }
+html[data-page="customer-order"] .stat span { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .stat-link { color: var(--ui-link, #0569A8); }
+html[data-page="customer-order"] .stat-link:hover { color: #04578C; }
+html[data-page="customer-order"] .stat-subs .stat-sub { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .stat-subs .stat-sub b { color: var(--ui-text-2, #6C747F); }
+
+/* 表格与业务状态 */
+html[data-page="customer-order"] .twrap { border-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] th { background: var(--ui-n50, #F7F8FA); border-bottom-color: var(--ui-border, #E6E9EC); color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] td { border-bottom-color: var(--ui-n100, #F1F3F5); color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] tr.product td { background: #FFFFFF; }
+html[data-page="customer-order"] .total-row td { background: var(--ui-n50, #F7F8FA); color: var(--ui-text-2, #6C747F); }
+html[data-page="customer-order"] .prod-code-link { color: var(--ui-link, #0569A8); }
+html[data-page="customer-order"] .prod-code-link:hover { color: #04578C; }
+html[data-page="customer-order"] .biz-status { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .biz-paused { background: var(--ui-orange-soft, #FCEFE7); color: var(--ui-orange-text, #A13A16); }
+html[data-page="customer-order"] .biz-audit.wait { background: var(--ui-orange-soft, #FCEFE7); color: var(--ui-orange-text, #A13A16); }
+html[data-page="customer-order"] .biz-audit.pass { background: var(--ui-cyan-soft, #EEF9FA); color: var(--ui-cyan-text, #2B7D88); }
+html[data-page="customer-order"] .biz-audit.reject { background: var(--ui-red-soft, #FCECEC); color: var(--ui-red-text, #B0181C); }
+html[data-page="customer-order"] .biz-base-bar { border-color: var(--ui-border, #E6E9EC); background: var(--ui-n50, #F7F8FA); }
+html[data-page="customer-order"] .lv.green { background: var(--ui-cyan-soft, #EEF9FA); color: var(--ui-cyan-text, #2B7D88); }
+html[data-page="customer-order"] .lv.orange { background: var(--ui-orange-soft, #FCEFE7); color: var(--ui-orange-text, #A13A16); }
+html[data-page="customer-order"] .lv.red { background: var(--ui-red-soft, #FCECEC); color: var(--ui-red-text, #B0181C); }
+
+/* 弹窗与表单 */
+html[data-page="customer-order"] .dlg-head,
+html[data-page="customer-order"] .dlg-foot { border-color: var(--ui-border, #E6E9EC); }
+html[data-page="customer-order"] .dlg-head { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .dlg-body { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .dlg-close { color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .dlg-close:hover { color: var(--ui-text, #2B3036); background: var(--ui-n100, #F1F3F5); }
+html[data-page="customer-order"] .dlg-sec { color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .dlg textarea,
+html[data-page="customer-order"] .dlg-form input,
+html[data-page="customer-order"] .dlg-form select,
+html[data-page="customer-order"] .imp-form select { border-color: var(--ui-border-strong, #D4D9DF); color: var(--ui-text, #2B3036); }
+html[data-page="customer-order"] .dlg textarea:focus,
+html[data-page="customer-order"] .dlg-form input:focus,
+html[data-page="customer-order"] .dlg-form select:focus,
+html[data-page="customer-order"] .imp-form select:focus { border-color: var(--ui-blue, #038CD4); outline: none; }
+html[data-page="customer-order"] .dlg-form .f > span i,
+html[data-page="customer-order"] .imp-form .f > span i { color: var(--ui-red, #ED1D21); }
+html[data-page="customer-order"] .upload-box { border-color: var(--ui-border-strong, #D4D9DF); color: var(--ui-text-3, #848C95); }
+html[data-page="customer-order"] .biz-order-item b { color: var(--ui-link, #0569A8); }

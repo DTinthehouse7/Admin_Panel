@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="35px" height="35px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path d="M 0 0  L 1024 0  L 1024 1024  L 0 1024  Z " fill-rule="evenodd" fill="black" id="path322" />
+    <clipPath id="clip323">
+      <use xlink:href="#path322" />
+    </clipPath>
+    <filter x="-50.00%" y="-50.00%" width="200.00%" height="200.00%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" id="Filter324">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0  " in="SourceGraphic" />
+    </filter>
+  </defs>
+  <g transform="matrix(1 0 0 1 -201 -563 )">
+    <g transform="matrix(0.0244140625 0 0 0.0244140625 201 563 )" clip-path="url(#clip323)" filter="url(#Filter324)">
+      <path d="M678.35 790.25a175 175 0 1 0-35.15 35.9l65.95 53.35a25 25 0 1 0 31.5-38.85l-62.3-50.4zM262 62h499.999a150 150 0 0 1 150 150v600a150 150 0 0 1-150 150H262a150 150 0 0 1-150-150V212A150 150 0 0 1 262 62z m274.999 750a125 125 0 1 1 0-250 125 125 0 0 1 0 250zM287 212a25 25 0 0 0 0 50h450a25 25 0 1 0 0-50H287z m0 200a25 25 0 0 0 0 50h450a25 25 0 1 0 0-50H287z" p-id="14014" fill="#0e932e"></path>
+    </g>
+  </g>
+  <style>svg { filter: drop-shadow(5px 5px 2.5px rgba(0, 0, 0, 0.34901960784313724)); }</style>
+</svg>

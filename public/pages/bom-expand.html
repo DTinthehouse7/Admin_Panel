@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="bom-expand" data-fill="1" data-custom="1">
+<head>
+<meta charset="utf-8">
+<title>BOM展开</title>
+<link rel="stylesheet" href="bom-expand.css?v=20261215-bom5">
+</head>
+<body>
+<div class="bom-shell">
+  <header class="bom-head">
+    <div class="bom-head-left">
+      <span class="bom-logo">BOM</span>
+      <h1>BOM产品编辑</h1>
+    </div>
+    <div class="bom-head-right">
+      <span class="bom-current" id="headCurrent">米妮紫绳手链 V1.2</span>
+      <span class="save-state" id="saveState">自动保存到本机</span>
+      <button type="button" class="btn" data-act="save-version">保存版本</button>
+      <button type="button" class="btn primary" data-act="publish">发布配方</button>
+    </div>
+  </header>
+
+  <main class="bom-main">
+    <!-- 左侧：配件库 -->
+    <aside class="bom-drawer left" id="leftDrawer">
+      <div class="drawer-bar">
+        <span class="drawer-title">物料库</span>
+        <button type="button" class="drawer-fold" data-fold="left" title="收起物料库">−</button>
+      </div>
+      <div class="drawer-search">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input type="text" id="libSearch" placeholder="搜索编码 / 名称">
+      </div>
+      <div class="lib-tabs" id="libTabs">
+        <button type="button" class="on" data-cat="产品">产品</button>
+        <button type="button" data-cat="配件">配件</button>
+        <button type="button" data-cat="原料">原料</button>
+        <button type="button" data-cat="辅料">辅料</button>
+      </div>
+      <div class="lib-scroll">
+        <div class="lib-hint"><span class="caret">⌃</span>可拖拽配件到画布</div>
+        <div class="lib-list" id="libList"></div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn block" data-act="new-product">+ 新增产品</button>
+      </div>
+      <button type="button" class="drawer-rail" data-fold="left" title="展开物料库"><span>物料库</span></button>
+    </aside>
+
+    <!-- 中间：BOM 画布 -->
+    <section class="bom-canvas" id="canvas">
+      <div class="bom-viewport" id="viewport">
+        <div class="bom-stage" id="stage">
+          <svg class="bom-links" id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="bom-nodes" id="nodes"></div>
+        </div>
+      </div>
+      <div class="canvas-hint">拖动节点到另一张卡片上，即可挂为它的子级；从左侧拖入可新增物料</div>
+      <div class="canvas-zoom">
+        <button type="button" data-zoom="out" title="缩小">−</button>
+        <span id="zoomLabel">100%</span>
+        <button type="button" data-zoom="in" title="放大">＋</button>
+        <button type="button" data-zoom="fit" title="适应画布">适应</button>
+      </div>
+      <div class="canvas-empty" id="canvasEmpty" hidden>
+        <p>还没有产品配方</p>
+        <button type="button" class="btn primary" data-act="new-product">+ 新增产品</button>
+      </div>
+    </section>
+
+    <!-- 右侧：配件编辑 -->
+    <aside class="bom-drawer right" id="editor">
+      <div class="drawer-bar">
+        <span class="drawer-title">配件编辑</span>
+        <button type="button" class="drawer-close" data-fold="right" title="收起">×</button>
+      </div>
+      <div class="editor-body" id="editorBody"></div>
+      <div class="editor-foot">
+        <button type="button" class="btn" data-act="new-part">新建配件</button>
+        <button type="button" class="btn primary" data-act="save-node">保存修改</button>
+      </div>
+      <button type="button" class="drawer-rail right-rail" data-fold="right" title="展开配件编辑"><span>配件编辑</span></button>
+    </aside>
+  </main>
+</div>
+
+<div class="bom-modal" id="partModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><span>新建配件</span><button type="button" class="dlg-close" data-close>×</button></div>
+    <div class="modal-body">
+      <label class="mf"><span><i>*</i>配件类型</span><select id="npType"><option>配件</option><option>原料</option><option>辅料</option><option>产品</option></select></label>
+      <label class="mf"><span><i>*</i>配件编码</span><input type="text" id="npCode" placeholder="请输入配件编码"></label>
+      <label class="mf"><span><i>*</i>配件名称</span><input type="text" id="npName" placeholder="请输入配件名称"></label>
+      <label class="mf"><span>单位</span><input type="text" id="npUnit" placeholder="件"></label>
+      <label class="mf"><span>用量</span><input type="number" id="npQty" min="1" step="1" value="1"></label>
+      <p class="modal-tip">新建的物料会同时加入左侧物料库，并挂到当前选中节点下。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="button" class="btn primary" data-act="submit-part">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="bom-toast" id="toast"></div>
+<script src="bom-expand.js?v=20261215-bom5"></script>
+</body>
+</html>

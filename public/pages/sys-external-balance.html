@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>外部往来结余表（组件化）</title>
+  <link rel="stylesheet" href="sys-ui.css"><link rel="stylesheet" href="doc-drawer.css"><link rel="stylesheet" href="proto-ui.css">
+</head>
+<body class="pc-body">
+  <div class="page pc-page">
+    <section class="card pc-filter-card pc-report-toolbar"><div class="pc-filters">
+      <div class="field"><span>日期</span><input type="date" id="balance-start" value="2026-11-07"><span>--</span><input type="date" id="balance-end" value="2026-11-07"></div>
+      <button class="btn primary" id="balance-search">搜索</button><button class="btn" id="balance-export">导出</button><button class="btn" id="balance-print">打印</button><button class="btn" id="balance-reset">重置</button>
+      <button class="btn" data-doc="external-balance-report">需求文档</button>
+    </div></section>
+    <section class="pc-report-card">
+      <h1 class="pc-report-title">（高德首饰制造(深圳)有限责任公司）外部往来结余报表</h1>
+      <div class="pc-report-range" id="balance-range"></div>
+      <div class="pc-report-note">备注：正数其它公司欠本公司，负数本公司欠其它机构</div>
+      <div class="pc-balance-wrap"><table class="pc-report-table" id="balance-table">
+        <colgroup><col style="width:110px"><col style="width:300px"><col style="width:140px"><col style="width:120px"><col style="width:120px"><col style="width:140px"></colgroup>
+        <thead><tr><th colspan="2">分类信息</th><th>承上结余</th><th>入库</th><th>出库</th><th>实时结余</th></tr></thead>
+        <tbody>
+          <tr class="total"><td colspan="2">总计：</td><td class="num">-1008.17</td><td class="num">31.32</td><td class="num">5.46</td><td class="num">-1034.03</td></tr>
+          <tr><td rowspan="3">客户</td><td>英皇珠宝（江苏）有限公司</td><td class="num">-0.8</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">-0.8</td></tr>
+          <tr><td>香港高德</td><td class="num">455.87</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">455.87</td></tr>
+          <tr class="subtotal"><td>小计：</td><td class="num">455.07</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">455.07</td></tr>
+          <tr><td rowspan="3">加工商</td><td>深圳市安盛华首饰制造有限公司</td><td class="num">-1273.94</td><td class="num">0.0</td><td class="num">0.0</td><td class="num">-1273.94</td></tr>
+          <tr><td>深圳市顺誉珠宝有限公司</td><td class="num">-189.3</td><td class="num">31.32</td><td class="num">5.46</td><td class="num">-215.16</td></tr>
+          <tr class="subtotal"><td>小计：</td><td class="num">-1463.24</td><td class="num">31.32</td><td class="num">5.46</td><td class="num">-1489.10</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pc-report-footer">原型数据来自系统截图，仅用于展示结构与交互，不代表真实账务。</div>
+    </section>
+  </div>
+  <script src="proto-ui.js"></script><script src="doc-drawer.js"></script><script src="external-balance.js"></script>
+</body>
+</html>

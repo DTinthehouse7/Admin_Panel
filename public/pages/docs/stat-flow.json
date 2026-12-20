@@ -1,0 +1,1783 @@
+{
+  "meta": {
+    "title": "库存流水只读报表抽取与需求说明",
+    "updated": "2026-12-10",
+    "method": "使用 Python/BeautifulSoup 与正则读取 Axure 导出的 HTML、styles.css；可见文本和 HTML 模板文本分别抽取，未运行原页业务脚本。",
+    "dataPolicy": "rows 仅包含源 HTML 主表模板中实际抽取到的静态示例，并以 sample=true 标记；没有新增、保存或写入业务数据。sampleRows 为同一来源副本。空值表示未提取到，不表示业务上为空。",
+    "commonRules": [
+      "查询仅筛选当前静态快照；重置恢复空条件和第一页。",
+      "日期按对应业务时间字段过滤；源页主表示例缺少业务时间，设置日期条件后不会命中。",
+      "分页支持 20/50/100/200 条每页和页码跳转。",
+      "CSV 导出当前筛选结果，使用当前可见业务列，并附加“数据属性（原型）”列；含 UTF-8 BOM；无已确认列时禁用。",
+      "自定义列可隐藏/显示字段并恢复默认，偏好仅保存在本机浏览器。",
+      "行详情只读；没有审核依据，因此不提供审核、反审核、退回、调整或保存操作。"
+    ],
+    "sourceFiles": {
+      "inbound": "public/pages/stat-inbound-flow.html",
+      "outbound": "public/pages/stat-outbound-flow.html",
+      "stocktake": "public/pages/stat-stocktake-adjust.html"
+    }
+  },
+  "pages": {
+    "inbound": {
+      "title": "对外收货流水",
+      "sourceTitle": "统计-对外收货流水",
+      "views": [
+        {
+          "id": "receive",
+          "label": "对外收货",
+          "source": "stat-inbound-flow.html",
+          "quick": [
+            {
+              "key": "flowNo",
+              "label": "收货流水",
+              "type": "text",
+              "placeholder": "收货流水",
+              "sourceNode": "u97302"
+            },
+            {
+              "key": "product",
+              "label": "产品信息",
+              "type": "text",
+              "placeholder": "产品编码/产品名称",
+              "sourceNode": "u97339"
+            },
+            {
+              "key": "date",
+              "label": "收货时间",
+              "type": "dateRange",
+              "sourceNode": "u97340"
+            }
+          ],
+          "advanced": [
+            {
+              "key": "objectType",
+              "label": "来货对象",
+              "type": "select",
+              "options": [
+                "全部",
+                "加工商",
+                "客户",
+                "个人",
+                "其他"
+              ],
+              "sourceNode": "u97477"
+            },
+            {
+              "key": "company",
+              "label": "公司名称",
+              "type": "text",
+              "sourceNode": "u97478"
+            },
+            {
+              "key": "maker",
+              "label": "制单人",
+              "type": "text",
+              "sourceNode": "u97479"
+            },
+            {
+              "key": "batchNo",
+              "label": "批次号",
+              "type": "text",
+              "sourceNode": "u97480"
+            },
+            {
+              "key": "unqualifiedReason",
+              "label": "不合格原因",
+              "type": "select",
+              "options": [
+                "全部",
+                "工艺问题",
+                "送错货",
+                "成色不足",
+                "含水分",
+                "重量不足",
+                "其他"
+              ],
+              "sourceNode": "u97482"
+            },
+            {
+              "key": "noOrder",
+              "label": "是否无单收货",
+              "type": "select",
+              "options": [
+                "全部",
+                "无单收货",
+                "关联单收货"
+              ],
+              "sourceNode": "u97484",
+              "filterable": false
+            },
+            {
+              "key": "qualified",
+              "label": "是否合格",
+              "type": "select",
+              "options": [
+                "全部",
+                "合格",
+                "不合格"
+              ],
+              "sourceNode": "u97487"
+            }
+          ],
+          "dateKey": "receivedAt",
+          "columns": [
+            {
+              "key": "batchNo",
+              "label": "批次号",
+              "sourceNode": "u97419",
+              "sourceLabel": "批次号",
+              "width": 140,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "PC20240606001"
+            },
+            {
+              "key": "flowNo",
+              "label": "收货流水",
+              "sourceNode": "u97420",
+              "sourceLabel": "收货流水",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "SH20240606001"
+            },
+            {
+              "key": "objectType",
+              "label": "来货对象",
+              "sourceNode": "u97421",
+              "sourceLabel": "来货对象",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "客户"
+            },
+            {
+              "key": "company",
+              "label": "公司名称",
+              "sourceNode": "u97422",
+              "sourceLabel": "公司名称",
+              "width": 130,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "周大福"
+            },
+            {
+              "key": "contact",
+              "label": "交收人员",
+              "sourceNode": "u97423",
+              "sourceLabel": "交收人员",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "张珊"
+            },
+            {
+              "key": "maker",
+              "label": "制单人",
+              "sourceNode": "u97424",
+              "sourceLabel": "制单人",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "卢锋"
+            },
+            {
+              "key": "productCode",
+              "label": "产品编码",
+              "sourceNode": "u97436",
+              "sourceLabel": "产品编码",
+              "width": 110,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "110001"
+            },
+            {
+              "key": "productName",
+              "label": "产品名称",
+              "sourceNode": "u97425",
+              "sourceLabel": "产品名称",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "福字吊坠"
+            },
+            {
+              "key": "spec",
+              "label": "规格信息",
+              "sourceNode": "u97426",
+              "sourceLabel": "规格信息",
+              "width": 250,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "长47.5*宽42.7 *高13*片厚:0.33mm"
+            },
+            {
+              "key": "qty",
+              "label": "数量/件",
+              "sourceNode": "u97427",
+              "sourceLabel": "数量/件",
+              "width": 90,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "10"
+            },
+            {
+              "key": "netWeight",
+              "label": "净重/克",
+              "sourceNode": "u97428",
+              "sourceLabel": "净重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "10.00"
+            },
+            {
+              "key": "tareWeight",
+              "label": "皮重/克",
+              "sourceNode": "u97429",
+              "sourceLabel": "皮重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "1.00"
+            },
+            {
+              "key": "totalWeight",
+              "label": "总重/克",
+              "sourceNode": "u97430",
+              "sourceLabel": "总重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "11.00"
+            },
+            {
+              "key": "qualified",
+              "label": "是否合格",
+              "sourceNode": "u97431",
+              "sourceLabel": "是否合格",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "不合格"
+            },
+            {
+              "key": "unqualifiedReason",
+              "label": "不合格原因",
+              "sourceNode": "u97432",
+              "sourceLabel": "不合格原因",
+              "width": 120,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "工艺问题"
+            },
+            {
+              "key": "relatedNo",
+              "label": "关联单号",
+              "sourceNode": "u97434",
+              "sourceLabel": "关联单号",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "PF20240505001"
+            },
+            {
+              "key": "weighingMethod",
+              "label": "称重方式",
+              "sourceNode": "u97435",
+              "sourceLabel": "称重方式",
+              "width": 160,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "正常称重/授权手输"
+            },
+            {
+              "key": "remark",
+              "label": "备注",
+              "sourceNode": "u97433",
+              "sourceLabel": "备注",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "需通知送回"
+            }
+          ],
+          "rows": [
+            {
+              "batchNo": "PC20240606001",
+              "flowNo": "SH20240606001",
+              "objectType": "客户",
+              "company": "周大福",
+              "contact": "张珊",
+              "maker": "卢锋",
+              "productCode": "110001",
+              "productName": "福字吊坠",
+              "spec": "长47.5*宽42.7 *高13*片厚:0.33mm",
+              "qty": "10",
+              "netWeight": "10.00",
+              "tareWeight": "1.00",
+              "totalWeight": "11.00",
+              "qualified": "不合格",
+              "unqualifiedReason": "工艺问题",
+              "relatedNo": "PF20240505001",
+              "weighingMethod": "正常称重/授权手输",
+              "remark": "需通知送回",
+              "id": "source-main-template",
+              "sample": true,
+              "receivedAt": ""
+            }
+          ],
+          "detailTitle": "收货详情",
+          "detailFields": [
+            {
+              "key": "batchNo",
+              "label": "批次号"
+            },
+            {
+              "key": "flowNo",
+              "label": "收货流水"
+            },
+            {
+              "key": "objectType",
+              "label": "收货对象 / 来货对象"
+            },
+            {
+              "key": "company",
+              "label": "公司名称"
+            },
+            {
+              "key": "contact",
+              "label": "交收人员"
+            },
+            {
+              "key": "maker",
+              "label": "制单人"
+            },
+            {
+              "key": "receivedAt",
+              "label": "制单 / 收货时间（待确认）"
+            },
+            {
+              "key": "relatedNo",
+              "label": "关联单号"
+            }
+          ],
+          "sourceSummary": {
+            "label": "源页“收货详情 › 批次明细”合计（10 行示例快照，不是当前列表汇总）",
+            "values": [
+              {
+                "label": "数量",
+                "value": "100"
+              },
+              {
+                "label": "收货净重/克",
+                "value": "100.00"
+              },
+              {
+                "label": "毛重/克",
+                "value": "10.00"
+              },
+              {
+                "label": "总重/克",
+                "value": "110.00"
+              }
+            ],
+            "note": "另有源节点 u97749 的“10”，其列归属与“数量 100”的关系待确认。主列表未显示合计行。"
+          },
+          "buttons": [
+            "搜索",
+            "重置",
+            "高级搜索",
+            "组合查询",
+            "自定义列",
+            "导出（按选项导出Excel / 按条件导出Excel）",
+            "详情",
+            "摆盘图片",
+            "录屏视频"
+          ],
+          "sampleRows": [
+            {
+              "batchNo": "PC20240606001",
+              "flowNo": "SH20240606001",
+              "objectType": "客户",
+              "company": "周大福",
+              "contact": "张珊",
+              "maker": "卢锋",
+              "productCode": "110001",
+              "productName": "福字吊坠",
+              "spec": "长47.5*宽42.7 *高13*片厚:0.33mm",
+              "qty": "10",
+              "netWeight": "10.00",
+              "tareWeight": "1.00",
+              "totalWeight": "11.00",
+              "qualified": "不合格",
+              "unqualifiedReason": "工艺问题",
+              "relatedNo": "PF20240505001",
+              "weighingMethod": "正常称重/授权手输",
+              "remark": "需通知送回",
+              "id": "source-main-template",
+              "sample": true,
+              "receivedAt": ""
+            }
+          ],
+          "sampleNotice": "当前展示的是源 HTML 主表模板中的 1 条静态示例（非实时业务数据），仅用于核对字段和演示只读详情；未新增或写入业务记录。"
+        },
+        {
+          "id": "return",
+          "label": "收货退回",
+          "source": "stat-inbound-flow.html",
+          "quick": [
+            {
+              "key": "returnNo",
+              "label": "退回流水",
+              "type": "text",
+              "placeholder": "退回流水",
+              "sourceNode": "u97928"
+            },
+            {
+              "key": "product",
+              "label": "产品信息",
+              "type": "text",
+              "placeholder": "产品编码/产品名称",
+              "sourceNode": "u97850"
+            },
+            {
+              "key": "date",
+              "label": "退回时间",
+              "type": "dateRange",
+              "sourceNode": "u97851"
+            }
+          ],
+          "advanced": [],
+          "dateKey": "returnedAt",
+          "columns": [
+            {
+              "key": "batchNo",
+              "label": "批次号",
+              "sourceNode": "u97927",
+              "sourceLabel": "批次号",
+              "width": 140,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "returnNo",
+              "label": "退回流水",
+              "sourceNode": "u97928",
+              "sourceLabel": "退回流水",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "TH20240606001"
+            },
+            {
+              "key": "relatedReceiveNo",
+              "label": "关联收货流水",
+              "sourceNode": "u97929",
+              "sourceLabel": "关联收货流水",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "company",
+              "label": "公司名称",
+              "sourceNode": "u97930",
+              "sourceLabel": "公司名称",
+              "width": 130,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "contact",
+              "label": "交收人员",
+              "sourceNode": "u97931",
+              "sourceLabel": "交收人员",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "maker",
+              "label": "制单人",
+              "sourceNode": "u97932",
+              "sourceLabel": "制单人",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "productCode",
+              "label": "产品编码",
+              "sourceNode": "u97943",
+              "sourceLabel": "产品编码",
+              "width": 110,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "example": "110001"
+            },
+            {
+              "key": "productName",
+              "label": "产品名称",
+              "sourceNode": "u97933",
+              "sourceLabel": "产品名称",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "spec",
+              "label": "规格信息",
+              "sourceNode": "u97934",
+              "sourceLabel": "规格信息",
+              "width": 230,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "qty",
+              "label": "数量/件",
+              "sourceNode": "u97935",
+              "sourceLabel": "数量/件",
+              "width": 90,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "netWeight",
+              "label": "净重/克",
+              "sourceNode": "u97936",
+              "sourceLabel": "净重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "tareWeight",
+              "label": "皮重/克",
+              "sourceNode": "u97937",
+              "sourceLabel": "皮重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "totalWeight",
+              "label": "总重/克",
+              "sourceNode": "u97938",
+              "sourceLabel": "总重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "returnNature",
+              "label": "退回性质",
+              "sourceNode": "u97939",
+              "sourceLabel": "退回性质",
+              "width": 110,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "returnReason",
+              "label": "退回原因",
+              "sourceNode": "u97940",
+              "sourceLabel": "退回原因",
+              "width": 120,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "weighingMethod",
+              "label": "称重方式",
+              "sourceNode": "u97942",
+              "sourceLabel": "称重方式",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "returnObject",
+              "label": "退回对象",
+              "sourceNode": "u97944",
+              "sourceLabel": "退回对象",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            },
+            {
+              "key": "remark",
+              "label": "备注",
+              "sourceNode": "u97941",
+              "sourceLabel": "备注",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": false,
+              "sampleNode": null,
+              "example": ""
+            }
+          ],
+          "rows": [
+            {
+              "returnNo": "TH20240606001",
+              "productCode": "110001",
+              "id": "source-return-template",
+              "sample": true,
+              "returnedAt": ""
+            }
+          ],
+          "detailTitle": "退回详情",
+          "detailFields": [
+            {
+              "key": "batchNo",
+              "label": "批次号"
+            },
+            {
+              "key": "returnNo",
+              "label": "退回流水"
+            },
+            {
+              "key": "relatedReceiveNo",
+              "label": "关联收货单 / 流水"
+            },
+            {
+              "key": "returnObject",
+              "label": "退回对象"
+            },
+            {
+              "key": "company",
+              "label": "公司名称"
+            },
+            {
+              "key": "contact",
+              "label": "交收人员"
+            },
+            {
+              "key": "maker",
+              "label": "制单人"
+            },
+            {
+              "key": "returnedAt",
+              "label": "制单 / 退回时间（待确认）"
+            }
+          ],
+          "sourceSummary": {
+            "label": "源页“退回详情 › 批次明细”合计（10 行示例快照，不是当前列表汇总）",
+            "values": [
+              {
+                "label": "数量",
+                "value": "100"
+              },
+              {
+                "label": "净重/克",
+                "value": "100.00"
+              },
+              {
+                "label": "皮重/克",
+                "value": "10.00"
+              },
+              {
+                "label": "总重/克",
+                "value": "110.00"
+              }
+            ],
+            "note": "源详情合计列标题与数值的精确对应仍需原系统截图确认。主列表未显示合计行。"
+          },
+          "buttons": [
+            "搜索",
+            "重置",
+            "高级搜索",
+            "组合查询",
+            "自定义列",
+            "导出",
+            "详情",
+            "摆盘图片",
+            "录屏视频"
+          ],
+          "sampleRows": [
+            {
+              "returnNo": "TH20240606001",
+              "productCode": "110001",
+              "id": "source-return-template",
+              "sample": true,
+              "returnedAt": ""
+            }
+          ],
+          "sampleNotice": "当前展示的是源 HTML 主表模板中的 1 条静态示例（非实时业务数据），仅用于核对字段和演示只读详情；未新增或写入业务记录。"
+        }
+      ],
+      "document": {
+        "title": "对外收货流水",
+        "page": "数字报表 / 其他流水（菜单位置待确认）› 对外收货流水",
+        "entry": "stat-inbound-flow.html › 对外收货 / 收货退回",
+        "summary": "按源页重建对外收货与收货退回两个只读流水视图，支持筛选、分页、行详情、CSV 和列显隐。",
+        "notes": [
+          "源页主表没有可确认的实际数据行，只有中继器模板静态值；当前仅恢复一条源模板示例并明确标记“非实时业务数据”，未扩展为多条虚构记录。",
+          "主表未见汇总；合计只出现在详情批次明细，数值属于源页 10 行示例快照，不能作为当前筛选汇总。",
+          "“是否无单收货”的筛选选项已提取，但与列表字段/查询参数的映射待确认，当前不参与过滤。",
+          "“组合查询”和“高级搜索”的面板关系、查询字段匹配方式及导出范围需后端确认。",
+          "摆盘图片、录屏视频只有入口文字，没有可核验媒体地址；重建版不伪造媒体内容。",
+          "收货与退回详情中的制单时间、收货/退回时间、毛重/皮重等口径存在交叉或缺失，待原系统确认。",
+          "源页“共168条”“已选10条”“共50条”等分页文本互相矛盾，未作为真实总数；当前总数按静态行计算。"
+        ],
+        "rules": [
+          "查询仅筛选当前静态快照；重置恢复空条件和第一页。",
+          "日期按对应业务时间字段过滤；示例行缺少主表业务时间，设置日期条件后不会命中。",
+          "分页支持 20/50/100/200 条每页和页码跳转。",
+          "CSV 导出当前筛选结果，使用当前可见列，含 UTF-8 BOM；无已确认列时禁用。",
+          "自定义列可隐藏/显示字段并恢复默认，偏好仅保存在本机浏览器。",
+          "行详情只读；没有审核依据，因此不提供审核、反审核、退回、调整或保存操作。",
+          "对外收货、收货退回使用各自独立列和静态示例，不混合数据。",
+          "关键字与产品信息采用包含匹配；下拉“全部”不过滤；高级筛选除明确标注 filterable=false 外均为包含/精确匹配。",
+          "导出按条件导出全部筛选结果而非当前页，使用当前可见业务列并附加数据属性；源页“按选项导出”因未实现勾选集合，暂以当前可见列导出，待确认。"
+        ],
+        "fields": [
+          {
+            "label": "[对外收货] 收货流水",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97302"
+          },
+          {
+            "label": "[对外收货] 产品信息",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97339"
+          },
+          {
+            "label": "[对外收货] 收货时间",
+            "type": "dateRange",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97340"
+          },
+          {
+            "label": "[对外收货] 来货对象",
+            "type": "select",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "选项：全部；加工商；客户；个人；其他；来源 u97477"
+          },
+          {
+            "label": "[对外收货] 公司名称",
+            "type": "text",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "来源 u97478"
+          },
+          {
+            "label": "[对外收货] 制单人",
+            "type": "text",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "来源 u97479"
+          },
+          {
+            "label": "[对外收货] 批次号",
+            "type": "text",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "来源 u97480"
+          },
+          {
+            "label": "[对外收货] 不合格原因",
+            "type": "select",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "选项：全部；工艺问题；送错货；成色不足；含水分；重量不足；其他；来源 u97482"
+          },
+          {
+            "label": "[对外收货] 是否无单收货",
+            "type": "select",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "选项：全部；无单收货；关联单收货；来源 u97484；过滤映射待确认"
+          },
+          {
+            "label": "[对外收货] 是否合格",
+            "type": "select",
+            "required": "否",
+            "default": "全部 / 空",
+            "rule": "选项：全部；合格；不合格；来源 u97487"
+          },
+          {
+            "label": "[对外收货] 批次号",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97419；源模板示例：PC20240606001"
+          },
+          {
+            "label": "[对外收货] 收货流水",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97420；源模板示例：SH20240606001"
+          },
+          {
+            "label": "[对外收货] 来货对象",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97421；源模板示例：客户"
+          },
+          {
+            "label": "[对外收货] 公司名称",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97422；源模板示例：周大福"
+          },
+          {
+            "label": "[对外收货] 交收人员",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97423；源模板示例：张珊"
+          },
+          {
+            "label": "[对外收货] 制单人",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97424；源模板示例：卢锋"
+          },
+          {
+            "label": "[对外收货] 产品编码",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97436；源模板示例：110001"
+          },
+          {
+            "label": "[对外收货] 产品名称",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97425；源模板示例：福字吊坠"
+          },
+          {
+            "label": "[对外收货] 规格信息",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97426；源模板示例：长47.5*宽42.7 *高13*片厚:0.33mm"
+          },
+          {
+            "label": "[对外收货] 数量/件",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97427；源模板示例：10"
+          },
+          {
+            "label": "[对外收货] 净重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97428；源模板示例：10.00"
+          },
+          {
+            "label": "[对外收货] 皮重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97429；源模板示例：1.00"
+          },
+          {
+            "label": "[对外收货] 总重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97430；源模板示例：11.00"
+          },
+          {
+            "label": "[对外收货] 是否合格",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97431；源模板示例：不合格"
+          },
+          {
+            "label": "[对外收货] 不合格原因",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97432；源模板示例：工艺问题"
+          },
+          {
+            "label": "[对外收货] 关联单号",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97434；源模板示例：PF20240505001"
+          },
+          {
+            "label": "[对外收货] 称重方式",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97435；源模板示例：正常称重/授权手输"
+          },
+          {
+            "label": "[对外收货] 备注",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97433；源模板示例：需通知送回"
+          },
+          {
+            "label": "[对外收货] 批次号",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 收货流水",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 收货对象 / 来货对象",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 公司名称",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 交收人员",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 制单人",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 制单 / 收货时间（待确认）",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[对外收货] 关联单号",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 退回流水",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97928"
+          },
+          {
+            "label": "[收货退回] 产品信息",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97850"
+          },
+          {
+            "label": "[收货退回] 退回时间",
+            "type": "dateRange",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u97851"
+          },
+          {
+            "label": "[收货退回] 批次号",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97927；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 退回流水",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97928；源模板示例：TH20240606001"
+          },
+          {
+            "label": "[收货退回] 关联收货流水",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97929；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 公司名称",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97930；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 交收人员",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97931；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 制单人",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97932；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 产品编码",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97943；源模板示例：110001"
+          },
+          {
+            "label": "[收货退回] 产品名称",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97933；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 规格信息",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97934；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 数量/件",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97935；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 净重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97936；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 皮重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97937；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 总重/克",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97938；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 退回性质",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97939；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 退回原因",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97940；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 称重方式",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97942；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 退回对象",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97944；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 备注",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u97941；无可靠示例"
+          },
+          {
+            "label": "[收货退回] 批次号",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 退回流水",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 关联收货单 / 流水",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 退回对象",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 公司名称",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 交收人员",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 制单人",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          },
+          {
+            "label": "[收货退回] 制单 / 退回时间（待确认）",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          }
+        ]
+      }
+    },
+    "stocktake": {
+      "title": "盘点异常调整流水",
+      "sourceTitle": "统计-盘点异常调整流水",
+      "views": [
+        {
+          "id": "adjust",
+          "label": "盘点异常调整",
+          "source": "stat-stocktake-adjust.html",
+          "quick": [
+            {
+              "key": "adjustNo",
+              "label": "调整单号",
+              "type": "text",
+              "placeholder": "调整单号（占位提示待确认）",
+              "sourceNode": "u103078"
+            },
+            {
+              "key": "product",
+              "label": "产品信息",
+              "type": "text",
+              "placeholder": "产品编码/产品名称（待确认）",
+              "sourceNode": "u103115"
+            },
+            {
+              "key": "date",
+              "label": "调整时间",
+              "type": "dateRange",
+              "sourceNode": "u103116"
+            }
+          ],
+          "advanced": [],
+          "dateKey": "adjustedAt",
+          "columns": [
+            {
+              "key": "batchNo",
+              "label": "批次号",
+              "sourceNode": "u103197",
+              "sourceLabel": "批次号",
+              "width": 140,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "flowNo",
+              "label": "收货流水",
+              "sourceNode": "u103198",
+              "sourceLabel": "收货流水",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "objectType",
+              "label": "来货对象",
+              "sourceNode": "u103199",
+              "sourceLabel": "来货对象",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "company",
+              "label": "公司名称",
+              "sourceNode": "u103200",
+              "sourceLabel": "公司名称",
+              "width": 130,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "contact",
+              "label": "交收人员",
+              "sourceNode": "u103201",
+              "sourceLabel": "交收人员",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "maker",
+              "label": "制单人",
+              "sourceNode": "u103202",
+              "sourceLabel": "制单人",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "productCode",
+              "label": "产品编码",
+              "sourceNode": "u103214",
+              "sourceLabel": "产品编码",
+              "width": 110,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "productName",
+              "label": "产品名称",
+              "sourceNode": "u103203",
+              "sourceLabel": "产品名称",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "spec",
+              "label": "规格信息",
+              "sourceNode": "u103204",
+              "sourceLabel": "规格信息",
+              "width": 250,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "qty",
+              "label": "数量/件",
+              "sourceNode": "u103205",
+              "sourceLabel": "数量/件",
+              "width": 90,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "netWeight",
+              "label": "净重/克",
+              "sourceNode": "u103206",
+              "sourceLabel": "净重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "tareWeight",
+              "label": "皮重/克",
+              "sourceNode": "u103207",
+              "sourceLabel": "皮重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "totalWeight",
+              "label": "总重/克",
+              "sourceNode": "u103208",
+              "sourceLabel": "总重/克",
+              "width": 100,
+              "type": "number",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "qualified",
+              "label": "是否合格",
+              "sourceNode": "u103209",
+              "sourceLabel": "是否合格",
+              "width": 100,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "unqualifiedReason",
+              "label": "不合格原因",
+              "sourceNode": "u103210",
+              "sourceLabel": "不合格原因",
+              "width": 120,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "relatedNo",
+              "label": "关联单号",
+              "sourceNode": "u103212",
+              "sourceLabel": "关联单号",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "weighingMethod",
+              "label": "称重方式",
+              "sourceNode": "u103213",
+              "sourceLabel": "称重方式",
+              "width": 160,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            },
+            {
+              "key": "remark",
+              "label": "备注",
+              "sourceNode": "u103211",
+              "sourceLabel": "备注",
+              "width": 150,
+              "type": "text",
+              "defaultVisible": true,
+              "pending": true,
+              "example": ""
+            }
+          ],
+          "rows": [],
+          "detailTitle": "盘点异常调整详情",
+          "detailFields": [
+            {
+              "key": "adjustNo",
+              "label": "调整单号（待确认）"
+            }
+          ],
+          "sourceSummary": null,
+          "pendingBanner": "源页表格与“对外收货”主表完全同源，以下 18 个表头仅作为复制残留结构保留，全部待业务确认；未采用收货示例行，也未提供审核或调整操作。",
+          "buttons": [
+            "搜索",
+            "重置",
+            "高级搜索（字段待确认）",
+            "组合查询（字段待确认）",
+            "自定义列",
+            "导出（源页有导出按钮）",
+            "详情（重建为只读行详情）"
+          ],
+          "sampleRows": []
+        }
+      ],
+      "document": {
+        "title": "盘点异常调整流水",
+        "page": "盘点管理 / 数字报表（具体菜单待确认）› 盘点异常调整流水",
+        "entry": "stat-stocktake-adjust.html",
+        "summary": "仅重建可确认的查询外壳与只读报表能力；疑似复制收货页的表头全部标记待确认，不迁移收货示例。",
+        "notes": [
+          "高风险：源页除标题“盘点异常调整流水”和“调整单号”等少量文本外，筛选区、表格、详情几乎完全复制“对外收货/收货退回”。因此不能据此认定盘点业务字段。",
+          "当前展示的 18 个表头均标“待确认”，仅为保留抽取结果；如业务确认无关，应整体替换。",
+          "未发现可信的调整时间、调整前后数量、差异数量、盘盈盘亏、审核状态、审核人等字段，均不臆造。",
+          "未发现审核按钮或审核状态依据，不做审核。",
+          "源页没有可确认的盘点调整示例和汇总，当前为空表；CSV 仅导出已提取且待确认的表头和零条数据。",
+          "源页残留“对外收货/收货退回”页签及收货详情，不属于已确认的盘点调整需求，未照搬。"
+        ],
+        "rules": [
+          "查询仅筛选当前静态快照；重置恢复空条件和第一页。",
+          "日期按对应业务时间字段过滤；示例行缺少主表业务时间，设置日期条件后不会命中。",
+          "分页支持 20/50/100/200 条每页和页码跳转。",
+          "CSV 导出当前筛选结果，使用当前可见列，含 UTF-8 BOM；无已确认列时禁用。",
+          "自定义列可隐藏/显示字段并恢复默认，偏好仅保存在本机浏览器。",
+          "行详情只读；没有审核依据，因此不提供审核、反审核、退回、调整或保存操作。",
+          "查询、日期、分页、列设置和 CSV 仅作用于静态空快照。",
+          "待确认表头不得被解释为正式盘点字段；需求确认后需替换 columns 与详情映射。"
+        ],
+        "fields": [
+          {
+            "label": "调整单号",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u103078"
+          },
+          {
+            "label": "产品信息",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u103115"
+          },
+          {
+            "label": "调整时间",
+            "type": "dateRange",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 u103116"
+          },
+          {
+            "label": "批次号（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103197；无可靠示例"
+          },
+          {
+            "label": "收货流水（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103198；无可靠示例"
+          },
+          {
+            "label": "来货对象（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103199；无可靠示例"
+          },
+          {
+            "label": "公司名称（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103200；无可靠示例"
+          },
+          {
+            "label": "交收人员（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103201；无可靠示例"
+          },
+          {
+            "label": "制单人（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103202；无可靠示例"
+          },
+          {
+            "label": "产品编码（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103214；无可靠示例"
+          },
+          {
+            "label": "产品名称（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103203；无可靠示例"
+          },
+          {
+            "label": "规格信息（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103204；无可靠示例"
+          },
+          {
+            "label": "数量/件（待确认）",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103205；无可靠示例"
+          },
+          {
+            "label": "净重/克（待确认）",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103206；无可靠示例"
+          },
+          {
+            "label": "皮重/克（待确认）",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103207；无可靠示例"
+          },
+          {
+            "label": "总重/克（待确认）",
+            "type": "number",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103208；无可靠示例"
+          },
+          {
+            "label": "是否合格（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103209；无可靠示例"
+          },
+          {
+            "label": "不合格原因（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103210；无可靠示例"
+          },
+          {
+            "label": "关联单号（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103212；无可靠示例"
+          },
+          {
+            "label": "称重方式（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103213；无可靠示例"
+          },
+          {
+            "label": "备注（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "—",
+            "rule": "列表列；来源 u103211；无可靠示例"
+          },
+          {
+            "label": "调整单号（待确认）",
+            "type": "详情文本",
+            "required": "否",
+            "default": "—",
+            "rule": "行详情字段"
+          }
+        ]
+      }
+    },
+    "outbound": {
+      "title": "对外发货流水",
+      "sourceTitle": "统计-对外发货流水",
+      "views": [
+        {
+          "id": "outbound",
+          "label": "对外发货",
+          "source": "stat-outbound-flow.html",
+          "quick": [
+            {
+              "key": "deliveryNo",
+              "label": "发货流水（待确认）",
+              "type": "text",
+              "placeholder": "发货流水字段待确认"
+            },
+            {
+              "key": "product",
+              "label": "产品信息（待确认）",
+              "type": "text",
+              "placeholder": "产品编码/产品名称（待确认）"
+            },
+            {
+              "key": "date",
+              "label": "发货时间（待确认）",
+              "type": "dateRange"
+            }
+          ],
+          "advanced": [],
+          "dateKey": "shippedAt",
+          "columns": [],
+          "rows": [],
+          "detailTitle": "发货流水详情",
+          "detailFields": [],
+          "sourceSummary": null,
+          "emptyTitle": "源页没有可提取的发货业务内容",
+          "emptyHint": "stat-outbound-flow.html 仅包含公共菜单，业务面板缺失；请补充完整截图或字段清单。当前不借用收货/退货字段。",
+          "pendingBanner": "筛选名称为依据文件名建立的待确认占位，不代表原页已存在；表格列、示例、按钮、汇总、详情与审核依据均待补充。",
+          "buttons": [],
+          "sampleRows": []
+        }
+      ],
+      "document": {
+        "title": "对外发货流水",
+        "page": "数字报表 / 其他流水（具体菜单待确认）› 对外发货流水",
+        "entry": "stat-outbound-flow.html",
+        "summary": "源页业务主体缺失，仅建立可打开的只读占位报表和需求待确认清单，不借用收货字段。",
+        "notes": [
+          "stat-outbound-flow.html 只有公共菜单、修改密码等母版内容；没有发货筛选、表头、行、详情、汇总或业务按钮。",
+          "当前“发货流水 / 产品信息 / 发货时间”是按文件名和同类页交互建立的占位，全部待确认。",
+          "因无已确认表格列，自定义列无可配置项，CSV 导出禁用；这不是完整业务报表。",
+          "未发现审核依据，不提供审核。"
+        ],
+        "rules": [
+          "查询仅筛选当前静态快照；重置恢复空条件和第一页。",
+          "日期按对应业务时间字段过滤；示例行缺少主表业务时间，设置日期条件后不会命中。",
+          "分页支持 20/50/100/200 条每页和页码跳转。",
+          "CSV 导出当前筛选结果，使用当前可见列，含 UTF-8 BOM；无已确认列时禁用。",
+          "自定义列可隐藏/显示字段并恢复默认，偏好仅保存在本机浏览器。",
+          "行详情只读；没有审核依据，因此不提供审核、反审核、退回、调整或保存操作。",
+          "补充完整源页或字段清单后，再配置 columns、rows、详情和汇总；不得直接复制收货/退回字段作为发货需求。"
+        ],
+        "fields": [
+          {
+            "label": "发货流水（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 未提供，待确认"
+          },
+          {
+            "label": "产品信息（待确认）",
+            "type": "text",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 未提供，待确认"
+          },
+          {
+            "label": "发货时间（待确认）",
+            "type": "dateRange",
+            "required": "否",
+            "default": "空 / 全部",
+            "rule": "筛选字段；来源节点 未提供，待确认"
+          }
+        ]
+      }
+    }
+  }
+}

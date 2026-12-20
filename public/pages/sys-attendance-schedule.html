@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1" data-custom="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>排班管理</title>
+  <link rel="stylesheet" href="sys-ui.css">
+  <link rel="stylesheet" href="doc-drawer.css">
+  <link rel="stylesheet" href="proto-ui.css">
+</head>
+<body class="pc-body" data-attendance-page="schedule" data-ui-standard="off">
+  <main class="page pc-page attendance-page">
+    <section class="card pc-filter-card">
+      <div class="pc-filters" id="schedule-filters">
+        <div class="field"><span>系统单号</span><input data-query="no" placeholder="请输入系统单号"></div>
+        <div class="field"><span>审核状态</span><select data-query="audit"><option value="">全部</option><option>待审核</option><option>已审核</option><option>未通过</option></select></div>
+        <div class="field" title="原稿筛选区为“交货日期”，本原型暂按排班日期过滤，映射关系待确认">
+          <span>交货日期</span>
+          <input type="date" class="pc-date" data-query="startDate" aria-label="开始日期">
+          <span>--</span>
+          <input type="date" class="pc-date" data-query="endDate" aria-label="结束日期">
+        </div>
+        <button class="btn primary" data-schedule-action="search">搜索</button>
+        <button class="btn" data-schedule-action="reset">重置</button>
+        <button class="btn" data-schedule-action="advanced">组合查询</button>
+        <span class="pc-filter-actions">
+          <button class="btn primary" data-schedule-action="add">创建排班</button>
+          <button class="btn" data-schedule-action="export">导出</button>
+          <button class="btn" data-doc="attendance-extra">需求文档</button>
+        </span>
+      </div>
+    </section>
+
+    <section class="attendance-master">
+      <aside class="card attendance-list-card">
+        <div class="attendance-list-head">
+          <label><input type="checkbox" id="schedule-check-all"> 全选</label>
+          <span class="grow"></span>
+          <span id="schedule-selected"></span>
+        </div>
+        <div class="attendance-record-list" id="schedule-list"></div>
+        <div class="attendance-list-foot" id="schedule-count"></div>
+      </aside>
+      <section class="card attendance-detail-card" id="schedule-detail"></section>
+    </section>
+  </main>
+  <script src="proto-ui.js"></script>
+  <script src="doc-drawer.js"></script>
+  <script src="attendance-extra.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page="dispatch-order" data-fill="1" data-custom="1">
+<head>
+<meta charset="utf-8">
+<title>派发订单</title>
+<link rel="stylesheet" href="order-proto.css">
+<link rel="stylesheet" href="record-card.css?v=20261217-clean1">
+<link rel="stylesheet" href="process-product-cards.css?v=20261217-task10">
+</head>
+<body>
+<div class="toptabs">
+  <span class="toptab home">首页</span>
+  <span class="toptab">客户订单 ×</span>
+  <span class="toptab on">派发订单 ×</span>
+</div>
+
+<div class="ptabs">
+  <div class="ptab on">派发订单</div>
+  <div class="ptab">派发查询</div>
+</div>
+
+<div class="card toolbar">
+  <div class="filters">
+    <label class="f"><span>派发单号</span><input type="text" placeholder="输入派发单号"></label>
+    <label class="f"><span>派发状态</span>
+      <select><option value="">请选择</option><option>已审核</option><option>待审核</option><option>已驳回</option></select>
+    </label>
+    <label class="f"><span>派发日期</span>
+      <span class="datebox"><input type="text" placeholder="请选择开始时间"><button type="button" class="x">×</button></span>
+      <span class="date-sep">~</span>
+      <span class="datebox"><input type="text" placeholder="请选择结束时间"><button type="button" class="x">×</button></span>
+    </label>
+    <button type="button" class="btn primary" id="btnSearch">搜索</button>
+    <button type="button" class="btn" id="btnReset">重置</button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" data-toast="打开新增派发订单">＋ 新增</button>
+    <button type="button" class="btn" data-toast="批量审核">批量审核</button>
+    <button type="button" class="btn" data-toast="导出">导出</button>
+  </div>
+  <div class="listbar">
+    <label class="chk"><input type="checkbox" id="checkAll"><span>全选</span></label>
+    <span>共421条数据</span>
+    <span>1/22</span>
+    <span class="seltext">已选：<b id="selCount">0</b></span>
+    <a class="link" id="clearSel">清空选项</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="cards" id="cards">
+    <div class="card-item on">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612040003</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-04">派发日期：2026-12-04</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市安盛华首饰制造有限公司">加工商：深圳市安盛华首饰制造有限公司</span>
+        <span class="ci-f" title="派发件数：500">派发件数：500</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612030004</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-03">派发日期：2026-12-03</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612030003</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-03">派发日期：2026-12-03</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612030002</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-03">派发日期：2026-12-03</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612030001</span><span class="chip green">已审核</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-03">派发日期：2026-12-03</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+    <div class="card-item">
+      <input type="checkbox" class="ck">
+      <div class="ci-head"><span class="ci-no">JSGPC202612020002</span><span class="chip red">已驳回</span></div>
+      <div class="ci-grid">
+        <span class="ci-f" title="派发日期：2026-12-02">派发日期：2026-12-02</span>
+        <span class="ci-f" title="交期日期：2026-12-05(1天)">交期日期：2026-12-05(1天)</span>
+        <span class="ci-f" title="加工商：深圳市金宝盈珠宝首饰有限公司">加工商：深圳市金宝盈珠宝首饰有限公司</span>
+        <span class="ci-f" title="派发件数：100">派发件数：100</span>
+      </div>
+      <span class="warn">▲</span>
+    </div>
+  </div>
+
+  <div class="detail card" id="detail"></div>
+</div>
+
+<script src="order-proto.js"></script>
+<script src="record-card.js?v=20261217-clean1"></script>
+<script src="order-seed.js?v=20261217-task12"></script>
+<script src="card-detail.js?v=20261217-task12"></script>
+</body>
+</html>

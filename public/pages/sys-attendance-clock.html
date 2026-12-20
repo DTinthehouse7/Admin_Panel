@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1" data-custom="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>打卡流水</title>
+  <link rel="stylesheet" href="sys-ui.css">
+  <link rel="stylesheet" href="doc-drawer.css">
+  <link rel="stylesheet" href="proto-ui.css">
+</head>
+<body class="pc-body" data-attendance-page="clock">
+  <main class="page pc-page">
+    <section class="card pc-filter-card">
+      <div class="pc-filters" id="clock-filters">
+        <div class="field"><span>姓名</span><input data-query="name" placeholder="请输入姓名"></div>
+        <div class="field"><span>部门</span><select data-query="department"><option value="">全部</option><option>压光车间</option><option>收发组</option></select></div>
+        <div class="field"><span>打卡类型</span><select data-query="type"><option value="">全部</option><option>入厂</option><option>出厂</option><option>上班</option><option>下班</option><option>上岗</option><option>离岗</option></select></div>
+        <div class="field">
+          <span>打卡时间</span>
+          <input type="date" class="pc-date" data-query="startDate" aria-label="打卡开始日期">
+          <span>--</span>
+          <input type="date" class="pc-date" data-query="endDate" aria-label="打卡结束日期">
+        </div>
+        <button class="btn primary" data-clock-action="search">搜索</button>
+        <button class="btn" data-clock-action="reset">重置</button>
+        <button class="btn" data-clock-action="advanced">组合查询</button>
+        <span class="pc-filter-actions">
+          <button class="btn" data-clock-action="export-selected">按选项导出Excel</button>
+          <button class="btn" data-clock-action="export-query">按条件导出Excel</button>
+          <button class="btn" data-doc="attendance-extra">需求文档</button>
+        </span>
+      </div>
+      <div class="attendance-filter-note">流水只读；不提供补卡、审核、定位、人脸或设备操作。导出在原型中为 CSV 文件。</div>
+    </section>
+
+    <section class="card pc-table-card">
+      <div class="pc-table-meta">
+        <label><input type="checkbox" id="clock-check-all"> 全选</label>
+        <span id="clock-selected"></span>
+        <span class="grow"></span>
+        <button class="link" data-clock-action="columns" style="border:0;background:transparent">自定义列</button>
+      </div>
+      <div class="pc-table-wrap attendance-clock-wrap">
+        <table class="pc-table">
+          <thead id="clock-head"></thead>
+          <tbody id="clock-body"></tbody>
+        </table>
+      </div>
+      <div class="pc-pager" id="clock-pager"></div>
+    </section>
+  </main>
+  <script src="proto-ui.js"></script>
+  <script src="doc-drawer.js"></script>
+  <script src="attendance-extra.js"></script>
+</body>
+</html>

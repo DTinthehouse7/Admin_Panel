@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="361px" height="238px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="BGPattern" patternUnits="userSpaceOnUse" alignment="0 0" imageRepeat="None" />
+    <mask fill="white" id="Clip580">
+      <path d="M 0 228  L 0 10  C 0 4.4  4.3999999999999995 0  10 0  L 351 0  C 356.6 0  361 4.4  361 10  L 361 228  C 361 233.6  356.6 238  351 238  L 10 238  C 4.3999999999999995 238  0 233.6  0 228  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(1 0 0 1 -7 -414 )">
+    <path d="M 0 228  L 0 10  C 0 4.4  4.3999999999999995 0  10 0  L 351 0  C 356.6 0  361 4.4  361 10  L 361 228  C 361 233.6  356.6 238  351 238  L 10 238  C 4.3999999999999995 238  0 233.6  0 228  Z " fill-rule="nonzero" fill="rgba(255, 255, 255, 1)" stroke="none" transform="matrix(1 0 0 1 7 414 )" class="fill" />
+    <path d="M 0 228  L 0 10  C 0 4.4  4.3999999999999995 0  10 0  L 351 0  C 356.6 0  361 4.4  361 10  L 361 228  C 361 233.6  356.6 238  351 238  L 10 238  C 4.3999999999999995 238  0 233.6  0 228  Z " stroke-width="4" stroke-dasharray="6,2" stroke="rgba(0, 0, 191, 0.5411764705882353)" fill="none" transform="matrix(1 0 0 1 7 414 )" class="stroke" mask="url(#Clip580)" />
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+/* 需求文档右侧抽屉 */
+.reqdoc-mask {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(15, 23, 42, .35);
+  opacity: 0; pointer-events: none; transition: opacity .22s ease;
+}
+.reqdoc {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 81;
+  width: 480px; max-width: 92vw;
+  background: #fff; box-shadow: -8px 0 24px rgba(0, 0, 0, .16);
+  transform: translateX(100%); transition: transform .26s ease;
+  display: flex; flex-direction: column;
+}
+.reqdoc-host.open .reqdoc-mask { opacity: 1; pointer-events: auto; }
+.reqdoc-host.open .reqdoc { transform: translateX(0); }
+
+.reqdoc-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; padding: 16px 18px 10px; border-bottom: 1px solid #e5e8ee;
+}
+.reqdoc-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.reqdoc-sub { margin: 4px 0 0; color: #8a909c; font-size: 12px; }
+.reqdoc-close {
+  width: 28px; height: 28px; border: 0; background: transparent;
+  color: #8a909c; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.reqdoc-close:hover { color: #333; }
+.reqdoc-meta {
+  display: flex; gap: 16px; padding: 8px 18px;
+  background: #f7f9fc; border-bottom: 1px solid #eef0f4;
+  color: #8a909c; font-size: 11.5px;
+}
+.reqdoc-body { flex: 1; overflow: auto; padding: 16px 18px 28px; }
+.reqdoc-body h4 {
+  display: flex; align-items: center; gap: 8px;
+  margin: 18px 0 10px; font-size: 13.5px; font-weight: 600;
+}
+.reqdoc-body h4:first-child { margin-top: 0; }
+.reqdoc-body h4::before { content: ""; width: 4px; height: 14px; background: #2f76cc; border-radius: 1px; }
+.reqdoc-body p { margin: 0 0 10px; color: #444; }
+.reqdoc-body ul { margin: 0 0 10px; padding-left: 18px; color: #444; }
+.reqdoc-body li { margin-bottom: 6px; }
+.reqdoc-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.reqdoc-table th:nth-child(1) { width: 25%; }
+.reqdoc-table th:nth-child(2) { width: 12%; }
+.reqdoc-table th:nth-child(3) { width: 9%; }
+.reqdoc-table th:nth-child(4) { width: 13%; }
+.reqdoc-table th, .reqdoc-table td {
+  border: 1px solid #e5e8ee; padding: 6px 7px; text-align: left; vertical-align: top;
+  white-space: normal; word-break: break-word;
+}
+.reqdoc-table th { background: #f7f9fc; color: #555; font-weight: 600; white-space: nowrap; }
+.reqdoc-table td { color: #444; }
+.reqdoc-tag { color: #e8402f; }
+.reqdoc-foot { margin-top: 18px; color: #8a909c; font-size: 11.5px; }

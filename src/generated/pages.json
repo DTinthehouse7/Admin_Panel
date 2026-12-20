@@ -1,0 +1,589 @@
+{
+  "pages": [
+    {
+      "slug": "archive-create",
+      "title": "新增档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "archive-create-2",
+      "title": "新增档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "bill-detail",
+      "title": "账单详情",
+      "source": "legacy"
+    },
+    {
+      "slug": "bill-detail-2",
+      "title": "账单详情",
+      "source": "legacy"
+    },
+    {
+      "slug": "bom",
+      "title": "物料清单（新需求",
+      "source": "legacy"
+    },
+    {
+      "slug": "bom-expand",
+      "title": "BOM展开",
+      "source": "legacy"
+    },
+    {
+      "slug": "customer-manage",
+      "title": "客户管理（新需求",
+      "source": "legacy"
+    },
+    {
+      "slug": "customer-manage-simple",
+      "title": "客户管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "customer-order",
+      "title": "客户订单（新需求",
+      "source": "legacy"
+    },
+    {
+      "slug": "customer-order-proto",
+      "title": "客户订单",
+      "source": "src"
+    },
+    {
+      "slug": "daily-report",
+      "title": "日结表",
+      "source": "legacy"
+    },
+    {
+      "slug": "daily-settlement",
+      "title": "日结表(2026-8-20",
+      "source": "legacy"
+    },
+    {
+      "slug": "dispatch-order-proto",
+      "title": "派发订单",
+      "source": "legacy"
+    },
+    {
+      "slug": "document-summary",
+      "title": "单据汇总（2026年9月2日",
+      "source": "legacy"
+    },
+    {
+      "slug": "dropdown-modal",
+      "title": "带下拉的小弹窗",
+      "source": "legacy"
+    },
+    {
+      "slug": "dropdown-multi",
+      "title": "下拉多选",
+      "source": "legacy"
+    },
+    {
+      "slug": "external-balance-report",
+      "title": "外部往来结余表",
+      "source": "legacy"
+    },
+    {
+      "slug": "face-login",
+      "title": "扫脸登录",
+      "source": "legacy"
+    },
+    {
+      "slug": "flowchart",
+      "title": "流程图",
+      "source": "legacy"
+    },
+    {
+      "slug": "general-settings",
+      "title": "通用设置",
+      "source": "legacy"
+    },
+    {
+      "slug": "mail-config",
+      "title": "发邮件配置",
+      "source": "legacy"
+    },
+    {
+      "slug": "mail-log",
+      "title": "发送记录",
+      "source": "legacy"
+    },
+    {
+      "slug": "mail-manage",
+      "title": "邮件管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "mail-send",
+      "title": "邮件发送",
+      "source": "legacy"
+    },
+    {
+      "slug": "menu-preview",
+      "title": "菜单预览",
+      "source": "legacy"
+    },
+    {
+      "slug": "page-1",
+      "title": "页面 1",
+      "source": "legacy"
+    },
+    {
+      "slug": "pos-flow-20261019",
+      "title": "POS流水（2026年10月19日",
+      "source": "legacy"
+    },
+    {
+      "slug": "pos-flow-old",
+      "title": "POS流水 (1)",
+      "source": "legacy"
+    },
+    {
+      "slug": "pos-process-dismantle",
+      "title": "POS流水-工序检拆",
+      "source": "legacy"
+    },
+    {
+      "slug": "pos-quality-flow",
+      "title": "POS流水-质检流（需求15、16、20",
+      "source": "legacy"
+    },
+    {
+      "slug": "process-dispatch",
+      "title": "工序派发",
+      "source": "legacy"
+    },
+    {
+      "slug": "process-dispatch-proto",
+      "title": "工序派发",
+      "source": "legacy"
+    },
+    {
+      "slug": "processor-manage",
+      "title": "加工商管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "product-archive",
+      "title": "产品档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "product-archive-proto",
+      "title": "产品档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "production-schedule",
+      "title": "车间排产",
+      "source": "legacy"
+    },
+    {
+      "slug": "recruit-poster",
+      "title": "后台生成招聘海报",
+      "source": "legacy"
+    },
+    {
+      "slug": "register",
+      "title": "注册登记",
+      "source": "legacy"
+    },
+    {
+      "slug": "register-result",
+      "title": "注册结果",
+      "source": "legacy"
+    },
+    {
+      "slug": "role-manage",
+      "title": "角色管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "settlement-create",
+      "title": "新增结算",
+      "source": "legacy"
+    },
+    {
+      "slug": "signup-detail",
+      "title": "报名详情",
+      "source": "legacy"
+    },
+    {
+      "slug": "signup-records",
+      "title": "报名记录",
+      "source": "legacy"
+    },
+    {
+      "slug": "signup-result",
+      "title": "报名结果",
+      "source": "legacy"
+    },
+    {
+      "slug": "submit-piecework-fields",
+      "title": "提交计件(字段",
+      "source": "legacy"
+    },
+    {
+      "slug": "summary-create",
+      "title": "新增汇总（2026年9月2日",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-archive-category",
+      "title": "分类档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-archive-parts",
+      "title": "配件档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-archive-raw",
+      "title": "原料档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-attendance-clock",
+      "title": "打卡流水",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-attendance-schedule",
+      "title": "排班管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-aux-archive",
+      "title": "辅料档案（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-aux-in",
+      "title": "辅料入库数据（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-aux-out",
+      "title": "辅料出库数据（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-aux-stock",
+      "title": "辅料库存数据（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-aux-stocktake",
+      "title": "辅料库存盘点（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-bom",
+      "title": "物料清单（系统截图）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-buy-gold",
+      "title": "购金单",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-daily-settlement",
+      "title": "日结表（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-dispatch-order",
+      "title": "生产订单",
+      "source": "src"
+    },
+    {
+      "slug": "sys-external-balance",
+      "title": "外部往来结余表（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-external-pre-delivery",
+      "title": "加工商预交货（原生重建）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-external-self-order",
+      "title": "客户自助下单（原生重建）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-gold-lock",
+      "title": "黄金锁价",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-home",
+      "title": "首页（系统截图）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-lend-gold",
+      "title": "借金单",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-loan-gold",
+      "title": "贷金单",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-login",
+      "title": "登录",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mail-log",
+      "title": "发邮件记录（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mold-archive",
+      "title": "胶模档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mold-cabinet",
+      "title": "出入柜记录",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mold-in",
+      "title": "入库管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mold-out",
+      "title": "出库管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-mold-stock",
+      "title": "库存数据",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-process",
+      "title": "工序派发（系统截图）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-processor",
+      "title": "加工商管理（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-report-customer-order",
+      "title": "客户订单",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-return-rebuild",
+      "title": "退货重编",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-sample-archive",
+      "title": "样品档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-sample-in",
+      "title": "样品入库管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-sample-out",
+      "title": "样品出库管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-sample-stock",
+      "title": "样品库存查询",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-sell-gold",
+      "title": "销金单",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-setting-announcement",
+      "title": "公告设置",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-setting-company",
+      "title": "其他公司",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-setting-department",
+      "title": "部门组织",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-setting-hr",
+      "title": "人事档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-setting-process",
+      "title": "工艺管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-stat-inbound",
+      "title": "对外收货流水（只读报表）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-stat-outbound",
+      "title": "对外发货流水（待确认）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-stat-stocktake",
+      "title": "盘点异常调整流水（只读重建）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-stocktake-daily",
+      "title": "日常盘点（原生交互）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-stocktake-monthly",
+      "title": "月度盘点（原生交互）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-system-account",
+      "title": "系统账户（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-temp-worker-archive",
+      "title": "临时工档案（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-temp-worker-cost",
+      "title": "临时工成本管理（只读汇总与明细）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-temp-worker-dispatch",
+      "title": "临时工派单（组件化）",
+      "source": "legacy"
+    },
+    {
+      "slug": "sys-workshop",
+      "title": "车间排产（系统截图）",
+      "source": "legacy"
+    },
+    {
+      "slug": "system-accounts",
+      "title": "用户管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "task-claim",
+      "title": "任务领取",
+      "source": "legacy"
+    },
+    {
+      "slug": "temp-worker-archive",
+      "title": "临时工档案",
+      "source": "legacy"
+    },
+    {
+      "slug": "temp-worker-capacity",
+      "title": "临时工产能",
+      "source": "legacy"
+    },
+    {
+      "slug": "temp-worker-cost",
+      "title": "临时工成本管理",
+      "source": "legacy"
+    },
+    {
+      "slug": "temp-worker-dispatch",
+      "title": "临时工派单",
+      "source": "legacy"
+    },
+    {
+      "slug": "temp-worker-settlement",
+      "title": "临时工结算",
+      "source": "legacy"
+    },
+    {
+      "slug": "ui-color-spec",
+      "title": "UI视觉规范",
+      "source": "legacy"
+    },
+    {
+      "slug": "ui-standard-spec",
+      "title": "状态与按钮规范",
+      "source": "legacy"
+    },
+    {
+      "slug": "user-edit",
+      "title": "用户编辑",
+      "source": "legacy"
+    },
+    {
+      "slug": "version-history",
+      "title": "版本记录",
+      "source": "legacy"
+    },
+    {
+      "slug": "web-modal",
+      "title": "WEB弹窗",
+      "source": "legacy"
+    },
+    {
+      "slug": "workshop-produce-proto",
+      "title": "车间排产",
+      "source": "legacy"
+    },
+    {
+      "slug": "workshop-schedule-add",
+      "title": "添加排产",
+      "source": "legacy"
+    },
+    {
+      "slug": "workshop-schedule-history",
+      "title": "历史排产",
+      "source": "legacy"
+    },
+    {
+      "slug": "workshop-schedule-list",
+      "title": "车间排产列表",
+      "source": "legacy"
+    },
+    {
+      "slug": "workshop-schedule-new",
+      "title": "新增车间排产",
+      "source": "legacy"
+    },
+    {
+      "slug": "writeoff",
+      "title": "核销",
+      "source": "legacy"
+    },
+    {
+      "slug": "writeoff-create-deprecated",
+      "title": "新增核销（废弃）",
+      "source": "legacy"
+    }
+  ]
+}

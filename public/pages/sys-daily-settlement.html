@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN" data-fill="1">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>日结表（组件化）</title>
+  <link rel="stylesheet" href="sys-ui.css"><link rel="stylesheet" href="doc-drawer.css"><link rel="stylesheet" href="proto-ui.css">
+</head>
+<body class="pc-body">
+  <div class="page pc-page">
+    <section class="card pc-filter-card pc-report-toolbar"><div class="pc-filters">
+      <div class="field"><span>日期</span><input type="date" id="daily-date" value="2026-08-17"></div>
+      <div class="field"><span>第几次盘点</span><select id="daily-count"><option>第一次</option><option>第二次</option><option>第三次</option></select></div>
+      <button class="btn primary" id="daily-search">搜索</button><button class="btn" id="daily-export">导出</button><button class="btn" id="daily-print">打印</button><button class="btn" id="daily-reset">重置</button>
+      <button class="btn" data-doc="daily-settlement-report">需求文档</button>
+    </div></section>
+    <section class="pc-report-card">
+      <h1 class="pc-report-title">日结表</h1>
+      <div class="pc-report-range" id="daily-range">盘点日期：2026-08-17　第一次盘点</div>
+
+      <!-- 顶部汇总截图未显示列标题；项目编号仅作占位，待补完整表头。 -->
+      <div class="pc-daily-wrap"><table class="pc-report-table pc-daily-top" id="daily-org-table">
+        <thead><tr><th>范围</th><th>机构</th><th>项目1</th><th>项目2</th><th>项目3</th><th>项目4</th><th>项目5</th><th>项目6</th><th>项目7</th><th>项目8</th><th>项目9</th><th>项目10</th><th>项目11</th><th>项目12</th><th>项目13</th><th>项目14</th><th>项目15</th><th>项目16</th><th>项目17</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2">外部</td><td>客户</td><td>57.07</td><td>512.0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>57.07</td><td>512.0</td><td>0</td></tr>
+          <tr><td>加工商</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>92.74</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>92.74</td><td>0</td></tr>
+          <tr><td>内部</td><td>内部</td><td>1214.62</td><td>2069.76</td><td>0.0</td><td>0.0</td><td>92.62</td><td>0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1307.24</td><td>2069.76</td><td>0.35</td></tr>
+          <tr class="total"><td colspan="2">合计</td><td>1271.69</td><td>2581.76</td><td>0.0</td><td>0.0</td><td>92.62</td><td>92.74</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1364.31</td><td>2674.50</td><td>0.35</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="pc-sec" style="max-width:1240px;margin:0 auto 10px;color:#25364d">料类库存与盘点</h3>
+      <div class="pc-daily-wrap"><table class="pc-report-table pc-daily-material">
+        <thead>
+          <tr><th rowspan="3">类别<br>属性</th><th>产品</th><th>配件</th><th colspan="6">料类</th><th>合计</th></tr>
+          <tr><th>产品</th><th>配件</th><th colspan="3">足金</th><th colspan="3">非足金</th><th>合计</th></tr>
+          <tr><th>产品</th><th>配件</th><th>板料</th><th>余料</th><th>次料</th><th>焊料</th><th>废料</th><th>金粉</th><th>合计</th></tr>
+        </thead>
+        <tbody id="daily-material-body"></tbody>
+      </table></div>
+
+      <div class="pc-daily-bottom">
+        <div><h4>短差统计</h4><table class="pc-report-table"><thead><tr><th>日期</th><th>内部短差</th><th>客户短差</th><th>加工商短差</th><th>个人短差</th><th>其他短差</th><th>盘点短差</th><th>异常短差</th><th>短差合计</th></tr></thead><tbody id="daily-short-body"></tbody></table></div>
+        <div><h4>损耗及其他金属</h4><table class="pc-report-table"><thead><tr><th>日期</th><th>损耗</th><th>其他金属</th><th>购销金料</th><th>借贷金料</th></tr></thead><tbody id="daily-loss-body"></tbody></table></div>
+        <div><h4>金料结余与实际库存</h4><table class="pc-report-table"><tbody id="daily-gold-body"></tbody></table></div>
+      </div>
+      <div class="pc-report-footer">原型数据来自系统截图；顶部项目列标题及部分统计口径待完整报表截图确认。</div>
+    </section>
+  </div>
+  <script src="proto-ui.js"></script><script src="doc-drawer.js"></script><script src="daily-settlement.js"></script>
+</body>
+</html>

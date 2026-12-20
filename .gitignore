@@ -1,1 +1,9 @@
+node_modules/
+dist/
+/pack
+.pack-cache/
+*.log
+.env
+.env.*
+!.env.example
 .DS_Store
